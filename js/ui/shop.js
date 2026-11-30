@@ -16,7 +16,7 @@
   const prod = (id) => HC.catalog.get(id);
   const r2 = (n) => Math.round(n * 100) / 100;
   const ico = (id, s) => { let c; try { c = HC.art.itemIcon(id); } catch (e) { c = null; } return c ? HC.icon(c, s || 2) : h('span'); };
-  const brandName = (p) => (HC.catalog.brandName ? HC.catalog.brandName(p.brand) : p.brand) || '';
+  const brandName = (p) => (HC.catalog.brandName ? HC.catalog.brandName(p.id) : p.brand) || '';
   const FOODTYPES = ['grocery', 'convenience', 'intlgrocery', 'bakery', 'liquor'];
   const payCat = (type) => (FOODTYPES.indexOf(type) >= 0 ? 'food' : type === 'pharmacy' ? 'health' : 'shopping');
   const toast = (t, k) => HC.ui.toast(t, k);
@@ -149,7 +149,7 @@
         have ? h('span.shop-tag.r.in', '×' + have) : null,
         h('div.ic', ico(r.id, 3)),
         h('div.nm.rar-' + p.rarity, p.name), h('div.br', brandName(p)),
-        h('div', [h('span.shop-price', r.qty <= 0 ? 'Sold out' : $(r.price, r.price < 100 ? 'cents' : undefined)), r.was && r.qty > 0 ? h('span.shop-was', $(r.was)) : null])
+        h('div', [h('span.shop-price', r.qty <= 0 ? 'Sold out' : $(r.price, r.price < 100 ? 'cents' : undefined)), r.was && r.qty > 0 && r.was > r.price ? h('span.shop-was', $(r.was, r.was < 100 ? 'cents' : undefined)) : null])
       ]);
     }
     function drawDetail() {
@@ -162,7 +162,7 @@
       if (p.eat) detail.appendChild(shop.eatEffects(p));
       if (trying && p.wear) { const t = tryOnNode(p); if (t) detail.appendChild(t); }
       detail.appendChild(h('div.col', { style: { gap: '0' } }, statLines(p, r)));
-      detail.appendChild(h('div.row.sb', [h('div', [h('span.shop-price', { style: { fontSize: '17px' } }, $(r.price, r.price < 100 ? 'cents' : undefined)), r.was ? h('span.shop-was', $(r.was)) : null]), h('span.xs.mut', r.qty > 0 ? r.qty + ' in stock' : 'Sold out')]));
+      detail.appendChild(h('div.row.sb', [h('div', [h('span.shop-price', { style: { fontSize: '17px' } }, $(r.price, r.price < 100 ? 'cents' : undefined)), r.was && r.was > r.price ? h('span.shop-was', $(r.was, r.was < 100 ? 'cents' : undefined)) : null]), h('span.xs.mut', r.qty > 0 ? r.qty + ' in stock' : 'Sold out')]));
       if (max > 0) {
         const ql = h('span', String(qty));
         const step = (d) => { qty = HC.clamp(qty + d, 1, max); ql.textContent = qty; };
