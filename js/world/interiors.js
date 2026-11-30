@@ -680,12 +680,23 @@
   HC.svc.atm = (s) => HC.bank.atmUI(s.bank || 'fvn');
   HC.act.atm = (s) => HC.bank.atmUI(s.bank || 'fvn');
   HC.svc.broker = () => HC.market.deskUI();
-  HC.svc.dealer = (s) => (HC.traffic && HC.traffic.dealerUI ? HC.traffic.dealerUI(s.dealer) : HC.ui.toast('The sales floor is closed today.'));
+  HC.svc.dealer = (s) => { if (!(HC.traffic && HC.traffic.dealerUI)) return HC.ui.toast('The sales floor is closed today.'); const b = world.city.bById[s.b]; HC.traffic.dealerUI(s.dealer, b ? { x: b.door.tx * T + 8, y: b.door.ty * T + 24 } : undefined); };
   HC.svc.garage = () => (HC.traffic && HC.traffic.garageUI ? HC.traffic.garageUI() : HC.ui.toast('The shop is backed up today.'));
 
   /* walk out through the doorway + door animation timers */
+  function showroom(R, map) {
+    if (!map.showcars || !HC.art.vehicle) return;
+    let list = []; try { list = (HC.data.vehiclesFor ? HC.data.vehiclesFor(map.showcars[0].dealer) : []) || []; } catch (e) { list = []; }
+    if (!list.length) return;
+    for (const c of map.showcars) {
+      const m = list[(c.i * 3 + 1) % list.length], md = typeof m === 'string' ? HC.data.vehicles[m] : m; if (!md) continue;
+      const s = HC.art.vehicle(md.id, (md.colors || [])[c.i % ((md.colors || [1]).length)], 2, {});
+      R.add(c.y + 6, s.img, c.x - s.img.width / 2, c.y + s.fh / 2 - s.img.height, { glow: map.env.nf > 0.2 ? s.glow : null });
+    }
+  }
   HC.reg({
     id: 'interiors',
+    draw(R, map) { showroom(R, map); },
     update(dt) {
       const map = world.cur, sp = HC.state.player;
       if (map && map.buildings) for (const b of map.buildings) if (b.openT > 0) b.openT -= dt;
