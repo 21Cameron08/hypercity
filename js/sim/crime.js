@@ -37,7 +37,7 @@
     HC.audio && HC.audio.sfx('siren_chirp');
     const arrest = (extra) => {
       const stars = p.wanted + (extra || 0), total = Math.round(fine * (extra ? 1.5 : 1));
-      for (const c of pend.length ? pend : [{ kind: 'evading', value: 0 }]) s.record.push({ t: HC.time.min, kind: c.kind, value: c.value });
+      for (const c of pend.length ? pend : [{ kind: 'evading', value: 0 }]) s.record.push({ t: HC.time.min, kind: c.kind, type: c.kind, value: c.value });
       const stolen = p.inv.filter((i) => i.stolen); for (const it of stolen) HC.inv.remove(it.uid);
       const r = HC.bank.pay(total, { desc: 'Court fine — Port Verity', cat: 'legal' }); let jail = stars >= 3 ? stars * 8 : 0;
       if (!r.ok) { jail += 12; s.fines += Math.round(total / 2); }
