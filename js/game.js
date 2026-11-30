@@ -45,7 +45,7 @@
     return st;
   };
   game.save = function (silent) {
-    if (!HC.state || !game.started) return false;
+    if (!HC.state || !game.started || HC.ui.titleActive) return false;
     try { HC.bus.emit('presave', HC.state); HC.state.savedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(HC.state)); if (!silent) HC.ui.toast('Game saved', 'good'); return true; }
     catch (e) { console.warn('save failed', e); if (!silent) HC.ui.toast('Could not save: ' + e.message, 'bad'); return false; }
   };

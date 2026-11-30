@@ -458,7 +458,7 @@
   }
   /* would the car fit in its new orientation at the turn point without landing on someone? */
   function turnRoom(v, nd, x, y) {
-    const sz = HC.art.vehicleSize(v.model, nd), w = sz.fw - 2, h = sz.fh - 2, x0 = x - w / 2, y0 = y - h / 2;
+    const sz = HC.art.vehicleSize(v.model, nd), w = sz.fw - 10, h = sz.fh - 10, x0 = x - w / 2, y0 = y - h / 2;   /* corners may kiss: opposing left-turners pass nose to nose */
     for (let i = 0; i < dyn.length; i++) { const o = dyn[i]; if (o !== v && overlap(o, x0, y0, w, h)) return false; }
     for (let i = 0; i < owned.length; i++) if (overlap(owned[i], x0, y0, w, h)) return false;
     return true;
@@ -515,6 +515,8 @@
     /* obstacles */
     let gap = Infinity; v.lead = null;
     if (v.ghost > 0) v.ghost -= dt; else gap = gapAhead(v, Math.max(16, v.sp * 0.75 + 14), half, (ew ? v.fh : v.fw) / 2 - 1.5);
+    /* two cars each waiting on the other inside a junction: the older one goes */
+    if (gap < 14 && v.lead && v.lead.kind === 'ai' && v.lead.lead === v && v.id < v.lead.id && v.lead.dir !== v.dir) gap = Infinity;
     const B = 150;
     let allow = limit;
     if (dStop < Infinity) allow = Math.min(allow, Math.sqrt(2 * B * dStop));
