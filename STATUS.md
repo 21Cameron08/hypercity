@@ -91,7 +91,7 @@ are driven with Playwright; adjust the paths if the checkout lives elsewhere).
 | Office minigames | `css/mg_office.css`, `js/ui/mg_office.js` | 10 games start at levels 1/3/5 with no errors; idle scores 0; exam templates (13 subjects x 15) roll cleanly. | `interview` and `freelance` not written. No game has been played by a bot or looked at; score calibration unproven. |
 | Service minigames | `js/ui/mg_service.js` | 16 games register and set up without errors; idle scores 0. | `css/mg_service.css` does not exist, so the games are unstyled and absolutely-positioned pieces will not lay out. Two known `cctv` bugs (re-flagging counts as a false alarm; thief's basket vanishes early). No play-testing. |
 | Writing | `js/data/text_core.js`, `text_dialogue.js`, `text_dialogue2.js`, `text_news.js`, `text_social.js` | 3,140 lines validated in Node: names, 24 traits, 140 dialogue pools, 43 news types, social, messages. Pools are flat objects keyed by dotted strings. | `js/data/text_flavor.js` (graffiti, billboards, band/movie names, tips, timeline) not written; `HC.data.flavor` is empty. A few pools under the minimum count. |
-| Street props | `js/art/props.js` | (see below) | (see below) |
+| Street props | `js/art/props.js` | 136 kinds render without errors. Vegetation (4 seasons), street furniture, alleys and construction reviewed on contact sheets; lamps checked at night. | Unviewed: waterfront/park, Aurelia Heights and animal kinds, most glow overlays. Known defects: `billboard_small` headline unreadable, `bike_rack` bikes are blobs, `tree_palm` fronds short, garbled micro-text on mailbox/newspaper box/ATM/crane, `hedge` top edge. |
 
 Integration notes the builders flagged:
 
@@ -107,3 +107,9 @@ Integration notes the builders flagged:
 - **Fixtures.** `door_inner`, `vault_door`, `holding_cell` use frame 1 as the open state (pick by state, do
   not auto-animate). Several rotation meanings are kind-specific; see the header of `furn_work.js`.
 - **Audio.** Call `HC.audio.ambience({...})` about twice a second; the module reads no game state itself.
+- **Props.** The anchor is the front-centre of the ground contact. Sprites carry no shadows; each def has a
+  `shadow` hint for the ground pass. `metro_entrance` is two parts (`metro_stairs` flat + upright, linked by
+  `def.under`) with `def.enter` as the trigger zone. `traffic_light`: `o.v` is the facing, the frame is the
+  red/yellow/green state. `gate_estate` and `barrier_arm` have open frames and `def.solidOpen`. Animals face
+  right; flip for left. `tools/harness/props/build.sh` regenerates `props.js` from the `p1..p4.js` parts and
+  would overwrite direct edits; the same applies to `tools/harness/mgservice/p1..p4.js`.
