@@ -1,0 +1,36 @@
+/* HYPERCITY — extra classes for the Bank, Tradewise and Ledger apps (prefix fin-). Tokens come from css/ui.css. */
+.fin-chip { display: inline-block; padding: 2px 7px; border-radius: 4px; font: 600 10px/1.4 var(--f-mono); letter-spacing: .05em; text-transform: uppercase; color: #fff; white-space: nowrap; }
+.fin-hero { display: flex; flex-direction: column; gap: 2px; padding: 4px 2px 2px; }
+.fin-hero .v { font: 600 30px/1.05 var(--f-disp); letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+.fin-hero .v.md { font-size: 24px; }
+.fin-big { font: 600 18px/1.1 var(--f-mono); font-variant-numeric: tabular-nums; }
+.fin-range { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 3px; background: var(--ink); outline-offset: 4px; margin: 6px 0; }
+.fin-range::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--acc); border: 2px solid #1d1405; cursor: pointer; }
+.fin-range::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--acc); border: 2px solid #1d1405; cursor: pointer; }
+.fin-src { padding: 8px 10px; }
+.fin-seg { display: inline-flex; background: var(--ink); border: 1px solid var(--line); border-radius: 7px; padding: 2px; gap: 2px; }
+.fin-seg button { border: 0; background: none; color: var(--mut); font: 600 11px var(--f-mono); padding: 4px 9px; border-radius: 5px; cursor: pointer; letter-spacing: .04em; }
+.fin-seg button:hover { color: var(--fg); } .fin-seg button.on { background: var(--bg3); color: var(--acc); }
+.fin-seg.wide { display: flex; } .fin-seg.wide button { flex: 1; padding: 7px 9px; font-size: 12px; }
+.fin-seg button.buy.on { background: #1f5c3a; color: #d9ffe6; } .fin-seg button.sell.on { background: #6b2230; color: #ffe0e0; }
+.fin-tk { width: 38px; height: 26px; border-radius: 5px; display: grid; place-items: center; font: 600 10px var(--f-mono); letter-spacing: .03em; color: #fff; flex: none; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .25); }
+.fin-stock { display: flex; align-items: center; gap: 9px; padding: 7px 2px; border-bottom: 1px solid #2a2540; cursor: pointer; min-width: 0; }
+.fin-stock:last-child { border-bottom: 0; } .fin-stock:hover { background: rgba(255, 255, 255, .03); }
+.fin-stock .nm { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fin-stock .sb { font-size: 11px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fin-chg { display: inline-block; min-width: 54px; padding: 2px 5px; border-radius: 4px; font: 600 11px var(--f-mono); text-align: right; font-variant-numeric: tabular-nums; }
+.fin-chg.pos { background: #173d2a; color: var(--good); } .fin-chg.neg { background: #47202a; color: var(--bad); } .fin-chg.flat { background: var(--bg3); color: var(--mut); }
+.fin-heat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.fin-heat > div { border-radius: 5px; padding: 6px 7px; min-width: 0; } .fin-heat .n { font: 600 10px var(--f-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgba(255, 255, 255, .85); } .fin-heat .p { font: 600 12px var(--f-mono); color: #fff; }
+.fin-stat { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.fin-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--mut); } .fin-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; }
+.fin-stack { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--ink); gap: 1px; } .fin-stack i { display: block; height: 100%; min-width: 2px; }
+.fin-cardviz { border-radius: 12px; padding: 14px 16px; min-height: 104px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12), 0 8px 20px rgba(0, 0, 0, .4); position: relative; overflow: hidden; }
+.fin-cardviz::after { content: ''; position: absolute; right: -40px; top: -60px; width: 180px; height: 180px; border-radius: 50%; background: rgba(255, 255, 255, .08); }
+.fin-cardviz .nm { font: 600 13px var(--f-disp); letter-spacing: .05em; } .fin-cardviz .no { font: 500 15px var(--f-mono); letter-spacing: .14em; } .fin-cardviz .chipc { width: 26px; height: 19px; border-radius: 4px; background: linear-gradient(135deg, #f1d58a, #b8922e); }
+.fin-tx { display: flex; gap: 9px; align-items: center; padding: 7px 2px; border-bottom: 1px solid #2a2540; min-width: 0; } .fin-tx:last-child { border-bottom: 0; }
+.fin-tx .d { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fin-tx .m { font-size: 10.5px; color: var(--dim); }
+.fin-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.fin-catbar { display: grid; grid-template-columns: 84px 1fr auto; gap: 8px; align-items: center; font-size: 12px; padding: 2px 0; } .fin-catbar .nm { color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: capitalize; }
+.fin-act { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .fin-act .btn { flex-direction: column; padding: 9px 4px; gap: 5px; font-size: 11px; }
+.fin-banner { border-radius: 8px; padding: 10px 12px; background: linear-gradient(135deg, #2c2148, #1e1a2c); border: 1px solid #4a3d75; display: flex; flex-direction: column; gap: 6px; }
+canvas.fin-cv { display: block; width: 100%; height: auto; }
