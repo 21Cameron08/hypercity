@@ -57,8 +57,8 @@
   C.shoplift = function (o) {
     const value = o.value || 0, staff = HC.npc && HC.npc.staffOf ? 1 : 1;
     const seen = Math.random() < HC.clamp(0.45 + value / 1500 + staff * 0.1 - HC.player.level('stealth') * 0.06, 0.08, 0.95);
-    for (const it of o.items || []) HC.inv.add(it.id, it.q || 1, { stolen: true, silent: true });
-    if (HC.catalog && HC.catalog.take) for (const it of o.items || []) try { HC.catalog.take(o.shop, it.id, it.q || 1, it.row); } catch (e) { /* optional */ }
+    if (o.take) o.take({ stolen: true });
+    else { for (const it of o.items || []) HC.inv.add(it.id, it.q || 1, { stolen: true, silent: true }); if (HC.catalog && HC.catalog.take) for (const it of o.items || []) try { HC.catalog.take(o.shop, it.id, it.q || 1, it.row); } catch (e) { /* optional */ } }
     P().basket = [];
     if (C.commit('theft', { value, seen, sev: value > 400 ? 2 : 1 })) { S().banned[o.shop] = HC.time.day + 3; HC.ui.toast('The clerk shouts after you. You are barred from this shop for three days.', 'bad'); } else HC.ui.toast('You walk out with ' + HC.money(value) + ' of goods. Nobody noticed.', 'good');
     return true;
