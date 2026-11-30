@@ -55,7 +55,7 @@
     const perShift = r.type === 'hour' ? r.pay * job.hours * w : (r.pay / 80) * w;
     return { type: r.type, rate: r.pay * w, perShift, perHour: perShift / job.hours, title: r.title };
   };
-  J.fmtPay = function (jobId, level) { const p = J.payRate(jobId, level); return p.type === 'hour' ? HC.money(p.rate, 'cents') + '/hr' : $(p.rate) + '/yr'; };
+  J.fmtPay = function (jobId, level) { const p = J.payRate(jobId, level); return p.type === 'hour' ? HC.money(Math.round(p.rate * 20) / 20, 'cents') + '/hr' : $(Math.round(p.rate / 500) * 500) + '/yr'; };
   J.windowText = (job) => world.fmtHour(job.window[0]) + ' – ' + world.fmtHour(job.window[1]);
   J.daysText = (job) => (job.days.length === 7 ? 'Any day' : job.days.length === 5 && job.days[4] === 4 ? 'Mon – Fri' : job.days.length === 6 ? 'Mon – Sat' : job.days.map((d) => HC.time.DAYS[d]).join(' '));
   const hasQual = (id) => (P().quals || []).some((q) => q === id || (q && q.id === id));
@@ -289,7 +289,7 @@
     const e = HC.bank.earn(gross, { desc: 'Payroll — ' + name, cat: 'wages', to: 'bank' }) || {};
     if (tips > 0.5) HC.bank.earn(Math.round(tips * 100) / 100, { desc: 'Tips — ' + name, cat: 'tips', to: 'cash' });
     const net = gross - (e.fee || 0) + (tips > 0.5 ? tips : 0);
-    s.earned[name] = (s.earned[name] || 0) + net; s.total = (s.total || 0) + net;
+    s.earned[name] = Math.round(((s.earned[name] || 0) + net) * 100) / 100; s.total = Math.round(((s.total || 0) + net) * 100) / 100;
     /* record + progression */
     c.shifts++; c.weekShifts++; c.lastShiftDay = HC.time.day; s.exp[c.id] = (s.exp[c.id] || 0) + 1;
     c.perf = c.shifts === 1 ? score : c.perf * 0.68 + score * 0.32;
@@ -368,7 +368,7 @@
     const t = { kind, spec, cb, t: 0, done: 0, tips: 0, q: 0, mapId: map.id, title: spec.job.ladder[Math.min(lv, spec.job.ladder.length - 1)].title, msgT: 0 };
     if (kind === 'serve') {
       if (!map.pass || !map.tables || map.tables.length < 2) return false;
-      Object.assign(t, { target: Math.min(10, 6 + lv), limit: 78, orders: [], spawnT: 1.5, carrying: null, verb: 'plates served' });
+      Object.assign(t, { target: Math.min(12, 8 + lv), limit: 80, orders: [], spawnT: 1, carrying: null, verb: 'plates served' });
     } else if (kind === 'haul') {
       const src = map.pallets && map.pallets.length ? map.pallets : (() => { const p = []; for (let i = 0; i < 2; i++) { const f = freeTile(map); if (f && f.y < map.ph * 0.45) p.push(f); } if (!p.length) { const f = freeTile(map); if (f) p.push(f); } return p; })();
       const drops = map.drops && map.drops.length ? map.drops : (map.browse || []).filter((d) => !world.blocked(map, d.x - 4, d.y - 4, 8, 5));
@@ -406,7 +406,7 @@
     const t = task, sp = P(), map = world.cur; t.t += dt; t.msgT -= dt;
     if (!t.outdoor && map.id !== t.mapId) { HC.ui.toast('You walked off the job.', 'bad'); endTask(false, true); return; }
     if (t.kind === 'serve') {
-      t.spawnT -= dt; if (t.spawnT <= 0 && t.orders.length < 3 && t.done + t.orders.length + (t.carrying ? 1 : 0) < t.target + 2) { const free = map.tables.filter((tb) => !t.orders.some((o) => o.tbl === tb) && !(t.carrying && t.carrying.tbl === tb)); if (free.length) { t.orders.push({ tbl: free[HC.rng.i(free.length)], age: 0 }); HC.audio && HC.audio.sfx('tick'); } t.spawnT = Math.max(3, 6.5 - t.spec.level * 0.6); }
+      t.spawnT -= dt; if (t.spawnT <= 0 && t.orders.length < 3 && t.done + t.orders.length + (t.carrying ? 1 : 0) < t.target + 2) { const free = map.tables.filter((tb) => !t.orders.some((o) => o.tbl === tb) && !(t.carrying && t.carrying.tbl === tb)); if (free.length) { t.orders.push({ tbl: free[HC.rng.i(free.length)], age: 0 }); HC.audio && HC.audio.sfx('tick'); } t.spawnT = Math.max(2.6, 4.6 - t.spec.level * 0.4); }
       for (const o of t.orders) o.age += dt; if (t.carrying) t.carrying.age += dt;
       if (!t.carrying && t.orders.length && near(map.pass, sp.x, sp.y, 22)) { t.carrying = t.orders.shift(); HC.player.carry = { img: plate() }; HC.audio && HC.audio.sfx('click'); }
       else if (t.carrying && near(t.carrying.tbl, sp.x, sp.y, 26)) { const ql = HC.clamp(1 - (t.carrying.age - 8) / 22, 0, 1); t.q += ql; t.tips += ql * 3.2 * wages(); t.done++; t.carrying = null; HC.player.carry = null; HC.audio && HC.audio.sfx('good'); }
@@ -475,18 +475,19 @@
       const acts = L >= 3 ? ['Pay', 'Take', 'Push', 'Pay 3:2'] : ['Pay', 'Take', 'Push'];
       const tableEl = h('div.job-deal'), btns = h('div.row', { style: { justifyContent: 'center', gap: '10px' } });
       el.appendChild(tableEl); el.appendChild(btns);
-      let hands = [], dealer = 0, idx = 0, lock = false;
+      let hands = [], dealer = 0, dealerCards = [], idx = 0, lock = false;
       const card = (v) => h('div.job-cardv', String(v));
-      const split = (tot, n) => { const out = []; let rem = tot; for (let i = 0; i < n - 1; i++) { const lo = Math.max(2, rem - 11 * (n - 1 - i)), hi = Math.min(11, rem - 2 * (n - 1 - i)); const v = lo + r.i(Math.max(1, hi - lo + 1)); out.push(v); rem -= v; } out.push(rem); return out.map((v) => (v === 11 ? 'A' : v === 10 ? r.pick(['10', 'J', 'Q', 'K']) : v)); };
+      const split = (tot, n) => { const out = []; let rem = tot; for (let i = 0; i < n - 1; i++) { const lo = Math.max(2, rem - 10 * (n - 1 - i)), hi = Math.min(10, rem - 2 * (n - 1 - i)); const v = lo + r.i(Math.max(1, hi - lo + 1)); out.push(v); rem -= v; } out.push(rem); return out.map((v) => (v === 10 ? r.pick(['10', 'J', 'Q', 'K']) : v)); };
+      const cardsFor = (tot) => split(tot, tot > 20 ? 3 : r.pick([2, 3]));
       const right = (hd) => { if (hd.tot > 21) return 1; if (hd.bj && dealer !== 21) return L >= 3 ? 3 : 0; if (dealer > 21) return 0; return hd.tot > dealer ? 0 : hd.tot < dealer ? 1 : 2; };
       function deal() {
-        dealer = r.pick([17, 18, 19, 20, 21, 22, 23, 24, 18, 19]); const n = Math.min(4, 2 + (L >= 2 ? 1 : 0) + (L >= 4 ? 1 : 0)); hands = [];
-        for (let i = 0; i < n; i++) { const bj = L >= 3 && r.chance(0.14); const tot = bj ? 21 : r.pick([14, 16, 17, 18, 19, 20, 21, 22, 23, 25, 19, 20, 18]); hands.push({ tot, bj, cards: bj ? ['A', r.pick(['K', 'Q', 'J', '10'])] : split(tot, tot > 21 ? 3 : tot >= 20 ? 2 : r.pick([2, 3])), bet: r.pick([5, 10, 25, 50, 100]) * (L >= 4 ? 5 : 1), res: null }); }
+        dealer = r.pick([17, 18, 19, 20, 21, 22, 23, 24, 18, 19]); dealerCards = cardsFor(dealer); const n = Math.min(4, 2 + (L >= 2 ? 1 : 0) + (L >= 4 ? 1 : 0)); hands = [];
+        for (let i = 0; i < n; i++) { const bj = L >= 3 && r.chance(0.14); const tot = bj ? 21 : r.pick([14, 16, 17, 18, 19, 20, 21, 22, 23, 25, 19, 20, 18]); hands.push({ tot, bj, cards: bj ? ['A', r.pick(['K', 'Q', 'J', '10'])] : cardsFor(tot), bet: r.pick([5, 10, 25, 50, 100]) * (L >= 4 ? 5 : 1), res: null }); }
         idx = 0; paint();
       }
       function paint() {
         tableEl.textContent = '';
-        tableEl.appendChild(h('div.job-dealer', [h('div.cap', 'Dealer'), h('div.row', { style: { justifyContent: 'center' } }, split(dealer, dealer > 21 ? 3 : dealer >= 20 ? 2 : 3).map(card)), h('div.num.' + (dealer > 21 ? 'neg' : 'acc'), dealer > 21 ? 'BUST ' + dealer : String(dealer))]));
+        tableEl.appendChild(h('div.job-dealer', [h('div.cap', 'Dealer'), h('div.row', { style: { justifyContent: 'center' } }, dealerCards.map(card)), h('div.num.' + (dealer > 21 ? 'neg' : 'acc'), dealer > 21 ? 'BUST ' + dealer : String(dealer))]));
         tableEl.appendChild(h('div.job-seats', hands.map((hd, i) => h('div.job-seat' + (i === idx ? '.on' : '') + (hd.res === true ? '.ok' : hd.res === false ? '.no' : ''), [h('div.row', { style: { justifyContent: 'center' } }, hd.cards.map(card)), h('div.num', hd.tot > 21 ? 'bust' : hd.bj ? 'blackjack' : String(hd.tot)), h('div.xs.mut', 'bet ' + HC.money(hd.bet))]))));
       }
       function choose(a) {

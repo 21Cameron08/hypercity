@@ -75,9 +75,17 @@
         else { C.commit('pickpocket', { value: loot, seen: true }); if (res && HC.npc.addRel) { HC.npc.addRel(res.id, -35, 'robbed'); } }
       }); } }]);
   });
-  /* car theft */
+  /* car theft: the traffic module calls this when the player tries a locked car */
+  C.tryStealCar = function (v) {
+    const m = HC.data.vehicles[v.model] || {};
+    HC.minigames.start('hotwire', { level: HC.clamp(Math.ceil((m.prestige || 20) / 22), 1, 5), secs: 20, title: 'Hotwire — ' + (m.name || 'car') }, (r) => {
+      if (r.score >= 0.5 && !(r.stats && r.stats.alarm)) { try { HC.traffic.take(v); HC.traffic.enter(v); } catch (e) { /* optional */ } C.commit('car theft', { value: m.price || 2000, sev: 2, x: v.x, y: v.y }); }
+      else { HC.audio && HC.audio.sfx('alarm'); C.commit('attempted car theft', { value: 200, seen: true, x: v.x, y: v.y }); }
+    });
+  };
+  /* car theft (fallback prompt when the traffic module offers none) */
   HC.interactors.push(function (map, px, py) {
-    if (!map.outdoor || !HC.traffic || !HC.traffic.nearest || P().veh) return null;
+    if (!map.outdoor || !HC.traffic || !HC.traffic.nearest || P().veh || HC.traffic.enter) return null;
     let v = null; try { v = HC.traffic.nearest(px, py, 20); } catch (e) { return null; }
     if (!v || v.owned || v.player || v.stolen || v.moving || v.ai || v.job || v.sale) return null;
     return { x: v.x, y: v.y, r: 22, prio: -6, label: 'Break into this car', verb: 'Steal', go: () => HC.minigames.start('hotwire', { level: HC.clamp(Math.ceil(((HC.data.vehicles[v.model] || {}).prestige || 20) / 22), 1, 5), secs: 20, title: 'Hotwire' }, (r) => {

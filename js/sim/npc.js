@@ -201,7 +201,7 @@
     }
   }
   N.uniformOf = function (r) { if (!r.work) return null; const u = UNI_B[r.work.b]; if (u && /clerk|cashier|cook|barista|stocker/.test(r.work.role)) return u; if (r.work.role === 'barista') return 'drip'; if (r.work.role === 'hand' && r.work.b === 'ironworks') return 'construction'; return UNI_R[r.work.role] || null; };
-  function lookOf(r) { if (r.act === 'work' || r.act === 'commute_work') { if (r._wl === undefined) { const u = N.uniformOf(r); r._wl = u && HC.art.UNIFORMS && HC.art.UNIFORMS.includes(u) ? Object.assign({}, r.look, { uniform: u }) : null; } if (r._wl) return r._wl; } return r.look; }
+  function lookOf(r) { if (r.act === 'work' || r.act === 'commute_work' || r.act === 'patrol' || r.act === 'break' || r.act === 'lunch') { if (r._wl === undefined) { const u = N.uniformOf(r); r._wl = u && HC.art.UNIFORMS && HC.art.UNIFORMS.includes(u) ? Object.assign({}, r.look, { uniform: u }) : null; } if (r._wl) return r._wl; } return r.look; }
   N.lookOf = lookOf;
   N.titleOf = function (r) { if (!r.work) return 'Between jobs'; return r.work.title || TITLE[r.work.role] || HC.cap(r.work.role); };
   N.workplaceOf = function (r) { if (!r.work) return ''; if (!r.work.b) return 'the street'; const d = D.buildings[r.work.b]; if (r.work.floor && d.floors) { const f = d.floors.find((x) => x.id === r.work.floor); if (f) return f.name; } return d.name; };
@@ -273,12 +273,12 @@
     if (asleepNow(r, h)) return { b: r.home.b, act: 'sleep', until: min + Math.min(minsUntil(h, waketime(r)), 600) };
     /* free time */
     const rain = HC.env && (HC.env.rain > 0.25 || HC.env.snow > 0.4) ? 0.25 : 1, tr = r.traits;
-    const W = { home: 1, cafe: 0, food: 0, bar: 0, club: 0, fun: 0, shop: 0, grocery: 0, gym: 0, library: 0, area: 0 };
-    if (h >= 5 && h < 9.5) { W.home = 2.2; W.cafe = 1.6; W.area = 0.7 * rain; W.gym = 0.6; W.grocery = 0.4; }
-    else if (h >= 11.3 && h < 14) { W.food = 3; W.cafe = 0.8; W.area = 1.2 * rain; W.shop = 1; W.home = 1; W.grocery = 0.5; }
-    else if (h >= 9.5 && h < 17) { W.shop = 1.8; W.area = 1.8 * rain; W.home = 1.6; W.cafe = 0.8; W.library = 0.6; W.gym = 0.6; W.grocery = 0.9; W.fun = 0.3; }
-    else if (h >= 17 && h < 20) { W.food = 2.2; W.grocery = 1.5; W.shop = 0.9; W.bar = 1.2; W.area = 1.4 * rain; W.home = 1.6; W.gym = 0.8; W.fun = 0.7; }
-    else if (h >= 20 || h < 2.5) { W.bar = 2.2; W.club = 1.1; W.fun = 1.2; W.home = 2.8; W.food = 0.6; W.area = 0.4 * rain; }
+    const W = { home: 1, cafe: 0, food: 0, bar: 0, club: 0, fun: 0, shop: 0, grocery: 0, gym: 0, library: 0, area: 0, stroll: 0 };
+    if (h >= 5 && h < 9.5) { W.home = 1.8; W.cafe = 1.6; W.area = 0.7 * rain; W.gym = 0.6; W.grocery = 0.5; W.stroll = 1.3 * rain; }
+    else if (h >= 11.3 && h < 14) { W.food = 3; W.cafe = 0.8; W.area = 1.2 * rain; W.shop = 1; W.home = 0.8; W.grocery = 0.5; W.stroll = 1.6 * rain; }
+    else if (h >= 9.5 && h < 17) { W.shop = 1.8; W.area = 1.8 * rain; W.home = 1.1; W.cafe = 0.8; W.library = 0.6; W.gym = 0.6; W.grocery = 0.9; W.fun = 0.3; W.stroll = 2 * rain; }
+    else if (h >= 17 && h < 20) { W.food = 2.2; W.grocery = 1.5; W.shop = 0.9; W.bar = 1.2; W.area = 1.4 * rain; W.home = 1.3; W.gym = 0.8; W.fun = 0.7; W.stroll = 1.8 * rain; }
+    else if (h >= 20 || h < 2.5) { W.bar = 2.2; W.club = 1.1; W.fun = 1.2; W.home = 2.6; W.food = 0.6; W.area = 0.4 * rain; W.stroll = 0.9 * rain; }
     else W.home = 5;
     if (tr.includes('homebody')) W.home *= 2.2; if (tr.includes('nightowl')) { W.bar *= 1.7; W.club *= 2; } if (tr.includes('foodie')) { W.food *= 1.6; W.cafe *= 1.4; } if (tr.includes('gymrat')) W.gym *= 3; if (tr.includes('bookish')) W.library *= 3;
     if (tr.includes('gambler')) W.fun *= 2.2; if (tr.includes('outdoorsy')) W.area *= 2; if (tr.includes('flashy') || tr.includes('status')) W.shop *= 1.6; if (tr.includes('frugal')) { W.shop *= 0.5; W.food *= 0.6; }
@@ -288,11 +288,18 @@
     let until = min + 30 + rng.i(75);
     /* never plan past the start of work */
     if (r.work) { for (let t = 0; t < 180; t += 20) if (worksNow(r, (h + t / 60) % 24, dow, 0.7)) { until = Math.min(until, min + Math.max(10, t)); break; } }
-    if (k === 'home') return { b: r.home.b, act: 'home', until: min + 50 + rng.i(130) };
-    if (k === 'area') { const a = pickAreaNear(cx, cy, rng); return { pt: areaPoint(a, rng), area: a, act: 'leisure', until }; }
+    if (k === 'home') return { b: r.home.b, act: 'home', until: min + 40 + rng.i(110) };
+    if (k === 'stroll') { const p = strollPoint(cx, cy, rng); if (p) return { pt: p, act: 'stroll', until: min + 1 }; }
+    if (k === 'area' || k === 'stroll') { const a = pickAreaNear(cx, cy, rng); return { pt: areaPoint(a, rng), area: a, act: 'leisure', until }; }
     const p = pickPlace(places[k], cx, cy, rng, h, k === 'club' || k === 'fun' || k === 'bar' ? 1100 : 620);
     if (!p) return { b: r.home.b, act: 'home', until: min + 40 + rng.i(60) };
     return { b: p.b, act: k === 'bar' || k === 'club' || k === 'fun' ? 'nightlife' : k === 'food' || k === 'cafe' ? 'eat' : k === 'shop' || k === 'grocery' ? 'errand' : 'leisure', until };
+  }
+  /* somewhere a few blocks away to walk to: the pavement outside another building */
+  function strollPoint(x, y, rng, lo, hi) {
+    const L = city().buildings; lo = lo || 140; hi = hi || 620;
+    for (let k = 0; k < 16; k++) { const b = L[rng.i(L.length)]; if (b.back) continue; const px = (b.tx + rng.i(b.w)) * T + 8, py = b.door.ty * T + 8 + rng.i(2) * 12, d = Math.hypot(px - x, py - y); if (d >= lo && d <= hi && city().cost[(py >> 4) * city().W + (px >> 4)] > 0) return [px, py]; }
+    return null;
   }
   function pickAreaNear(x, y, rng) { let best = places.area[0], bs = -1e9; for (const a of places.area) { const d = Math.hypot((a.x + a.w / 2) * T - x, (a.y + a.h / 2) * T - y), s = -d / 600 + rng.f() * 2 + (a.wgt || (a.k === 'park' ? 1.2 : a.k === 'market' ? 1.5 : 0.4)); if (s > bs) { bs = s; best = a; } } return best; }
   function posOf(r) { if (r.loc === 'in') { const p = doorPx(r.b); return p || [r.a.x, r.a.y]; } return [r.a.x, r.a.y]; }
@@ -472,7 +479,7 @@
     /* list of physical actors in the current map */
     const L = N.cur; L.length = 0;
     if (cur) { const id = cur.id; for (let i = 0; i < res.length; i++) if (res[i].a.map === id) L.push(res[i].a); for (const a of N.customs) if (a.map === id && !a.gone) L.push(a); }
-    if (inCity) { densT -= dt; if (densT <= 0) { densT = 1.1; density(C); } chatter(dt); }
+    if (inCity) { densT -= dt; if (densT <= 0) { densT = 0.55; density(C); } chatter(dt); }
   }
   let densT = 2, arriveT = 4;
   function followI(a, dt, speed) {
@@ -527,17 +534,25 @@
     if (HC.env && HC.env.rain > 0.3) tod *= 0.6;
     const target = Math.round(3 + foot * tod * 14);
     let n = 0; for (const a of N.cur) if (a.res && a.x > v.x - 30 && a.x < v.x + v.w + 30 && a.y > v.y - 30 && a.y < v.y + v.h + 30) n++;
-    if (n >= target || HC.nav.pending() > 6) return;
-    /* nearest idle resident indoors within a few blocks */
+    if (n >= target || HC.nav.pending() > 8) return;
+    /* nearest idle resident indoors within a few blocks; staff who can slip out count too */
     let best = null, bd = 1e9; const cx = v.x + v.w / 2, cy = v.y + v.h / 2, min = HC.time.min;
     for (const r of N.residents) {
-      if (r.loc !== 'in' || r.pending || r.act === 'work' || r.act === 'hospital' || r.boostT > min) continue;
-      if (r.act === 'sleep' && (h < 6 || h > 23)) continue;
-      const p = doorPx(r.b); if (!p) continue; const d = Math.hypot(p[0] - cx, p[1] - cy); if (d > 620) continue;
-      const s = d + Math.random() * 260; if (s < bd) { bd = s; best = r; }
+      if (r.loc !== 'in' || r.pending || r.act === 'hospital' || r.boostT > min) continue;
+      if (r.act === 'work' && !(r.work && /worker|trader|hand|stocker|manager|exec|agent|nurse|police|receptionist|janitor|counsellor|teacher|doctor/.test(r.work.role))) continue;
+      if (r.act === 'sleep' && (h < 6.5 || h > 22.5)) continue;
+      const p = doorPx(r.b); if (!p) continue; const d = Math.hypot(p[0] - cx, p[1] - cy); if (d > 820) continue;
+      const s = d + Math.random() * 300 + (r.act === 'work' ? 260 : 0) + (r.act === 'sleep' ? 400 : 0); if (s < bd) { bd = s; best = r; }
     }
     if (!best) return;
-    best.boostT = min + 45;
+    best.boostT = min + (best.act === 'work' ? 150 : 40);
+    if (best.act === 'work') {
+      /* coffee run / smoke break / patrol: out, across the block, and back to work */
+      const pol = best.work.role === 'police', p = pol ? null : pickPlace(places.cafe.concat(places.grocery, places.food), cx, cy, gr, h, 420);
+      if (p && p.b !== best.b) go(best, { b: p.b, act: 'break', until: min + 8 + ((Math.random() * 10) | 0) });
+      else { const q = strollPoint(cx, cy, gr, 60, 520); if (q) go(best, { pt: q, act: pol ? 'patrol' : 'break', until: min + 2 }); }
+      return;
+    }
     const d = decide(best, min, gr);
     if (d.b === best.b || d.act === 'sleep' || d.act === 'home') {
       /* send them somewhere that takes them across the player's part of town */
@@ -688,6 +703,8 @@
     const min = HC.time.min; coarseTicks = 99;
     for (const r of N.residents) { r.path = null; r.legs = null; r.pending = null; r.a.map = null; r.a.down = false; r.a.flee = null; r.loc = 'in'; r.b = r.home.b; const d = decide(r, min, gr); r.dest = d; land(r); r.until = Math.min(r.until, min + 20 + ((r.h * 70) | 0) + (d.act === 'sleep' || d.act === 'work' ? 400 : 0)); if (d.act === 'work' || d.act === 'sleep') r.until = d.until; }
     coarseTicks = 0;
+    /* warm start: a share of the people who are free right now set off within the first minutes */
+    for (const r of N.residents) if (r.act !== 'work' && r.act !== 'sleep' && r.act !== 'hospital' && r.h2 < 0.45) r.until = min + ((r.h * 9) | 0);
   }
   HC.reg({
     id: 'npc',

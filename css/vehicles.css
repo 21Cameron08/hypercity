@@ -1,0 +1,16 @@
+/* HYPERCITY — vehicle UI (showrooms, garage, fuel, Wheels app). Classes prefixed veh-. */
+.veh-wrap{display:grid;grid-template-columns:minmax(210px,300px) 1fr;gap:12px;min-height:0}
+@media(max-width:720px){.veh-wrap{grid-template-columns:1fr}}
+.veh-list{display:flex;flex-direction:column;gap:6px;max-height:56vh;overflow-y:auto;padding-right:4px}
+.veh-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg2);cursor:pointer;min-width:0}
+.veh-row:hover{background:var(--bg3)} .veh-row.on{border-color:var(--acc);background:#33270f}
+.veh-row .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.veh-thumb{width:76px;height:40px;display:grid;place-items:center;flex:none;background:#3d3c47;border-radius:4px;overflow:hidden}
+.veh-stage{height:150px;display:grid;place-items:center;border-radius:8px;background:linear-gradient(#2b2a36 0 62%,#3d3c47 62% 100%);border:1px solid var(--line);position:relative;overflow:hidden}
+.veh-stage::after{content:"";position:absolute;left:8%;right:8%;top:62%;height:2px;background:repeating-linear-gradient(90deg,#d9b23a 0 14px,transparent 14px 28px);opacity:.5}
+.veh-stage canvas{position:relative;z-index:1}
+.veh-stat{display:grid;grid-template-columns:92px 1fr 62px;white-space:nowrap;gap:8px;align-items:center;font-size:12px}
+.veh-sw{width:22px;height:22px;border-radius:5px;border:2px solid var(--line);cursor:pointer;padding:0}
+.veh-sw.on{border-color:var(--fg);box-shadow:0 0 0 2px var(--acc)}
+.veh-tag{white-space:nowrap;font:600 10px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.veh-gauge{height:10px;border-radius:5px;background:var(--ink);overflow:hidden;border:1px solid var(--line)} .veh-gauge>i{display:block;height:100%;background:linear-gradient(90deg,#ff6464,#ffcf5a 35%,#62d68c 70%)}

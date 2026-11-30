@@ -6,24 +6,6 @@
   const HC = window.HC, h = HC.h, TR = HC.traffic, D = HC.data, V = D.vehicles;
   if (!TR) return;
   const $ = HC.money;
-  const css = `
-.veh-wrap{display:grid;grid-template-columns:minmax(210px,300px) 1fr;gap:12px;min-height:0}
-@media(max-width:720px){.veh-wrap{grid-template-columns:1fr}}
-.veh-list{display:flex;flex-direction:column;gap:6px;max-height:56vh;overflow-y:auto;padding-right:4px}
-.veh-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg2);cursor:pointer;min-width:0}
-.veh-row:hover{background:var(--bg3)} .veh-row.on{border-color:var(--acc);background:#33270f}
-.veh-row .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.veh-thumb{width:76px;height:40px;display:grid;place-items:center;flex:none;background:#3d3c47;border-radius:4px;overflow:hidden}
-.veh-stage{height:150px;display:grid;place-items:center;border-radius:8px;background:linear-gradient(#2b2a36 0 62%,#3d3c47 62% 100%);border:1px solid var(--line);position:relative;overflow:hidden}
-.veh-stage::after{content:"";position:absolute;left:8%;right:8%;top:62%;height:2px;background:repeating-linear-gradient(90deg,#d9b23a 0 14px,transparent 14px 28px);opacity:.5}
-.veh-stage canvas{position:relative;z-index:1}
-.veh-stat{display:grid;grid-template-columns:92px 1fr 62px;white-space:nowrap;gap:8px;align-items:center;font-size:12px}
-.veh-sw{width:22px;height:22px;border-radius:5px;border:2px solid var(--line);cursor:pointer;padding:0}
-.veh-sw.on{border-color:var(--fg);box-shadow:0 0 0 2px var(--acc)}
-.veh-tag{white-space:nowrap;font:600 10px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-.veh-gauge{height:10px;border-radius:5px;background:var(--ink);overflow:hidden;border:1px solid var(--line)} .veh-gauge>i{display:block;height:100%;background:linear-gradient(90deg,#ff6464,#ffcf5a 35%,#62d68c 70%)}
-`;
-  document.head.appendChild(h('style', { text: css }));
 
   const cpi = () => (HC.econ && HC.econ.cpi ? HC.econ.cpi : 1);
   const listPrice = (m) => { const p = m.price * cpi(), q = p < 2000 ? 5 : p < 20000 ? 50 : 100; return Math.round(p / q) * q; };
@@ -90,7 +72,7 @@
       const cls = D.vehicleClasses[m.cls] || {};
       const detail = h('div.col', [
         h('div.veh-stage', icon(m.id, sel.color, 5, { cond: sel.cond })),
-        h('div.row.sb.top', [h('div', [h('div.h1', m.name), h('div.sm.mut', m.maker + ' · ' + m.year + ' · ' + cls.name + (m.electric ? ' · electric' : '') + ' · ' + m.seats + (m.seats > 1 ? ' seats' : ' seat'))]), h('div.right', [h('div.h1.acc', $(sel.price)), used ? h('div.xs.mut', 'New: ' + $(listPrice(m))) : null])]),
+        h('div.row.sb.top', [h('div', [h('div.h1', m.name), h('div.sm.mut', m.maker + ' · ' + m.year + ' · ' + cls.name + (m.electric ? ' · electric' : '') + ' · ' + m.seats + (m.seats > 1 ? ' seats' : ' seat'))]), h('div.right', [h('div.h1.acc', $(sel.price)), used ? h('div.xs.mut', 'Book: ' + $(Math.round(TR.value({ model: m.id, cond: sel.cond, bought: HC.time.day })))) : null])]),
         h('div.sm', m.desc),
         used || sel.consign ? h('div.row', [h('span.pill' + (sel.cond >= 70 ? '.good' : sel.cond >= 45 ? '.acc' : '.bad'), condWord(sel.cond) + ' · ' + Math.round(sel.cond) + '%'), h('span.xs.mut', used ? 'Sold as seen. Gomez & Daughters on Foundry St can fix what Abe did not.' : 'Collector consignment, this week only.')]) : null,
         statBlock(m, st), sw,
