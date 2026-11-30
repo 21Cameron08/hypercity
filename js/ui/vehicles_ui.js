@@ -161,28 +161,30 @@
     const body = h('div.col'); let preview = null;
     const ctl = HC.ui.modal({ title: 'Gomez & Daughters Auto', sub: 'Repairs · performance · paint', size: 'xl', body, buttons: [{ label: 'Done', cls: 'ghost' }] });
     const pay = (cost, desc, fn) => { const r = HC.bank.pay(cost, { desc: 'Gomez & Daughters — ' + desc, cat: 'vehicle' }); if (!r.ok) { HC.ui.toast(r.reason || 'Payment declined', 'bad'); return; } fn(); const v = TR.byUid(cur.uid); if (v) TR.refresh(v); if (HC.audio) HC.audio.sfx('wrench'); HC.ui.toast(desc + ' — ' + $(cost), 'money'); preview = null; draw(); };
-    function draw() {
-      body.textContent = ''; const m = V[cur.model], mods = cur.mods || (cur.mods = {});
+    const leftEl = h('div.col'), rightEl = h('div.veh-list', { style: { maxHeight: '62vh' }, onmouseleave: () => { if (preview) { preview = null; drawLeft(); } } });
+    body.appendChild(h('div.veh-wrap', { style: { gridTemplateColumns: 'minmax(260px,1fr) minmax(260px,1fr)' } }, [leftEl, rightEl]));
+    const show = (pv) => { preview = pv; drawLeft(); };
+    function drawLeft() {
+      leftEl.textContent = ''; const m = V[cur.model], mods = cur.mods || (cur.mods = {});
       const pm = preview ? Object.assign({}, mods, preview.mods || {}) : mods, pc = preview && preview.color ? preview.color : cur.color;
       const st = D.vehicleStats(m.id, { mods: pm, cond: cur.cond }), rc = TR.repairCost(cur);
       const pick = es.length > 1 ? h('select.inp', { id: 'veh-gar', onchange: (e) => { cur = es.find((x) => x.uid === e.target.value) || cur; preview = null; draw(); } }, es.map((e) => h('option', { value: e.uid, selected: e === cur }, V[e.model].name + ' · ' + e.plate))) : null;
-      const left = h('div.col', [pick, h('div.veh-stage', icon(m.id, pc, 5, { cond: cur.cond, mods: artMods(pm) })), h('div.row.sb', [h('div', [h('div.h2', m.name), h('div.xs.mut', e_plate(cur) + ' · ' + condWord(cur.cond) + ' (' + Math.round(cur.cond) + '%)')]), preview ? h('span.pill.acc', 'Preview') : null]), statBlock(m, st),
-        h('div.card.row.sb', [h('div', [h('div.t', { style: { fontWeight: 600 } }, 'Bodywork & mechanical repair'), h('div.xs.mut', rc ? 'Back to showroom condition.' : 'Nothing to fix. She is clean.')]), h('button.btn' + (rc ? '.pri' : ''), { disabled: !rc, onclick: () => pay(rc, 'full repair', () => { cur.cond = 100; }) }, rc ? 'Repair — ' + $(rc) : 'No damage')])]);
-      const rows = [];
+      [pick, h('div.veh-stage', icon(m.id, pc, 5, { cond: cur.cond, mods: artMods(pm) })), h('div.row.sb', [h('div', [h('div.h2', m.name), h('div.xs.mut', (cur.plate || '—') + ' · ' + condWord(cur.cond) + ' (' + Math.round(cur.cond) + '%)')]), preview ? h('span.pill.acc', 'Preview') : null]), statBlock(m, st),
+        h('div.card.row.sb', [h('div', [h('div.t', { style: { fontWeight: 600 } }, 'Bodywork & mechanical repair'), h('div.xs.mut', rc ? 'Back to showroom condition.' : 'Nothing to fix. She is clean.')]), h('button.btn' + (rc ? '.pri' : ''), { disabled: !rc, onclick: () => pay(rc, 'full repair', () => { cur.cond = 100; }) }, rc ? 'Repair — ' + $(rc) : 'No damage')])].forEach((n) => n && leftEl.appendChild(n));
+    }
+    function draw() {
+      drawLeft(); const sc = rightEl.scrollTop; rightEl.textContent = ''; const m = V[cur.model], mods = cur.mods || (cur.mods = {});
       for (const md of D.vehicleMods) {
         if (!md.classes.includes(m.cls)) continue;
         const cost = D.vehicleModPrice(md, m), have = !!mods[md.id] && md.id !== 'respray';
         const opts = md.id === 'respray' ? Object.values(D.vehiclePaints).filter((c, i, a) => a.indexOf(c) === i).slice(0, 40) : md.options;
         const eff = md.effect || {}, fx = []; if (eff.top) fx.push('+' + Math.round((eff.top - 1) * 100) + '% top'); if (eff.accel) fx.push((eff.accel > 1 ? '+' : '') + Math.round((eff.accel - 1) * 100) + '% accel'); if (eff.brake) fx.push('+' + Math.round((eff.brake - 1) * 100) + '% brakes'); if (eff.handling) fx.push((eff.handling > 0 ? '+' : '') + Math.round(eff.handling * 100) + ' handling'); if (eff.prestige) fx.push('+' + eff.prestige + ' prestige');
         const apply = (val) => pay(cost, md.name, () => { if (md.id === 'respray') cur.color = val; else mods[md.id] = val == null ? true : val; });
-        const swatches = opts ? h('div.row.wrap', { style: { gap: '4px' } }, opts.map((c) => h('button.veh-sw', { style: { background: c, width: '18px', height: '18px' }, title: 'Preview', onmouseenter: () => { preview = md.id === 'respray' ? { color: c } : { mods: { [md.id]: c } }; redrawStage(); }, onclick: () => HC.ui.confirm(md.name, 'Fit this for <b>' + $(cost) + '</b>?', () => apply(c), 'Fit it') }))) : null;
-        rows.push(h('div.card.col', { style: { gap: '5px' } }, [h('div.row.sb', [h('div.grow', [h('div.t', { style: { fontWeight: 600 } }, md.name), h('div.xs.mut', md.desc)]), have && !opts ? h('span.pill.good', 'Fitted') : !opts ? h('button.btn.sm', { onmouseenter: () => { preview = { mods: { [md.id]: true } }; redrawStage(); }, onclick: () => apply(true) }, $(cost)) : h('span.num.sm', $(cost))]), fx.length ? h('div.xs.acc2', fx.join(' · ')) : null, swatches, have && opts ? h('div.xs.pos', 'Fitted — pick another to change it') : null]));
+        const swatches = opts ? h('div.row.wrap', { style: { gap: '4px' } }, opts.map((c) => h('button.veh-sw' + ((md.id === 'respray' ? cur.color : mods[md.id]) === c ? '.on' : ''), { style: { background: c, width: '18px', height: '18px' }, title: 'Preview', onmouseenter: () => show(md.id === 'respray' ? { color: c } : { mods: { [md.id]: c } }), onclick: () => HC.ui.confirm(md.name, 'Fit this for <b>' + $(cost) + '</b>?', () => apply(c), 'Fit it') }))) : null;
+        rightEl.appendChild(h('div.card.col', { style: { gap: '5px' } }, [h('div.row.sb', [h('div.grow', [h('div.t', { style: { fontWeight: 600 } }, md.name), h('div.xs.mut', md.desc)]), have && !opts ? h('span.pill.good', 'Fitted') : !opts ? h('button.btn.sm', { onmouseenter: () => show({ mods: { [md.id]: true } }), onclick: () => apply(true) }, $(cost)) : h('span.num.sm', $(cost))]), fx.length ? h('div.xs.acc2', fx.join(' · ')) : null, swatches, have && opts ? h('div.xs.pos', 'Fitted — pick another to change it') : null]));
       }
-      const right = h('div.veh-list', { style: { maxHeight: '62vh' } }, rows);
-      body.appendChild(h('div.veh-wrap', { style: { gridTemplateColumns: 'minmax(260px,1fr) minmax(260px,1fr)' } }, [left, right]));
+      rightEl.scrollTop = sc;
     }
-    function redrawStage() { const sc = body.querySelector('.veh-list') ? body.querySelector('.veh-list').scrollTop : 0; draw(); const l = body.querySelector('.veh-list'); if (l) l.scrollTop = sc; }
-    const e_plate = (e) => e.plate || '—';
     draw(); return ctl;
   };
 

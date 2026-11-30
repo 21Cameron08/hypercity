@@ -127,7 +127,8 @@
     let shelf = spot.shelf && spot.shelf !== 'all' ? spot.shelf : null, sel = null, qty = 1, trying = false;
     const groups = HC.catalog.shelves(ctx.type, ctx.tier).filter((g) => all().some((r) => r.shelf === g.key));
     if (shelf && !groups.some((g) => g.key === shelf)) shelf = null;
-    if (stall || groups.length <= 1) shelf = null;
+    if (groups.length <= 1) shelf = null;
+    else if (stall) { const lb = (spot.label || '').toLowerCase(), want = /produce/.test(lb) ? 'produce' : /spice/.test(lb) ? 'pantry' : /fish/.test(lb) ? 'meat' : null; shelf = want && groups.some((g) => g.key === want) ? want : null; }
     const grid = h('div.shop-grid'), detail = h('div.shop-detail'), chips = h('div.shop-chips'), foot = h('div.shop-foot');
     const title = stall ? spot.label || T.name : bname(ctx.b) || T.name;
     const ctl = HC.ui.modal({
@@ -187,7 +188,7 @@
     }
     function drawFoot() {
       foot.textContent = '';
-      if (stall) { foot.appendChild(h('span.mut', 'Prices include nothing. Tax is 6% at the till.')); foot.appendChild(h('span.num', 'Cash ' + $(P().cash, 'cents'))); return; }
+      if (stall) { foot.appendChild(h('span.mut', 'Sales tax of 6% is added when you pay.')); foot.appendChild(h('span.num', 'Cash ' + $(P().cash, 'cents'))); return; }
       const bk = shop.basket().filter((e) => e.shop === ctx.key), n = bk.reduce((s, e) => s + e.q, 0), tot = r2(bk.reduce((s, e) => s + e.price * e.q, 0));
       foot.appendChild(h('span', n ? [h('b', n + (n === 1 ? ' item' : ' items')), ' in your basket · ', h('span.num.acc', $(tot, 'cents')), h('span.mut', ' + tax')] : h('span.mut', 'Your basket is empty.')));
       foot.appendChild(h('span.mut', n ? 'Pay at the register before you leave.' : ''));
@@ -309,7 +310,7 @@
 
   /* ---------- menus: counters, bars, tables, carts ---------- */
   const BOOZE = /lager|ale\b|stout|ipa|pilsner|wine|whisk|bourbon|cocktail|martini|fashioned|negroni|spritz|beer|shot\b|rum\b|gin\b|vodka|champagne|sake|soju|margarita|mojito|pint|mezcal|tequila|prosecco|sour\b/i;
-  shop.isAlcohol = (p) => !!p && (p.tags.indexOf('alcohol') >= 0 || p.shelf === 'alcohol' || (p.cat === 'drink' && BOOZE.test(p.name)));
+  shop.isAlcohol = (p) => !!p && (p.tags.indexOf('alcohol') >= 0 || p.shelf === 'alcohol' || (p.cat === 'drink' && (BOOZE.test(p.name) || (p.eat && p.eat.energy < 0 && p.eat.stress <= -6))));
   function tipsy(n) {
     const sp = P(); sp.tipsy = Math.max(0, (sp.tipsy || 0) + n);
     if (sp.tipsy >= 3 && !shop._slow) { shop._slow = true; HC.player.speedMul *= 0.85; toast('The room has a slight lean to it. You are tipsy.'); }
