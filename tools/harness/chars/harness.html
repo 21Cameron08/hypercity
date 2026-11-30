@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#8d8a84;font:11px monospace;color:#16121f}
+canvas{image-rendering:pixelated}
+</style></head><body>
+<canvas id="out"></canvas>
+<script src="file:///home/user/hypercity/js/core/boot.js"></script>
+<script src="file:///home/user/hypercity/js/core/pixel.js"></script>
+<script src="file:///home/user/hypercity/js/art/chars.js"></script>
+<script>
+const A=HC.art, S=5;
+function sheet(cells, cols, cw, ch, bg){ // cells: [{cv,label}]
+  const rows=Math.ceil(cells.length/cols); const pad=2, lh=7;
+  const c=document.getElementById('out'); c.width=cols*(cw+pad)*S; c.height=rows*(ch+pad+lh)*S;
+  const g=c.getContext('2d'); g.imageSmoothingEnabled=false; g.fillStyle=bg||'#8d8a84'; g.fillRect(0,0,c.width,c.height);
+  cells.forEach((ce,i)=>{ const x=(i%cols)*(cw+pad)*S, y=Math.floor(i/cols)*(ch+pad+lh)*S;
+    if(ce.bg){g.fillStyle=ce.bg; g.fillRect(x,y,(cw+pad)*S,(ch+pad+lh)*S);}
+    if(ce.cv) g.drawImage(ce.cv,x+S,y+S,ce.cv.width*S,ce.cv.height*S);
+    if(ce.label){ g.fillStyle=ce.fg||'#16121f'; g.font='10px monospace'; g.fillText(ce.label,x+2,y+(ch+pad+lh)*S-3);} });
+}
+const base=(o)=>Object.assign({skin:1,hair:0,hc:1,body:0,top:{s:'tee',c:'#d1423f'},outer:null,bot:{s:'jeans',c:'#3b5a8a'},shoe:{s:'sneaker',c:'#2b2a33'},hat:null,eyes:null,bag:null,neck:null,watch:null},o||{});
+window.R={
+ random(seed, night){ const r=HC.RNG(seed||7); const cells=[]; const dists=['downtown','oldtown','ent','industrial','intl','waterfront','hills'];
+   for(let i=0;i<40;i++){ const l=A.randomLook(r,{wealth:1+(i%5),district:dists[i%7]}); const s=A.charSheet(l);
+     for(const d of [0,1,2,3]) cells.push({cv:s.walk[d][i%4], label:d===0?('w'+(1+i%5)):''}); }
+   sheet(cells,32,16,24, night?'#1b1a33':null); },
+ walk(){ const r=HC.RNG(3); const cells=[]; for(let i=0;i<6;i++){ const l=A.randomLook(r,{wealth:1+i%5}); const s=A.charSheet(l); for(const d of [0,1,2,3]) for(let f=0;f<4;f++) cells.push({cv:s.walk[d][f],label:f===0?'d'+d:''}); for(const d of [1]) for(let f=0;f<4;f++) cells.push({cv:s.run[d][f],label:f===0?'run':''}); } sheet(cells,20,16,24); },
+ hair(){ const cells=[]; A.HAIR_STYLES.forEach((n,i)=>{ const l=base({hair:i,hc:[1,4,0,7,2,3,0,2,9,1,0,0,1,3,7,0,4,0][i]||1,skin:i%6}); const s=A.charSheet(l); for(const d of [0,1,2,3]) cells.push({cv:s.idle[d][0],label:d===0?n.slice(0,9):''}); }); sheet(cells,24,16,24); },
+ clothes(){ const cells=[]; const add=(l,label)=>{const s=A.charSheet(l); for(const d of [0,1,3]) cells.push({cv:s.idle[d][0],label:d===0?label:''}); };
+   A.TOP_STYLES.forEach((t,i)=>add(base({top:{s:t,c:['#d1423f','#cfe0f2','#4f9a52','#f4efe6','#7a4fb8','#f2d8dc','#2f9c95'][i],c2:i%2?'#f6d960':undefined},hair:3,hc:2}),t));
+   add(base({top:{s:'tee',c:'#f4efe6',c2:'#d1423f'}}),'tee+logo');
+   A.OUTER_STYLES.forEach((t,i)=>add(base({top:{s:'shirt',c:'#f4efe6'},outer:{s:t,c:['#566b5a','#5a4636','#3f5878','#22283c','#c8a06a','#d1423f','#2f2f38','#e2803a'][i],c2:t==='suit'?'#b02a3a':undefined},hair:1}),t));
+   add(base({top:{s:'tee',c:'#f4efe6'},outer:{s:'puffer',c:'#3f74c9'},body:1}),'puf+broad');
+   A.BOTTOM_STYLES.forEach((t,i)=>add(base({bot:{s:t,c:['#3b5a8a','#3d3f4a','#c8b890','#8f2b3a','#6b6f7a','#4a4638'][i]},top:{s:'tee',c:'#e8e4da'},hair:9,hc:0}),t));
+   A.SHOE_STYLES.forEach((t,i)=>add(base({shoe:{s:t,c:['#d1423f','#5a3a26','#15131a','#5a4636'][i]},bot:{s:'shorts',c:'#3d3f4a'}}),t));
+   A.HAT_STYLES.concat(A.WORK_HATS).forEach((t,i)=>add(base({hat:{s:t,c:['#d1423f','#3f74c9','#5a4636','#c8b890','#f2cf3a','#f8f6f0','#1d2744','#e8e4da'][i]},hair:[0,3,1,7,0,0,0,4][i]}),t));
+   A.EYE_STYLES.forEach((t)=>add(base({eyes:{s:t,c:'#15131c'},hair:11}),t));
+   A.BAG_STYLES.forEach((t,i)=>add(base({bag:{s:t,c:['#d1423f','#c8a06a','#3f5878'][i]},top:{s:'tee',c:'#e8e4da'}}),t));
+   add(base({neck:{c:'#f0c040'},watch:{c:'#f0c040'},top:{s:'tee',c:'#15131a'}}),'chain+w');
+   add(base({beard:1}),'stubble'); add(base({beard:2,hc:0}),'beard'); add(base({body:1}),'broad');
+   for(let i=0;i<6;i++) add(base({skin:i,hair:i*2,hc:i%3}),'skin'+i);
+   sheet(cells,30,16,24); },
+ uniforms(){ const cells=[]; A.UNIFORMS.forEach((u,i)=>{ const l=base({uniform:u,skin:i%6,hair:[0,4,1,3,7,5,2,13,10,9,11,6,14,16,0,1,12,4,3,0,2,5][i]||0,hc:i%5}); const s=A.charSheet(l); for(const d of [0,1,3]) cells.push({cv:s.walk[d][d===1?0:1],label:d===0?u.slice(0,10):''}); }); sheet(cells,30,16,24); },
+ poses(){ const r=HC.RNG(11); const cells=[]; for(let i=0;i<5;i++){ const l=A.randomLook(r,{wealth:1+i}); const s=A.charSheet(l);
+   for(const d of [0,1,2,3]) cells.push({cv:s.sit[d],label:d===0?'sit':''});
+   for(const d of [0,1,2,3]) for(let f=0;f<2;f++) cells.push({cv:s.punch[d][f],label:f===0&&d===0?'punch':''});
+   for(const d of [0,1,2,3]) cells.push({cv:s.aim[d],label:d===0?'aim':''});
+   for(const d of [0,1,2,3]) cells.push({cv:s.ride[d],label:d===0?'ride':''});
+   for(const d of [0,1,2,3]) cells.push({cv:s.hands[d],label:d===0?'hands':''});
+   for(const d of [0,1,2,3]) cells.push({cv:s.carry[d][0],label:d===0?'carry':''});
+   cells.push({cv:s.idle[0][1],label:'blink'}); cells.push({cv:s.talk,label:'talk'}); cells.push({cv:s.sleep,label:'sleep'}); cells.push({cv:s.down,label:'down'});
+ } sheet(cells,32,24,24); },
+ portraits(){ const r=HC.RNG(5); const cells=[]; const moods=['neutral','happy','angry','scared','flirty']; for(let i=0;i<30;i++){ const l=A.randomLook(r,{wealth:1+i%5}); cells.push({cv:A.portrait(l,32,moods[i%5]),label:moods[i%5]}); }
+   A.HAIR_STYLES.forEach((n,i)=>cells.push({cv:A.portrait(base({hair:i,hc:i%8,skin:i%6,eyes:i%7===3?{s:'specs',c:'#15131c'}:i%7===5?{s:'shades',c:'#15131c'}:null,beard:i%5===2?2:0}),32),label:n.slice(0,8)}));
+   sheet(cells,12,32,32); },
+ perf(){ const r=HC.RNG(99); const looks=[]; for(let i=0;i<300;i++) looks.push(A.randomLook(r,{wealth:1+i%5})); const t=performance.now(); for(const l of looks){ A.charSheet(l).walk; } const t1=performance.now(); for(const l of looks){ const s=A.charSheet(l); s.idle;s.sit;s.carry;s.punch;s.aim;s.ride;s.hands;s.talk;s.sleep;s.down;s.run; } const t2=performance.now(); for(const l of looks.slice(0,100)) A.portrait(l,64); const t3=performance.now(); return {walkMsPerLook:(t1-t)/300, allPosesMsPerLook:(t2-t1)/300, portraitMs:(t3-t2)/100, json: JSON.stringify(looks[0])}; }
+};
+</script></body></html>

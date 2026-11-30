@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#222}canvas{image-rendering:pixelated;display:block}</style></head><body>
+<canvas id="c"></canvas>
+<script src="/home/user/hypercity/js/core/boot.js"></script>
+<script src="/home/user/hypercity/js/core/pixel.js"></script>
+<script src="/home/user/hypercity/js/data/world.js"></script>
+<script src="/home/user/hypercity/js/art/props.js"></script>
+<script>
+const q = new URLSearchParams(location.search), px = HC.px;
+const kinds = q.get('kinds') ? q.get('kinds').split(',') : HC.art.propKinds();
+const night = q.get('night') === '1', S = 4, SW = 300; // logical sheet width
+const items = [];
+const DIST = ['downtown','oldtown','ent','industrial','intl','waterfront','hills'];
+for (const k of kinds) {
+  const d = HC.art.propDefs[k]; if (!d) { console.error('no kind ' + k); continue; }
+  const nv = Array.isArray(d.variants) ? d.variants.length : d.variants;
+  const dists = d.byDistrict ? DIST : [null];
+  const seasons = d.seasonal ? [0,1,2,3] : [1];
+  for (const di of dists) for (let v = 0; v < nv; v++) for (const s of seasons) {
+    const o = { v, season: s, district: di, text: q.get('text') || (d.sampleText || 'LUMEN ST'), c: d.sampleC, c2: d.sampleC2 };
+    const r = HC.art.prop(k, o);
+    for (let f = 0; f < r.frames.length; f++) items.push({ k, d, r, f, first: v === 0 && s === seasons[0] && f === 0 && di === dists[0] });
+  }
+}
+// layout
+let x = 4, y = 4, rowH = 0; const pos = [];
+for (const it of items) {
+  const w = Math.max(it.d.w + 14, it.first ? px.textW(it.k) + 4 : 0), h = it.d.h + 12;
+  if (x + w > SW) { x = 4; y += rowH + 4; rowH = 0; }
+  pos.push([x, y]); x += w + 3; rowH = Math.max(rowH, h);
+}
+const H = y + rowH + 6;
+const lo = px.mk(SW, H), g = lo.g;
+// background: sidewalk with pavers, strip of asphalt
+for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < SW; xx++) { const pav = (xx % 16 === 0 || yy % 16 === 0); g.fillStyle = pav ? '#7f7c76' : (HC.rand01(xx, yy, 3) < 0.08 ? '#96928a' : '#8d8a84'); g.fillRect(xx, yy, 1, 1); }
+const em = px.mk(SW, H), lt = px.mk(SW, H);
+items.forEach((it, i) => {
+  const [X0, Y0] = pos[i], d = it.d, bx = X0 + 1, by = Y0 + 8;
+  if (it.first) px.text(g, it.k, X0, Y0, '#16121f');
+  if (d.shadow) { g.fillStyle = 'rgba(20,12,38,0.28)'; g.beginPath(); g.ellipse(bx + d.ax + d.shadow.x, by + d.ay + d.shadow.y, d.shadow.rx, d.shadow.ry, 0, 0, 7); g.fill(); }
+  g.drawImage(it.r.frames[it.f], bx, by);
+  if (q.get('dbg') === '1') { g.fillStyle = 'rgba(255,0,0,.5)'; if (d.solid) g.fillRect(bx + d.ax + d.solid.x, by + d.ay + d.solid.y, d.solid.w, d.solid.h); (d.solids||[]).forEach(s => g.fillRect(bx + d.ax + s.x, by + d.ay + s.y, s.w, s.h)); g.fillStyle = '#0f0'; g.fillRect(bx + d.ax, by + d.ay, 1, 1); }
+  // person for scale
+  const pxx = bx + d.w + 1, pyy = by + d.ay - 19;
+  if (it.first) { g.fillStyle = '#e9b98f'; g.fillRect(pxx + 2, pyy, 6, 6); g.fillStyle = '#3f74c9'; g.fillRect(pxx, pyy + 6, 10, 8); g.fillStyle = '#22305a'; g.fillRect(pxx + 1, pyy + 14, 8, 6); g.fillStyle = '#3d2a1e'; g.fillRect(pxx + 2, pyy - 1, 6, 2); }
+  if (it.r.glows[it.f]) em.g.drawImage(it.r.glows[it.f], bx, by);
+  const L = it.r.light; if (L) lt.g.drawImage(px.light(L.r, L.c), bx + d.ax + L.x - L.r, by + d.ay + L.y - L.r);
+  const Hh = it.r.halo; if (Hh) lt.g.drawImage(px.light(Hh.r, Hh.c), bx + d.ax + Hh.x - Hh.r, by + d.ay + Hh.y - Hh.r);
+});
+if (night) {
+  const lm = px.mk(SW, H); lm.g.fillStyle = '#2a2c55'; lm.g.fillRect(0, 0, SW, H); lm.g.globalCompositeOperation = 'lighter'; lm.g.drawImage(lt, 0, 0);
+  g.globalCompositeOperation = 'multiply'; g.drawImage(lm, 0, 0); g.globalCompositeOperation = 'lighter'; g.drawImage(em, 0, 0); g.globalCompositeOperation = 'source-over';
+}
+const c = document.getElementById('c'); c.width = SW * S; c.height = H * S; const cg = c.getContext('2d'); cg.imageSmoothingEnabled = false; cg.drawImage(lo, 0, 0, SW * S, H * S);
+window.DONE = true;
+</script></body></html>

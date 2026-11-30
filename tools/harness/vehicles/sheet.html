@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#3b3a45;color:#efe8d8;font:11px monospace}
+canvas{image-rendering:pixelated;display:block}
+</style></head><body>
+<canvas id="c"></canvas>
+<script src="file:///home/user/hypercity/js/core/boot.js"></script>
+<script src="file:///home/user/hypercity/js/core/pixel.js"></script>
+<script src="file:///home/user/hypercity/js/data/world.js"></script>
+<script src="file:///home/user/hypercity/js/data/vehicles.js"></script>
+<script src="file:///home/user/hypercity/js/art/vehicles.js"></script>
+<script>
+window.renderSheet = function (ids, opt) {
+  opt = opt || {}; const S = 4, px = HC.px;
+  const colW = 200, rowH = opt.rowH || 46;
+  const cv = px.mk(colW, ids.length * rowH + 4), g = cv.g;
+  g.fillStyle = opt.dark ? '#12101c' : '#3b3a45'; g.fillRect(0, 0, cv.width, cv.height);
+  ids.forEach((id, r) => {
+    const m = HC.data.vehicles[id]; const y = r * rowH + rowH - 4;
+    const col = m.colors[(opt.ci || 0) % m.colors.length];
+    let x = 4;
+    // person block
+    g.fillStyle = '#e9b98f'; g.fillRect(x, y - 20, 10, 20); x += 14;
+    for (const d of [1, 2, 0, 3]) {
+      const v = HC.art.vehicle(id, col, d, opt.o || {});
+      const fy = y;                       // footprint bottom
+      if (opt.foot) { g.fillStyle = 'rgba(0,255,255,.25)'; g.fillRect(x + ((v.img.width - v.fw) >> 1), fy - v.fh, v.fw, v.fh); }
+      g.drawImage(v.img, x, fy - v.img.height);
+      if (opt.dark) { g.globalCompositeOperation = 'lighter'; g.drawImage(v.glow, x, fy - v.img.height); g.globalCompositeOperation = 'source-over'; }
+      if (opt.lights) { g.fillStyle = '#0f0'; for (const p of v.lights.head) g.fillRect(x + p[0], fy - v.img.height + p[1], 1, 1); g.fillStyle = '#f0f'; for (const p of v.lights.tail) g.fillRect(x + p[0], fy - v.img.height + p[1], 1, 1); g.fillStyle='#0ff'; g.fillRect(x+v.seat.x, fy - v.img.height+v.seat.y,1,1);}
+      x += (d === 1 || d === 2 ? 48 : 22);
+    }
+    px.text(g, id, 160, y - 6, '#efe8d8');
+  });
+  const out = document.getElementById('c'); out.width = cv.width * S; out.height = cv.height * S;
+  const og = out.getContext('2d'); og.imageSmoothingEnabled = false; og.drawImage(cv, 0, 0, out.width, out.height);
+  return [out.width, out.height];
+};
+</script></body></html>

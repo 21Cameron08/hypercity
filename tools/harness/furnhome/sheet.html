@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8">
+<style>body{margin:0;background:#2a2433;color:#eee;font:11px monospace}#out{display:flex;flex-wrap:wrap;gap:6px;padding:6px;align-items:flex-end}
+.cell{display:flex;flex-direction:column;align-items:center;gap:2px}.grp{display:flex;gap:4px;align-items:flex-end;border:1px solid #554;padding:4px;background:#3a3340}
+canvas{image-rendering:pixelated}.t{color:#ffb52e;font-weight:bold;width:100%}</style>
+<div id="out"></div>
+<script src="file:///home/user/hypercity/js/core/boot.js"></script>
+<script src="file:///home/user/hypercity/js/core/pixel.js"></script>
+<script src="file:///home/user/hypercity/js/art/furn.js"></script>
+<script src="furn_home_test.js"></script>
+<script>
+const q = new URLSearchParams(location.search), kinds = (q.get('k') || '').split(',').filter(Boolean), S = +(q.get('s') || 4);
+const VAR = JSON.parse(q.get('var') || '{}'), out = document.getElementById('out'), art = HC.art, px = HC.px;
+function cell(kind, o, label, dark) {
+  const r = art.furn(kind, o), def = r.def, n = r.frames.length, res = [];
+  for (let f = 0; f < (dark ? n : 1); f++) {
+    const img = r.frames[dark ? f : 0], pad = 4, c = document.createElement('canvas'); c.width = img.width + pad * 2; c.height = img.height + pad * 2;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    if (def.wall) { g.fillStyle = dark ? '#221c2c' : '#b9a98c'; g.fillRect(0, 0, c.width, c.height); }
+    else {
+      g.fillStyle = dark ? '#1b1722' : '#6a6072'; g.fillRect(0, 0, c.width, c.height);
+      const fy = pad + img.height - r.d * 16; g.fillStyle = dark ? '#3a2c22' : '#a8794c'; g.fillRect(pad, fy, r.w * 16, r.d * 16);
+      g.fillStyle = dark ? '#33261d' : '#99693f'; for (let i = 0; i < r.w; i++) for (let j = 0; j < r.d; j++) if ((i + j) & 1) g.fillRect(pad + i * 16, fy + j * 16, 16, 16);
+    }
+    if (dark) { g.globalAlpha = 0.45; g.drawImage(img, pad, pad); g.globalAlpha = 1; if (r.glows[f]) { g.globalCompositeOperation = 'lighter'; g.drawImage(r.glows[f], pad, pad); g.globalCompositeOperation = 'source-over'; }
+      if (r.light && f === 0) { g.strokeStyle = r.light.c; g.globalAlpha = .5; g.strokeRect(pad + r.light.x - 1.5, pad + r.light.y - 1.5, 3, 3); g.globalAlpha = 1; } }
+    else g.drawImage(img, pad, pad);
+    c.style.width = c.width * S + 'px'; c.style.height = c.height * S + 'px';
+    const d = document.createElement('div'); d.className = 'cell'; d.appendChild(c); d.appendChild(document.createTextNode(label + (dark ? ' f' + f : ''))); res.push(d);
+  }
+  return res;
+}
+for (const k of kinds) {
+  const def = art.furnDefs[k]; if (!def) { out.appendChild(document.createTextNode('MISSING ' + k)); continue; }
+  const grp = document.createElement('div'); grp.className = 'grp'; const wrap = document.createElement('div'); const t = document.createElement('div'); t.className = 't'; t.textContent = k + ' ' + def.w + 'x' + def.d + (def.wall ? ' wall' : '') + (def.flat ? ' flat' : ''); wrap.appendChild(t); wrap.appendChild(grp); out.appendChild(wrap);
+  const sc = def.scalable ? (VAR[k + '_sz'] || {}) : {};
+  for (let ti = 1; ti <= 5; ti++) cell(k, Object.assign({ tier: ti }, sc), 't' + ti).forEach((c) => grp.appendChild(c));
+  if (def.rot) for (const tt of [1, 3, 5]) for (let rr = 1; rr <= 3; rr++) cell(k, { tier: tt, rot: rr }, 't' + tt + ' r' + rr).forEach((c) => grp.appendChild(c));
+  const nv = VAR[k] || 0; for (let v = 1; v < nv; v++) cell(k, Object.assign({ tier: 3, v }, sc), 'v' + v).forEach((c) => grp.appendChild(c));
+  cell(k, { tier: 3, c: '#d1423f', c2: '#f6d960' }, 'red').forEach((c) => grp.appendChild(c));
+  cell(k, { tier: 4, c: '#2f9c95', c2: '#f4efe6' }, 'teal4').forEach((c) => grp.appendChild(c));
+  if (def.glow) { cell(k, { tier: 3 }, 'glow', true).forEach((c) => grp.appendChild(c)); if (def.rot) for (let rr = 1; rr <= 3; rr++) cell(k, { tier: 3, rot: rr }, 'g r' + rr, true).slice(0, 1).forEach((c) => grp.appendChild(c)); cell(k, { tier: 5, v: 1 }, 'g t5v1', true).slice(0, 1).forEach((c) => grp.appendChild(c)); }
+}
+document.title = 'ready';
+</script>

@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><title>audio harness</title></head><body>
+<button id="b">go</button>
+<script src="file:///home/user/hypercity/js/core/boot.js"></script>
+<script src="file:///home/user/hypercity/js/data/world.js"></script>
+<script src="file:///home/user/hypercity/js/sim/audio.js"></script>
+<script>
+const SR = 44100;
+function measure(buf, from, to) {
+  let peak = 0, sum = 0, n = 0, zc = 0;
+  for (let ch = 0; ch < buf.numberOfChannels; ch++) {
+    const d = buf.getChannelData(ch), a = Math.floor((from || 0) * SR), b = Math.min(d.length, to ? Math.floor(to * SR) : d.length);
+    let prev = 0;
+    for (let i = a; i < b; i++) { const v = d[i]; const av = Math.abs(v); if (av > peak) peak = av; sum += v * v; n++; if (ch === 0 && ((v >= 0) !== (prev >= 0))) zc++; prev = v; }
+  }
+  return { peak, rms: Math.sqrt(sum / Math.max(1, n)), zc };
+}
+/* coarse band energies via Goertzel-free trick: one-pole filter bank */
+function bands(buf) {
+  const d = buf.getChannelData(0), cuts = [120, 400, 1200, 3500, 9000], out = [];
+  let prevLP = new Float32Array(d.length); prevLP.set(d);
+  let rest = d;
+  const lp = (x, fc) => { const a = 1 - Math.exp(-2 * Math.PI * fc / SR), y = new Float32Array(x.length); let s = 0; for (let i = 0; i < x.length; i++) { s += a * (x[i] - s); y[i] = s; } return y; };
+  let lowPrev = null;
+  for (const c of cuts) { const l = lp(lp(d, c), c); let e = 0; for (let i = 0; i < d.length; i++) { const v = l[i] - (lowPrev ? lowPrev[i] : 0); e += v * v; } out.push(Math.sqrt(e / d.length)); lowPrev = l; }
+  let e = 0; for (let i = 0; i < d.length; i++) { const v = d[i] - lowPrev[i]; e += v * v; } out.push(Math.sqrt(e / d.length));
+  return out;
+}
+/* render with a simulated 100ms ticker using OfflineAudioContext.suspend */
+async function render(secs, setup, opt) {
+  opt = opt || {};
+  const oc = new OfflineAudioContext(2, Math.floor(SR * secs), SR);
+  const e = new HC.audio._Engine(oc, true);
+  if (opt.preclip) { e.post.disconnect(); e.post.connect(oc.destination); }
+  setup(e);
+  if (opt.tick) { const step = opt.tick; for (let t = step; t < secs - 0.01; t += step) { oc.suspend(t).then(() => { try { e.tick(step); if (opt.each) opt.each(e, oc.currentTime); } catch (err) { window.__err = String(err && err.stack || err); } oc.resume(); }); } e.tick(step); }
+  const t0 = performance.now(); const buf = await oc.startRendering(); const ms = performance.now() - t0;
+  return { buf, ms, eng: e };
+}
+window.T = { measure, bands, render, SR };
+</script></body></html>

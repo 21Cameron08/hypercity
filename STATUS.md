@@ -73,4 +73,37 @@ scripts as supporting files) as well as running from `index.html`.
 
 ## Builder modules
 
-(filled in below from each builder's report at the pause)
+State of each content module at the pause, as reported by its builder. None of these are in `index.html`
+yet. Every script in the repo passes `node --check`. The test harnesses each builder used are saved under
+`tools/harness/<name>/` (they load the repo scripts by absolute `file:///home/user/hypercity/...` paths and
+are driven with Playwright; adjust the paths if the checkout lives elsewhere).
+
+| Module | Files (load order) | Verified | Still to do |
+|---|---|---|---|
+| Audio | `js/sim/audio.js` | Complete. 64 sfx, ambience (7 districts x 14 interiors), 10 music styles, engine, siren; offline-render test suite passes, no node leaks. | Tune by ear; nobody has listened to it. |
+| Workplace fixtures | `js/art/furn_work.js` | All 89 kinds drawn and reviewed on contact sheets. | Second art pass on `cable_spool`, `lathe`, forklift end views. |
+| Characters | `js/art/chars.js` | All poses generate for 300 random looks; hair sheet (18 styles) reviewed. | Visual review of clothing, uniforms, special poses, portraits. Known: side-view arm reads as a dark stripe; mohawk/bun side views. |
+| Vehicles | `js/data/vehicles.js`, `js/art/vehicles.js` | 62 purchasable + 8 service models render in 4 directions with damage/mods, no errors. | Art has had one review pass (economy/used/sedan only) and was re-proportioned afterwards without being viewed. Sports/luxury/super/classic/service/two-wheelers never viewed. `o.open` ignored. |
+| Shop fixtures | `js/art/furn_shop.js` | All 76 kinds register and draw without errors. | No contact sheet has been looked at: expect misaligned glow layers. String variant names, colour overrides, non-default scalable sizes unexercised. |
+| Home furniture | `js/art/furn_home.js` | 67 of 84 kinds drawn; sleep/seating/tables/work reviewed at overview zoom. | Not drawn: `display_case`, `pedestal`, `trophy_shelf`, `sneaker_wall`, `piano`, `guitar_stand`, `arcade_cabinet`, `pool_table`, `pinball`, `jukebox`, `bar_cart`, `wine_rack`, `hot_tub`, `treadmill`, `weight_bench`, `punching_bag`, `yoga_mat` (they return the `_missing` placeholder). Media/kitchen/bath/decor unreviewed. |
+| Catalog | `js/data/catalog_core.js`, `catalog_wear.js`, `catalog_food.js`, `catalog_home.js` | 92 brands, 1,580 products, 23 menus; loads in Node, ids unique, prices $0.49 to $2.5M. | Missing files: `catalog_misc.js` (collectibles, weapons, ammo, armor, tools, books, health, gifts, contraband), `catalog.js` (shop types, stock, take, shelves, value, buyback, drops, `state.catalog`), `js/art/items.js` (item icons; ~110 icon kinds referenced). Nothing run in a browser. |
+| Finance | `js/sim/economy.js`, `js/sim/bank.js`, `js/sim/market.js`, `js/ui/app_bank.js`, `css/finance.css` | Economy cycles over 224 days; market pre-sim + sessions/earnings/dividends; one scripted bank + brokerage run conserves money to the cent and survives a save round-trip. | `js/ui/app_broker.js` and `js/ui/app_finance.js` are empty. `branchUI`, `atmUI`, `checkoutUI`, `deskUI` never opened. Default/repo/bankruptcy paths and the randomised 200-day soak not run. |
+| Office minigames | `css/mg_office.css`, `js/ui/mg_office.js` | 10 games start at levels 1/3/5 with no errors; idle scores 0; exam templates (13 subjects x 15) roll cleanly. | `interview` and `freelance` not written. No game has been played by a bot or looked at; score calibration unproven. |
+| Service minigames | `js/ui/mg_service.js` | 16 games register and set up without errors; idle scores 0. | `css/mg_service.css` does not exist, so the games are unstyled and absolutely-positioned pieces will not lay out. Two known `cctv` bugs (re-flagging counts as a false alarm; thief's basket vanishes early). No play-testing. |
+| Writing | `js/data/text_core.js`, `text_dialogue.js`, `text_dialogue2.js`, `text_news.js`, `text_social.js` | 3,140 lines validated in Node: names, 24 traits, 140 dialogue pools, 43 news types, social, messages. Pools are flat objects keyed by dotted strings. | `js/data/text_flavor.js` (graffiti, billboards, band/movie names, tips, timeline) not written; `HC.data.flavor` is empty. A few pools under the minimum count. |
+| Street props | `js/art/props.js` | (see below) | (see below) |
+
+Integration notes the builders flagged:
+
+- **Finance wiring.** Tellers call `HC.bank.branchUI(bankId)`, ATMs `HC.bank.atmUI(bankId)`, the brokerage desk
+  `HC.market.deskUI()`, every purchase `HC.bank.checkoutUI({...})`. Listen for the `repo` bus event; call
+  `HC.bank.settleSale(type, id, gross)` when selling something with a lien. A game year is 16 weeks, so
+  rates accrue at rate/16 per week. `pay()` never splits across sources; `bill()` does.
+- **Catalog.** Placeable items are identified by a `furn` field, not by `cat` (TVs and fridges sit under
+  electronics/appliance). Groceries may carry `cook:{needs, mins}`. `eat.stress` is negative for relief.
+- **Vehicles.** Draw with `drawImage(img, x - img.width/2, y + fh/2 - img.height)`. Mod `top/accel/brake`
+  are multipliers; `handling/prestige` additive. Classes carry a `dealer` field.
+- **Characters.** `look.hair` runs 0..17. Sheets are lazy per pose; `idle[dir][1]` is the blink frame.
+- **Fixtures.** `door_inner`, `vault_door`, `holding_cell` use frame 1 as the open state (pick by state, do
+  not auto-animate). Several rotation meanings are kind-specific; see the header of `furn_work.js`.
+- **Audio.** Call `HC.audio.ambience({...})` about twice a second; the module reads no game state itself.

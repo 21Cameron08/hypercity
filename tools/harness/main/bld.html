@@ -1,0 +1,17 @@
+<!doctype html><html><body style="margin:0;background:#3a3d4a">
+<canvas id="c"></canvas>
+<script src="file:///home/user/hypercity/js/core/boot.js"></script>
+<script src="file:///home/user/hypercity/js/core/pixel.js"></script>
+<script src="file:///home/user/hypercity/js/data/world.js"></script>
+<script src="file:///home/user/hypercity/js/data/city.js"></script>
+<script src="file:///home/user/hypercity/js/art/buildings.js"></script>
+<script>
+const q=new URLSearchParams(location.search); const from=+q.get('from')||0, n=+q.get('n')||12, night=q.get('night')==='1';
+const ids=Object.keys(HC.data.buildings).slice(from,from+n);
+const S=2; let x=4,y=0,rowH=0; const items=[];
+for(const id of ids){const b=HC.art.building(HC.data.buildings[id]); if(x+b.W+6>800){x=4;y+=rowH+6;rowH=0;} items.push([b,x,y,id]); x+=b.W+6; rowH=Math.max(rowH,b.H);}
+const c=document.getElementById('c'); c.width=800*S; c.height=(y+rowH+10)*S; const g=c.getContext('2d'); g.imageSmoothingEnabled=false; g.scale(S,S);
+g.fillStyle=night?'#15121f':'#8d8a84'; g.fillRect(0,0,800,2000);
+for(const [b,x,y,id] of items){ if(night){g.globalAlpha=.35;g.drawImage(b.img,x,y);g.globalAlpha=1;g.drawImage(b.glowA,x,y);g.drawImage(b.glowS[0],x,y);} else g.drawImage(b.img,x,y); }
+window.done=true;
+</script></body></html>
