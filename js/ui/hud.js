@@ -198,7 +198,7 @@
     try { v = HC.traffic && HC.traffic.hud && HC.traffic.hud(); } catch (e) { v = null; }
     try { wpn = HC.crime && HC.crime.weaponHud && HC.crime.weaponHud(); } catch (e) { wpn = null; }
     if (j) chips.push(['work', j.title || 'On shift', j.sub || '', j.progress]);
-    if (v) chips.push(['car', (v.name ? v.name + ' ' : '') + Math.round(v.mph || 0) + ' mph', v.fuel == null ? '' : 'fuel', v.fuel]);
+    if (v) chips.push(['car', (v.name ? v.name + ' ' : '') + Math.round(v.mph != null ? v.mph : v.speed || 0) + ' mph', v.fuel == null ? '' : 'fuel', v.fuel]);
     if (wpn) chips.push(['skull', wpn.name || 'Armed', wpn.ammo == null ? '' : wpn.ammo + (wpn.reserve != null ? ' / ' + wpn.reserve : '')]);
     const key = JSON.stringify(chips);
     if (key !== lastChips) { lastChips = key; el.chips.textContent = ''; for (const c of chips) el.chips.appendChild(h('div.hud-chip', [ui.icon(c[0], '#efe8d8', 1), h('span', c[1]), c[3] != null ? h('div.bar' + (c[3] < 0.2 ? '.bad' : ''), h('i', { style: { width: Math.round(HC.clamp(c[3], 0, 1) * 100) + '%' } })) : null, c[2] ? h('span.num', c[2]) : null])); }
