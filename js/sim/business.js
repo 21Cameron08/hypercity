@@ -12,6 +12,7 @@
   const HC = window.HC, D = HC.data, clamp = HC.clamp;
   const B = (HC.business = {});
   const S = () => HC.state.biz;
+  const nm = (rng) => { try { const n = HC.text.name(rng); return (n && n.full) || String(n); } catch (e) { return 'New hire'; } };
 
   /* per kind: customers per tile of frontage, basket, cost-of-goods share, sector, staff per tile, valuation multiple, best price */
   const K = {
@@ -124,7 +125,7 @@
   function seedStaff(bid, n) {
     const out = []; let res = [];
     try { res = (HC.npc && HC.npc.staffOf && HC.npc.staffOf(bid)) || []; } catch (e) { res = []; }
-    for (let i = 0; i < n; i++) { const r = res[i]; out.push({ id: r ? r.id : null, name: r ? r.name : HC.text && HC.text.name ? HC.text.name() : 'Staff ' + (i + 1), skill: 0.6 + Math.random() * 0.3, ask: 1 }); }
+    for (let i = 0; i < n; i++) { const r = res[i]; out.push({ id: r ? r.id : null, name: r ? r.name : nm(), skill: 0.6 + Math.random() * 0.3, ask: 1 }); }
     return out;
   }
   B.buy = function (bid) {
@@ -160,7 +161,7 @@
     const rng = HC.RNG((HC.state.seed ^ HC.strHash(bid) ^ HC.time.day * 31) >>> 0), out = []; let pool = [];
     try { pool = (HC.npc && HC.npc.unemployed && HC.npc.unemployed()) || []; } catch (e) { pool = []; }
     const have = new Set(S().owned[bid].staff.map((s) => s.id).filter(Boolean));
-    for (let i = 0; i < 4; i++) { const r = pool.filter((p) => !have.has(p.id))[i]; const skill = 0.45 + rng.f() * 0.5; out.push({ id: r ? r.id : null, name: r ? r.name : HC.text && HC.text.name ? HC.text.name(rng) : 'Applicant ' + (i + 1), skill, ask: Math.round((0.8 + skill * 0.45) * 100) / 100 }); }
+    for (let i = 0; i < 4; i++) { const r = pool.filter((p) => !have.has(p.id))[i]; const skill = 0.45 + rng.f() * 0.5; out.push({ id: r ? r.id : null, name: r ? r.name : nm(rng), skill, ask: Math.round((0.8 + skill * 0.45) * 100) / 100 }); }
     return out;
   };
   B.hire = function (bid, c) { const o = S().owned[bid]; if (!o || o.staff.length >= 40) return; o.staff.push({ id: c.id, name: c.name, skill: c.skill, ask: c.ask }); if (c.id && HC.npc && HC.npc.setJob) try { HC.npc.setJob(c.id, { b: bid, role: 'clerk', shift: [9, 17], days: [0, 1, 2, 3, 4] }); } catch (e) { /* optional */ } };

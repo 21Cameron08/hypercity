@@ -35,7 +35,7 @@
 
   /* ---------- helpers ---------- */
   const districts = () => Object.keys(D.districts);
-  const who = () => { try { const s = HC.npc && HC.npc.sample ? HC.npc.sample(1) : null; if (s && s[0] && s[0].name) return s[0].name; } catch (e) { /* optional */ } return HC.text && HC.text.name ? HC.text.name() : 'A resident'; };
+  const who = () => { try { const s = HC.npc && HC.npc.sample ? HC.npc.sample(1) : null; if (s && s[0] && s[0].name) return s[0].name; } catch (e) { /* optional */ } try { const n = HC.text.name(); return (n && n.full) || String(n); } catch (e) { return 'a resident'; } };
   const bOf = (fn) => { const ids = Object.keys(D.buildings).filter((id) => D.buildings[id].district && fn(D.buildings[id])); return ids.length ? D.buildings[rnd(ids)] : null; };
   function vars(o) {
     const dn = (o && o.d) || rnd(districts());

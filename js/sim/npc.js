@@ -546,21 +546,20 @@
     }
     if (!best) return;
     best.boostT = min + (best.act === 'work' ? 150 : 40);
+    /* a walk that passes the player: aim for the pavement on the far side of the screen from their door */
+    const o = doorPx(best.b), dx = cx - o[0], dy = cy - o[1], dl = Math.hypot(dx, dy) || 1, far = 150 + Math.random() * 230;
+    const mx = HC.clamp(cx + (dx / dl) * far + (Math.random() - 0.5) * 120, 40, C.pw - 40), my = HC.clamp(cy + (dy / dl) * far * 0.7 + (Math.random() - 0.5) * 80, 40, C.ph - 40);
+    let q = strollPoint(mx, my, gr, 0, 190); if (!q) { const w = HC.nav.nearestWalkable(C, mx, my, 8); if (w && C.cost[w.ty * C.W + w.tx] < 3) q = [w.x, w.y]; }
     if (best.act === 'work') {
       /* coffee run / smoke break / patrol: out, across the block, and back to work */
-      const pol = best.work.role === 'police', p = pol ? null : pickPlace(places.cafe.concat(places.grocery, places.food), cx, cy, gr, h, 420);
-      if (p && p.b !== best.b) go(best, { b: p.b, act: 'break', until: min + 8 + ((Math.random() * 10) | 0) });
-      else { const q = strollPoint(cx, cy, gr, 60, 520); if (q) go(best, { pt: q, act: pol ? 'patrol' : 'break', until: min + 2 }); }
+      const pol = best.work.role === 'police', p = pol || Math.random() < 0.5 ? null : pickPlace(places.cafe.concat(places.grocery, places.food), mx, my, gr, h, 260);
+      if (p && p.b !== best.b) go(best, { b: p.b, act: 'break', until: min + 6 + ((Math.random() * 10) | 0) });
+      else if (q) go(best, { pt: q, act: pol ? 'patrol' : 'break', until: min + 2 });
       return;
     }
-    const d = decide(best, min, gr);
-    if (d.b === best.b || d.act === 'sleep' || d.act === 'home') {
-      /* send them somewhere that takes them across the player's part of town */
-      const k = h >= 20 || h < 3 ? 'bar' : h >= 11 && h < 14 ? 'food' : Math.random() < 0.5 ? 'shop' : 'grocery';
-      const p = pickPlace(places[k].concat(places.cafe), cx + (Math.random() - 0.5) * 500, cy + (Math.random() - 0.5) * 300, gr, h, 500);
-      if (p && p.b !== best.b) go(best, { b: p.b, act: 'errand', until: min + 20 + ((Math.random() * 40) | 0) });
-      else { const a = pickAreaNear(cx, cy, gr); go(best, { pt: areaPoint(a, gr), area: a, act: 'leisure', until: min + 30 }); }
-    } else go(best, d);
+    const d = Math.random() < 0.35 ? decide(best, min, gr) : null;
+    if (d && d.b && d.b !== best.b && d.act !== 'sleep' && d.act !== 'home') go(best, d);
+    else if (q) go(best, { pt: q, act: 'stroll', until: min + 1 });
   }
   /* overheard lines + vendor barks */
   let chatT = 5;
