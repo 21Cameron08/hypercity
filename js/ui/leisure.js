@@ -526,6 +526,9 @@
   const W = 160, H = 120;
   function cab(ctx, target) {
     const cv = LZ.cv(W, H, 3); ctx.el.appendChild(cv); ctx.stats.points = 0;
+    /* a beat to find the keys before the cabinet starts */
+    let ready = 1.3; const tick0 = ctx.onTick;
+    ctx.onTick = (fn) => tick0((dt) => { if (ready > 0) { ready -= dt; fn(0); px.textC(cv.g, 'READY', W / 2, H / 2 - 5, '#ffb52e', { scale: 2, shadow: '#16121f' }); } else fn(dt); });
     const api = { g: cv.g, hk: held(ctx), pts: 0, add(n) { api.pts += n; ctx.stats.points = api.pts; ctx.setScore(Math.min(1, api.pts / target)); }, over() { ctx.stats.over = true; ctx.finish(); },
       hud(lives) { px.text(api.g, String(api.pts), 3, 2, '#efe8d8'); if (lives != null) for (let i = 0; i < lives; i++) px.text(api.g, '♥', W - 6 - i * 5, 2, '#ff6464'); } };
     return api;
@@ -627,4 +630,211 @@
       px.text(g, 'A', 44, 110, '#6c6585'); px.text(g, 'D', 113, 110, '#6c6585');
     });
   } });
+})();
+
+/* ===================================================================================================
+   Part 3: the desks and fixtures that use the games above — arcade, bars, cinema, gigs, country club, auctions. */
+(function () {
+  'use strict';
+  const HC = window.HC, h = HC.h, $ = HC.money, LZ = HC.lz, world = HC.world;
+  const S = () => HC.state, P = () => HC.state.player, PL = HC.player, SV = HC.services;
+  const price = (n) => SV.price(n), toast = (t, k) => HC.ui.toast(t, k), sfx = LZ.sfx, R = (n) => Math.floor(Math.random() * n);
+  const F = () => HC.data.flavor || {};
+  const sv = () => S().svc;
+  const tired = (min) => { if (P().needs.energy < min) { toast('You are too tired for that.', 'bad'); return true; } return false; };
+  const icon = (id, s) => { try { return HC.art.itemIcon ? HC.icon(HC.art.itemIcon(id), s || 2) : null; } catch (e) { return null; } };
+
+  /* ---------- arcade ---------- */
+  const arc = () => { const st = S(); return (st.arcade = st.arcade || { tokens: 0, tickets: 0, hi: {} }); };
+  function buyTokens(then) {
+    HC.ui.choose('Tokens', [[4, 2], [12, 5], [30, 10]].map((o) => ({ label: o[0] + ' tokens', sub: 'Arcadia brass, slightly sticky', right: $(price(o[1]), 'cents'), onPick: () => { const r = HC.bank.pay(price(o[1]), { desc: 'Pixel Palace tokens', cat: 'fun' }); if (!r.ok) return toast('Not enough for tokens.', 'bad'); arc().tokens += o[0]; sfx('coin'); if (then) then(); } })), { sub: 'You have ' + arc().tokens + ' tokens and ' + arc().tickets + ' tickets.' });
+  }
+  HC.svc.arcade = function (spot) {
+    const a = arc(), G = LZ.ARCADE[(spot.game | 0) % LZ.ARCADE.length];
+    if (a.tokens < 1) return buyTokens(() => HC.svc.arcade(spot));
+    a.tokens--; sfx('coin');
+    HC.minigames.start(G.type, { title: G.name + '  ·  high score ' + (a.hi[G.type] || 0), level: 2, secs: 150, quitLabel: 'Walk away' }, (res) => {
+      const pts = res.stats.points | 0, tk = Math.floor(pts / G.per), best = pts > (a.hi[G.type] || 0);
+      if (best) a.hi[G.type] = pts; a.tickets += tk; HC.stat('arcadePlays'); HC.time.skip(8);
+      PL.applyEffects({ fun: 6 + 12 * res.score, stress: -4, energy: -2 });
+      HC.ui.modal({ title: G.name, sub: best ? 'New high score!' : 'High score ' + a.hi[G.type], body: [h('div.lz-big', pts.toLocaleString()), h('div.center.mut', '+' + tk + ' tickets · ' + a.tickets + ' total · ' + a.tokens + ' tokens left')], buttons: [{ label: 'Enough', cls: 'ghost' }, { label: 'One more go', cls: 'pri', onClick: () => setTimeout(() => HC.svc.arcade(spot), 50) }] });
+      if (best) sfx('levelup');
+    });
+  };
+  function cheapPrize(max) { let pool = []; try { pool = HC.catalog.search('', { maxPrice: max, minPrice: 3, legal: true }).filter((p) => (p.cat === 'collectible' || p.cat === 'gift' || /toy|plush|card|figure/.test(p.sub + ' ' + p.name.toLowerCase())) && !p.furn); } catch (e) { pool = []; } return pool; }
+  HC.svc.claw = function () {
+    const a = arc(); if (a.tokens < 2) return buyTokens(() => HC.svc.claw());
+    a.tokens -= 2; sfx('coin');
+    HC.minigames.start('lz_claw', { title: 'Claw machine', level: 2, secs: 18, quitLabel: 'Give up' }, (res) => {
+      HC.time.skip(3); PL.need('fun', 4);
+      if (!(res.stats.won || res.score >= 1)) return toast('The claw opens at the last second. It always does.');
+      const pool = cheapPrize(45); if (!pool.length) { a.tickets += 30; return toast('The capsule holds 30 prize tickets.', 'good'); }
+      const p = pool[R(pool.length)]; HC.inv.add(p.id, 1); sfx('levelup'); toast('You won ' + p.name + '!', 'good'); HC.stat('clawWins');
+    });
+  };
+  HC.svc.prizes = function () {
+    const a = arc(), rng = HC.RNG(HC.time.week * 97 + 5), pool = cheapPrize(170); rng.shuffle(pool);
+    const list = pool.slice(0, 8).sort((x, y) => x.price - y.price), body = h('div.col');
+    const draw = () => {
+      body.textContent = '';
+      body.appendChild(h('div.row.sb', [h('span', [h('b.acc', a.tickets + ' tickets'), ' · ' + a.tokens + ' tokens']), h('button.btn.sm', { onclick: () => buyTokens(draw) }, 'Buy tokens')]));
+      body.appendChild(h('div.list', list.length ? list.map((p) => { const c = Math.ceil(p.price * 6); return h('div.li', [icon(p.id), h('div.grow', [h('div.t', p.name), h('div.s', (HC.catalog.brandName ? HC.catalog.brandName(p.brand) : '') || p.cat)]), h('button.btn.sm' + (a.tickets >= c ? '.pri' : ''), { disabled: a.tickets < c, onclick: () => { a.tickets -= c; HC.inv.add(p.id, 1); sfx('good'); toast('Prize claimed: ' + p.name, 'good'); draw(); } }, c + ' tickets')]); }) : [h('div.empty', 'The shelf is being restocked.')]));
+      const hs = LZ.ARCADE.map((g) => h('div.kv', [h('span', g.name), h('span', String(a.hi[g.type] || 0))])); body.appendChild(h('div.card', [h('div.cap', 'Your high scores')].concat(hs)));
+    };
+    HC.ui.modal({ title: 'Prize counter', sub: 'Pixel Palace · new prizes every Monday', body, buttons: [{ label: 'Done', cls: 'pri' }] }); draw();
+  };
+
+  /* ---------- cinema + gigs ---------- */
+  HC.svc.movie = function (spot) {
+    const mv = F().movies || [], wk = HC.time.week, fee = price(spot.fee || 14);
+    if (!mv.length) return toast('The projector is broken tonight.');
+    const films = [0, 1, 2].map((i) => mv[(wk * 3 + i) % mv.length]);
+    let partner = null; try { partner = HC.npc && HC.npc.partner && HC.npc.partner(); } catch (e) { partner = null; }
+    HC.ui.choose('Starlight Cinema — now showing', films.map((f) => ({ label: f.title, sub: HC.cap(f.genre) + ' · ' + f.blurb, right: $(fee), onPick: () => {
+      const go = (withDate) => { if (SV.activity({ kind: 'movie', title: f.title, sub: 'Starlight Cinema · ' + f.genre, mins: 125, cost: fee * (withDate ? 2 : 1), cat: 'fun', desc: 'Starlight Cinema — ' + f.title, effects: { fun: withDate ? 34 : 28, stress: -14, energy: -4, hunger: -4 }, scene: 'movie', text: f.blurb + (withDate ? ' ' + partner.name.split(' ')[0] + ' steals most of your popcorn.' : ' The credits roll and nobody moves for a second.') })) { HC.stat('movies'); if (withDate && HC.npc.addRel) HC.npc.addRel(partner.id, 6, 'movie date'); } };
+      if (partner) HC.ui.choose('Two tickets?', [{ label: 'Bring ' + partner.name.split(' ')[0], sub: 'Two seats, one popcorn', right: $(fee * 2), onPick: () => go(true) }, { label: 'Go alone', right: $(fee), onPick: () => go(false) }]); else go(false);
+    } })), { sub: 'New programme every Monday' });
+  };
+  HC.svc.gig = function (spot) {
+    const bands = F().bands || ['The Night Ferry'], band = bands[(HC.time.day * 13 + 5) % bands.length], hr = HC.time.hour, fee = price(spot.fee || 25);
+    if (hr < 19 && hr >= 3) return toast('Soundcheck. Doors at 7 PM — tonight: ' + band + '.');
+    const blurb = F().gigs && HC.text ? HC.text.fill(F().gigs[HC.time.day % F().gigs.length], { band, venue: 'The Foghorn' }) : band + ' play The Foghorn tonight.';
+    HC.ui.confirm('The Foghorn — tonight', blurb + '<br><span class="mut sm">Cover ' + $(fee) + ' · about two and a half hours</span>', () => { if (tired(12)) return; if (SV.activity({ kind: 'gig', title: band, sub: 'Live at The Foghorn', mins: 150, cost: fee, cat: 'fun', desc: 'The Foghorn — ' + band, effects: { fun: 34, stress: -12, energy: -12, hygiene: -6 }, scene: 'gig', text: 'Third song in, the room becomes one animal. Your ears will ring until Tuesday.' })) HC.stat('gigs'); }, 'Pay the cover');
+  };
+
+  /* ---------- bar games ---------- */
+  HC.svc.dance = function () {
+    if (tired(14)) return;
+    HC.minigames.start('lz_dance', { title: 'The floor at VOLT', level: HC.clamp(1 + Math.floor(PL.level('fitness') / 3) + (HC.time.day % 2), 1, 5), secs: 45 }, (res) => {
+      const s = res.score; let met = 0;
+      try { if (HC.npc && HC.npc.near && HC.npc.addRel) { const sp = P(); for (const a of HC.npc.near(sp.x, sp.y, 130).slice(0, 3)) { const id = a.res ? a.res.id : a.id; if (id != null && s > 0.4) { HC.npc.addRel(id, Math.round(1 + 3 * s), 'danced'); met++; } } } } catch (e) { met = 0; }
+      SV.activity({ kind: 'dance', title: s > 0.75 ? 'You owned the floor' : s > 0.4 ? 'A decent set' : 'Two left feet', sub: 'VOLT', mins: 40, effects: { fun: 12 + 26 * s, energy: -14, stress: -10 * s - 2, hygiene: -8 }, skill: { fitness: 8, charisma: Math.round(12 * s) }, scene: null, text: (s > 0.75 ? 'A circle opens up around you. Someone films it.' : s > 0.4 ? 'You found the beat about half the time, which is the club average.' : 'You apologise to four separate people.') + (met ? ' A few faces will remember you.' : '') });
+    });
+  };
+  HC.svc.jukebox = function () {
+    const st = (HC.audio && HC.audio.musicStyles ? HC.audio.musicStyles : ['jazz', 'rock']).filter((x) => x !== 'title' && x !== 'radio_talk'), c = price(0.5);
+    HC.ui.choose('Jukebox', st.map((x) => ({ label: HC.cap(x), sub: world.cur.music === x ? 'Playing now' : 'One coin', right: $(c, 'cents'), onPick: () => { const r = HC.bank.pay(c, { desc: 'Jukebox', cat: 'fun' }); if (!r.ok) return toast('It only takes coins.', 'bad'); world.cur.music = x; HC.audio && HC.audio.music && HC.audio.music(x); sfx('coin'); PL.need('fun', 2); toast('The needle drops: ' + x + '.'); } })).concat([{ label: 'Pull the plug', sub: 'Silence, briefly', onPick: () => { world.cur.music = null; HC.audio && HC.audio.music && HC.audio.music(null); } }]), { sub: 'Wurlitzer-ish. Half the buttons stick.' });
+  };
+  HC.svc.pool = function () {
+    const names = ['Slow Eddie', 'Marguerite', 'a dock worker called Bas', 'Nine-Ball Ruth', 'the off-duty bartender'], opp = names[(HC.time.day + (P().x | 0)) % names.length];
+    HC.ui.choose('Rack ’em', [0, 5, 20, 50, 200].map((w) => ({ label: w ? 'Play for ' + $(price(w)) : 'Friendly game', sub: w >= 50 ? 'The sharks wake up at this price' : 'Best of six shots', disabled: w > 0 && !HC.bank.canAfford(price(w)), onPick: () => {
+      const stake = w ? price(w) : 0, lvl = w >= 200 ? 5 : w >= 50 ? 4 : w >= 20 ? 3 : 2;
+      if (stake) { const r = HC.bank.pay(stake, { desc: 'Pool wager vs ' + opp, cat: 'fun' }); if (!r.ok) return toast('Money on the rail first.', 'bad'); }
+      HC.minigames.start('lz_pool', { title: 'Pool vs ' + opp, level: lvl, secs: 70 }, (res) => {
+        const mine = res.stats.hits | 0; let theirs = 0; for (let i = 0; i < 6; i++) if (Math.random() < 0.38 + lvl * 0.075) theirs++;
+        const win = mine > theirs, tie = mine === theirs;
+        if (stake && win) HC.bank.earn(stake * 2, { desc: 'Pool winnings', cat: 'other', to: 'cash' }); else if (stake && tie) HC.bank.earn(stake, { desc: 'Pool wager returned', cat: 'other', to: 'cash' });
+        SV.activity({ kind: 'pool', title: win ? 'You win, ' + mine + '–' + theirs : tie ? 'Dead level, ' + mine + '–' + theirs : opp + ' wins, ' + theirs + '–' + mine, sub: stake ? (win ? 'You pocket ' + $(stake) : tie ? 'Stakes returned' : 'You lose ' + $(stake)) : 'No money changed hands', mins: 25, effects: { fun: win ? 14 : 8, stress: win ? -8 : -2 }, skill: { charisma: 4 }, text: win ? 'The table goes quiet. Someone buys you a drink you did not ask for.' : tie ? 'You both pretend that was the plan.' : '"Good game," says ' + opp + ', already chalking for the next mark.' });
+        HC.stat(win ? 'poolWins' : 'poolGames');
+      });
+    } })), { sub: 'Tonight’s opponent: ' + opp });
+  };
+  function mic(kind) {
+    const kar = kind === 'karaoke', c = kar ? price(5) : 0;
+    if (tired(10)) return;
+    if (c) { const r = HC.bank.pay(c, { desc: 'Karaoke — one song', cat: 'fun' }); if (!r.ok) return toast('Songs are ' + $(c) + ' each.', 'bad'); }
+    const words = kar ? ['LA', 'OOH', 'TONIGHT', 'HARBOUR', 'LIGHTS', 'BABY', 'DON\'T', 'GO', 'YEAH'] : ['SO', 'MY', 'LANDLORD', 'SAYS', '...', 'RENT', 'IS', 'A', 'VIBE', 'PAUSE', 'ANYWAY'];
+    HC.minigames.start('lz_sing', { title: kar ? 'Kiss-Kiss Karaoke' : 'Open mic at The Laugh Track', level: HC.clamp(2 + (HC.time.day % 3), 1, 5), secs: 32, words }, (res) => {
+      const s = res.score; let tip = 0; if (!kar && s > 0.8) { tip = 5 + R(21); HC.bank.earn(tip, { desc: 'Tip jar — open mic', cat: 'tips', to: 'cash' }); }
+      SV.activity({ kind, title: s > 0.8 ? 'The room loved it' : s > 0.5 ? 'Polite applause' : 'A long three minutes', sub: kar ? 'Kiss-Kiss Karaoke' : 'The Laugh Track', mins: 20, effects: { fun: 10 + 20 * s, stress: s > 0.5 ? -8 : 6, energy: -5 }, skill: { charisma: Math.round((kar ? 10 : 15) + (kar ? 25 : 30) * s) }, text: (kar ? (s > 0.8 ? 'You hit the high note. A stranger hugs you.' : s > 0.5 ? 'Pitchy in the bridge, but you sold it.' : 'The screen said "TRY AGAIN" in six languages.') : (s > 0.8 ? 'The landlord bit kills. Somebody actually slaps the table.' : s > 0.5 ? 'Two real laughs and a cough. You will take it.' : 'You can hear the ice machine. The whole time.')) + (tip ? ' The tip jar comes to ' + $(tip) + '.' : '') });
+    });
+  }
+  HC.svc.karaoke = () => mic('karaoke'); HC.svc.openmic = () => mic('openmic');
+
+  /* ---------- Aurelia Country Club ---------- */
+  HC.svc.clubdesk = function () {
+    const v = sv(), nw = (() => { try { return HC.bank.netWorth().total; } catch (e) { return 0; } })(), ok = nw >= 250000 || v.clubInvite, join = price(5000), dues = price(450);
+    if (v.club) return HC.ui.choose('Aurelia Country Club', [{ label: 'Member in good standing', sub: 'Dues ' + $(dues) + ' a week, billed Mondays', disabled: true }, { label: 'Resign membership', sub: 'The joining fee is not refunded', onPick: () => HC.ui.confirm('Resign?', 'You would have to pay the joining fee again to return.', () => { v.club = false; toast('Your locker has been cleared.'); }, 'Resign', 'bad') }], { sub: 'The links are through the glass door. The Nineteenth is open to members.' });
+    HC.ui.modal({ title: 'Aurelia Country Club', sub: 'Membership enquiries', body: [h('div', { style: { lineHeight: '1.5' } }, ok ? 'The secretary has reviewed your standing and would be delighted to welcome you.' : 'The secretary smiles the way a door closes. Membership is offered to residents of standing — a net worth of $250,000 — or by a member’s invitation.'), h('div.card', [h('div.kv', [h('span', 'Your net worth'), h('span.' + (ok ? 'pos' : 'neg'), $(nw))]), h('div.kv', [h('span', 'Joining fee'), h('span', $(join))]), h('div.kv', [h('span', 'Weekly dues'), h('span', $(dues))])]), h('div.sm.mut', 'Members play the links, dine at The Nineteenth and meet the people who own the skyline.')], buttons: [{ label: 'Perhaps later', cls: 'ghost' }, { label: 'Join · ' + $(join), cls: 'pri', disabled: !ok, onClick: () => { const r = HC.bank.pay(join, { desc: 'Aurelia Country Club — joining fee', cat: 'fun' }); if (!r.ok) return toast('The payment did not clear. How awkward.', 'bad'); v.club = true; HC.stat('clubJoined'); sfx('levelup'); HC.bus.emit('purchaseBig', { name: 'Aurelia Country Club membership', price: join }); toast('Welcome to the club. Jackets after six.', 'good'); } }] });
+  };
+  HC.svc.golf = function () {
+    if (!sv().club) return toast('Members and their guests only. Enquire at the desk.', 'bad');
+    const hr = HC.time.hour; if (hr < 7 || hr > 18.5) return toast('The course is open from 7 until dusk.');
+    if (tired(16)) return;
+    HC.minigames.start('lz_golf', { title: 'Aurelia links — three holes', level: 2, secs: 140 }, (res) => {
+      const s = res.score, card = (res.stats.card || []).join(' · '); let who = '';
+      try { if (HC.npc && HC.npc.residents && HC.npc.addRel) { const rich = HC.npc.residents.filter((r) => r.wealth >= 4); for (let i = 0; i < 2 && rich.length; i++) { const r = rich[R(rich.length)]; HC.npc.addRel(r.id, 3 + Math.round(2 * s), 'golf'); if (!who) who = r.name; } } } catch (e) { who = ''; }
+      SV.activity({ kind: 'golf', title: (res.stats.strokes || '?') + ' strokes over three holes', sub: 'Aurelia Country Club' + (card ? ' · card ' + card : ''), mins: 180, effects: { stress: -20 - 25 * s, fun: 18 + 16 * s, energy: -14, hunger: -8 }, skill: { fitness: 12, charisma: 6 }, scene: 'golf', text: (s > 0.75 ? 'Under par. The caddie pretends not to be impressed.' : s > 0.45 ? 'Respectable. You lost one ball to the hedge and blamed the wind.' : 'The sand trap knows your name now.') + (who ? ' You played through with ' + who + ' and talked about nothing, which is how deals start.' : '') });
+      HC.stat('golfRounds');
+    });
+  };
+
+  /* ---------- Hallam's Auctions ---------- */
+  const AUC = [2, 5];                                    // Wednesday and Saturday, 6-9 PM
+  const nextAuc = (d) => { for (let i = 0; i < 8; i++) if (AUC.includes((d + i) % 7)) return d + i; return d; };
+  const estOf = (p) => Math.round(Math.max(HC.catalog.value(p.id, 100), p.price * 0.6));
+  function lotsFor(day) {
+    const rng = HC.RNG(day * 7919 + 13), ok = { watch: 1, jewelry: 1, collectible: 1, decor: 1, furniture: 1, accessory: 1 };
+    let pool = HC.catalog.all().filter((p) => p.price >= 1500 && ok[p.cat] && !p.contraband && !p.weapon && (p.rarity === 'rare' || p.rarity === 'epic' || p.rarity === 'legendary'));
+    rng.shuffle(pool); pool = pool.slice(0, 6).sort((a, b) => a.price - b.price); return pool;
+  }
+  const aucState = (day) => { const a = sv().auction; if (a.day !== day) { a.day = day; a.sold = {}; } return a; };
+  HC.svc.auction = function () {
+    const today = HC.time.day, hr = HC.time.hour, live = AUC.includes(HC.time.dow) && hr >= 18 && hr < 21, day = live ? today : nextAuc(hr >= 21 ? today + 1 : today), lots = lotsFor(day), st = aucState(day);
+    if (!live) {
+      return HC.ui.modal({ title: 'Hallam’s Auctions — preview', sub: 'Next sale: ' + HC.time.date(day) + ', 6 PM', size: 'wide', body: [h('div.sm.mut', 'Lots on view. Sales are Wednesday and Saturday evenings; buyer’s premium is 10%.'), h('div.list', lots.map((p, i) => h('div.li', [icon(p.id, 2), h('div.grow', [h('div.t', 'Lot ' + (i + 1) + ' — ' + p.name), h('div.s', (HC.catalog.brandName ? HC.catalog.brandName(p.brand) : '') + ' · ' + p.rarity)]), h('span.num.sm', 'est. ' + $(estOf(p)))])))], buttons: [{ label: 'Close', cls: 'pri' }] });
+    }
+    const idx = lots.findIndex((_, i) => !st.sold[i]);
+    if (idx < 0) return toast('The last lot has gone. The porters are stacking chairs.');
+    runLot(lots, idx, st);
+  };
+  function runLot(lots, idx, st) {
+    const p = lots[idx], est = estOf(p), rng = HC.RNG((st.day * 31 + idx) * 977 + 3), inc = niceInc(est);
+    const names = ['Mrs. Castellane', 'a man in a camel coat', 'Paddle 44', 'the Aldermoor heir', 'a phone bidder', 'Dr. Okonjo', 'Lady Brume'];
+    rng.shuffle(names);
+    const bidders = [0, 1, 2, 3].map((i) => ({ name: names[i], max: est * (0.55 + rng.f() * 0.75), eager: 0.03 + rng.f() * 0.07, look: HC.art.randomLook ? HC.art.randomLook(rng, { wealth: 5 }) : null, el: null }));
+    let bid = Math.round(est * 0.4 / inc) * inc || inc, leader = -1, clock = 6, done = false, timer = null;
+    const amount = h('div.lz-big', $(bid)), call = h('div.lz-msg', 'Who will start me at ' + $(bid) + '?'), row = h('div.row', { style: { alignItems: 'stretch' } }), bar = h('i'), btn = h('button.btn.big.pri.wide', { onclick: () => myBid() }, '');
+    bidders.forEach((b) => { let pt = null; try { pt = b.look ? HC.icon(HC.art.portrait(b.look, 32), 2) : null; } catch (e) { pt = null; } b.el = h('div.lz-bidder', [h('div.lz-paddle', 'BID'), pt, h('div.xs.center', b.name)]); row.appendChild(b.el); });
+    const meEl = h('div.lz-bidder.you', [h('div.lz-paddle', 'YOU'), (() => { try { return HC.icon(HC.art.portrait(PL.look(), 32), 2); } catch (e) { return null; } })(), h('div.xs.center', 'You')]); row.appendChild(meEl);
+    const mark = () => { bidders.forEach((b, i) => b.el.classList.toggle('up', leader === i)); meEl.classList.toggle('up', leader === 9); amount.textContent = $(bid); const nx = bid + inc; btn.textContent = leader === 9 ? 'You hold the bid' : 'Bid ' + $(nx); btn.disabled = done || leader === 9 || !HC.bank.canAfford(nx * 1.1); };
+    function raise(who) { bid = leader < 0 ? bid : bid + inc; leader = who; clock = 4.6; sfx(who === 9 ? 'good' : 'tick'); call.textContent = who === 9 ? 'With you at ' + $(bid) + '.' : $(bid) + ' with ' + bidders[who].name + '.'; mark(); }
+    function myBid() { if (done || leader === 9) return; if (!HC.bank.canAfford((bid + inc) * 1.1)) return toast('That is beyond your means tonight.', 'bad'); raise(9); }
+    const ctl = HC.ui.modal({
+      title: 'Lot ' + (idx + 1) + ' of ' + lots.length, sub: 'Hallam’s Auctions · estimate ' + $(est) + ' · 10% buyer’s premium', size: 'wide', closable: false,
+      body: [h('div.lz-lot', [h('div.card', { style: { padding: '14px' } }, icon(p.id, 5)), h('div.col', [h('div.h1', p.name), h('div.mut.sm', (HC.catalog.brandName ? HC.catalog.brandName(p.brand) : '') + ' · ' + p.rarity + (p.desc ? ' · ' + p.desc : ''))])]), amount, call, h('div.bar', bar), row, btn],
+      buttons: [{ label: 'Sit this one out', cls: 'ghost', keep: true, onClick: () => { if (leader === 9) return toast('You hold the bid. You cannot walk out on it.', 'bad'); finish(true); } }]
+    });
+    timer = setInterval(() => {
+      if (done) return; clock -= 0.1; bar.style.width = Math.max(0, clock / 4.6) * 100 + '%';
+      const cand = bidders.map((b, i) => i).filter((i) => i !== leader && bid + inc <= bidders[i].max);
+      if (cand.length && Math.random() < 0.1) { const i = cand[R(cand.length)]; if (Math.random() < bidders[i].eager * 8 * (clock < 2.2 ? 1.6 : 1)) raise(i); }
+      if (leader < 0 && clock < 3 && bid > inc * 2) { bid -= inc; clock = 5; call.textContent = 'Shall we say ' + $(bid) + '?'; mark(); }
+      else if (clock <= 0) finish(false);
+      else if (leader >= 0 || leader === 9) { if (clock < 1.4) call.textContent = 'Going twice…'; else if (clock < 2.8) call.textContent = 'Going once at ' + $(bid) + '…'; }
+    }, 100);
+    function finish(skipped) {
+      if (done) return; done = true; clearInterval(timer); st.sold[idx] = true; HC.time.skip(12);
+      const more = lots.some((_, i) => !st.sold[i]) && HC.time.hour < 21, next = () => { ctl.close(); if (more) setTimeout(() => runLot(lots, lots.findIndex((_, i) => !st.sold[i]), st), 60); };
+      if (skipped) return next();
+      if (leader === 9) {
+        sfx('stamp'); call.innerHTML = '<span class="acc">Sold — to you.</span>'; btn.disabled = true; const prem = Math.round(bid * 0.1);
+        setTimeout(() => HC.bank.checkoutUI({ title: 'Hallam’s — Lot ' + (idx + 1), sub: p.name, lines: [{ name: 'Hammer price', price: bid, q: 1 }, { name: 'Buyer’s premium 10%', price: prem, q: 1 }], total: bid + prem, cat: 'shopping', desc: 'Hallam’s Auctions — ' + p.name,
+          onPaid: () => { HC.inv.add(p.id, 1); HC.stat('auctionWins'); HC.bus.emit('purchaseBig', { name: p.name, price: bid + prem }); toast(p.name + ' is yours. The porter wraps it in brown paper.', 'good'); next(); },
+          onCancel: () => { const fee = Math.round(bid * 0.05); HC.bank.bill(fee, { desc: 'Hallam’s — default fee, lot ' + (idx + 1), cat: 'fees' }); toast('You defaulted on the lot. Hallam’s bills you ' + $(fee) + ' and remembers.', 'bad'); next(); } }), 900);
+      } else {
+        sfx('stamp'); call.textContent = leader < 0 ? 'No bid. The lot is passed.' : 'Sold to ' + bidders[leader].name + ' for ' + $(bid) + '.'; btn.textContent = more ? 'Next lot' : 'Leave the room'; btn.disabled = false; btn.onclick = next;
+        ctl.setButtons([]);
+      }
+    }
+    mark();
+  }
+  function niceInc(est) { const raw = est * 0.05, m = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / m; return (n < 1.5 ? 1 : n < 3.5 ? 2.5 : n < 7.5 ? 5 : 10) * m; }
+  HC.svc.consign = function () {
+    const p = P(), v = sv(), day = nextAuc(HC.time.hour >= 18 && AUC.includes(HC.time.dow) ? HC.time.day + 1 : HC.time.day);
+    const own = p.inv.concat(p.storage || []).filter((it) => !HC.inv.isWorn(it.uid) && p.weapon !== it.uid).map((it) => ({ it, pr: HC.inv.product(it.id), val: HC.catalog.value(it.id, it.cond) })).filter((x) => x.pr && x.val >= 200 && !x.pr.contraband && !x.pr.weapon).sort((a, b) => b.val - a.val);
+    const body = h('div.col');
+    const draw = () => {
+      body.textContent = '';
+      if (v.consign.length) body.appendChild(h('div.card', [h('div.cap', 'With Hallam’s')].concat(v.consign.map((c) => { const pr = HC.inv.product(c.id); return h('div.kv', [h('span', pr ? pr.name : c.id), h('span', 'sells ' + HC.time.date(c.day))]); }))));
+      body.appendChild(h('div.list.scroll', { style: { maxHeight: '320px' } }, own.length ? own.filter((x) => !x.gone).map((x) => h('div.li', [icon(x.it.id), h('div.grow', [h('div.t', x.pr.name), h('div.s', 'Guide ' + $(Math.round(x.val * 0.75)) + ' – ' + $(Math.round(x.val * 1.35)) + (x.it.stolen ? ' · no provenance' : ''))]), h('button.btn.sm', { disabled: !!x.it.stolen || v.consign.length >= 3, onclick: () => { HC.inv.remove(x.it.uid, 1); v.consign.push({ id: x.it.id, cond: x.it.cond, day }); x.gone = x.it.q <= 0 || true; sfx('stamp'); toast('Consigned for the ' + HC.time.date(day) + ' sale.', 'good'); draw(); } }, 'Consign')])) : [h('div.empty', 'Hallam’s only takes pieces worth $200 or more, with clean provenance.')]));
+    };
+    HC.ui.modal({ title: 'Consign with Hallam’s', sub: 'Commission 12% of the hammer · up to three pieces · next sale ' + HC.time.date(day), size: 'wide', body, buttons: [{ label: 'Done', cls: 'pri' }] }); draw();
+  };
+  HC.bus.on('hour', (hr) => {
+    if (hr !== 21 || !S() || !S().svc || !S().svc.consign || !S().svc.consign.length) return;
+    const v = sv(), today = HC.time.day, due = v.consign.filter((c) => c.day <= today); if (!due.length) return;
+    v.consign = v.consign.filter((c) => c.day > today);
+    for (const c of due) { const pr = HC.inv.product(c.id), val = HC.catalog.value(c.id, c.cond), hammer = Math.round(val * (0.75 + Math.random() * 0.6)), net = Math.round(hammer * 0.88); HC.bank.earn(net, { desc: 'Hallam’s — sale of ' + (pr ? pr.name : 'consigned lot'), cat: 'sale', to: 'bank' }); HC.notify({ app: 'bank', title: 'Hallam’s Auctions', body: (pr ? pr.name : 'Your lot') + ' sold for ' + $(hammer) + '. After commission: ' + $(net) + '.', kind: 'money' }); }
+  });
 })();
