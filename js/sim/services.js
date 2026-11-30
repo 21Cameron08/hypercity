@@ -119,7 +119,8 @@
     HC.ui.modal({
       title: o.title, sub: [o.sub, hrs && hrs + ' pass · now ' + HC.time.clock()].filter(Boolean).join(' · '),
       body: [sc ? h('div.center', HC.icon(sc, 3)) : null, o.text ? h('div', { style: { lineHeight: '1.5' } }, o.text) : null, chips.length ? h('div.row.wrap', { style: { gap: '6px' } }, chips) : null].concat((o.notes || []).map((n) => h('div.sm.mut', n))),
-      buttons: [{ label: o.ok || 'Carry on', cls: 'pri', onClick: () => { if (o.onDone) o.onDone(); } }]
+      buttons: [{ label: o.ok || 'Carry on', cls: 'pri' }],
+      onClose: () => { if (o.onDone) setTimeout(o.onDone, 0); }
     });
     sfx(o.sfx || 'good'); HC.stat('activities'); HC.bus.emit('activity', o.kind || o.title);
     return true;
@@ -406,7 +407,7 @@
   };
   function sit(spot, mins) {
     PL.teleport(spot.x, spot.y + 4); P().dir = 0; PL.pose = { k: 'sit', f: 0 };
-    SV.activity({ kind: 'bench', title: mins > 60 ? 'A proper rest' : 'A sit-down', mins, effects: { energy: mins / 12, stress: -mins / 10, fun: mins > 60 ? -2 : 1 }, scene: 'bench', text: HC.text && HC.text.pick ? (HC.text.pick('ambient.' + world.city.districtAt(spot.x, spot.y)) || 'Pigeons, traffic, somebody’s radio.') : 'Pigeons, traffic, somebody’s radio.' });
+    SV.activity({ kind: 'bench', title: mins > 60 ? 'A proper rest' : 'A sit-down', mins, effects: { energy: mins / 12, stress: -mins / 10, fun: mins > 60 ? -2 : 1 }, scene: 'bench', onDone: () => { PL.pose = null; }, text: HC.text && HC.text.pick ? (HC.text.pick('ambient.' + world.city.districtAt(spot.x, spot.y)) || 'Pigeons, traffic, somebody’s radio.') : 'Pigeons, traffic, somebody’s radio.' });
   }
   SV.sleepRough = function () {
     const p = P(), hr = HC.time.hour, until = hr >= 20 ? 24 - hr + 6 : hr < 6 ? 6 - hr : 3, mins = Math.max(180, Math.round(until * 60));

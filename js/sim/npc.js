@@ -40,7 +40,7 @@
   function spans(hours) {
     let o = hours[0], c = hours[1];
     if (o === 0 && c >= 24) return [[6, 14], [14, 22], [22, 6]];
-    const len = c - o; if (len <= 10.5) return [[o - 0.5, c]];
+    const len = c - o; if (len <= 12.5) return [[o - 0.5, c]];
     const mid = Math.round(o + len / 2); return [[o - 0.5, mid], [mid, c]];
   }
   const norm = (s) => [((s[0] % 24) + 24) % 24, ((s[1] % 24) + 24) % 24];
@@ -270,7 +270,7 @@
       if (/worker|trader|manager|teller|receptionist|exec|agent|counsellor|registrar/.test(w.role) && h < 11.6 + r.h * 0.9 && w.shift[1] > 13) end = Math.min(end, min + minsUntil(h, 11.6 + r.h * 0.9) + 1);
       return w.b ? { b: w.b, act: 'work', until: end } : { pt: w.pt, act: 'work', until: end };
     }
-    if (asleepNow(r, h)) return { b: r.home.b, act: 'sleep', until: min + Math.min(minsUntil(h, waketime(r)), 600) };
+    if (asleepNow(r, h)) { let u = min + Math.min(minsUntil(h, waketime(r)), 600); if (r.work) for (let t = 0; t <= 600; t += 15) if (worksNow(r, (h + t / 60) % 24, h + t / 60 >= 24 ? (dow + 1) % 7 : dow, 0.7)) { u = Math.min(u, min + Math.max(6, t)); break; } return { b: r.home.b, act: 'sleep', until: u }; }
     /* free time */
     const rain = HC.env && (HC.env.rain > 0.25 || HC.env.snow > 0.4) ? 0.25 : 1, tr = r.traits;
     const W = { home: 1, cafe: 0, food: 0, bar: 0, club: 0, fun: 0, shop: 0, grocery: 0, gym: 0, library: 0, area: 0, stroll: 0 };
@@ -285,10 +285,11 @@
     if (r.wealth <= 1) { W.club *= 0.4; W.food *= 0.6; W.area *= 1.4; } if (r.age === 'old') { W.club *= 0.1; W.bar *= 0.6; W.area *= 1.4; }
     if (r.act === 'home' || r.act === 'sleep') W.home *= 0.55;                        // been in; go out
     const keys = Object.keys(W), k = keys[rng.w(keys.map((x) => W[x]))];
-    let until = min + 30 + rng.i(75);
-    /* never plan past the start of work */
-    if (r.work) { for (let t = 0; t < 180; t += 20) if (worksNow(r, (h + t / 60) % 24, dow, 0.7)) { until = Math.min(until, min + Math.max(10, t)); break; } }
-    if (k === 'home') return { b: r.home.b, act: 'home', until: min + 40 + rng.i(110) };
+    let until = min + 30 + rng.i(75), cap = 1e12;
+    /* never plan past the moment to leave for work */
+    if (r.work) { for (let t = 0; t <= 200; t += 10) if (worksNow(r, (h + t / 60) % 24, h + t / 60 >= 24 ? (dow + 1) % 7 : dow, 0.7)) { cap = min + Math.max(6, t); break; } }
+    until = Math.min(until, cap);
+    if (k === 'home') return { b: r.home.b, act: 'home', until: Math.min(min + 40 + rng.i(110), cap) };
     if (k === 'stroll') { const p = strollPoint(cx, cy, rng); if (p) return { pt: p, act: 'stroll', until: min + 1 }; }
     if (k === 'area' || k === 'stroll') { const a = pickAreaNear(cx, cy, rng); return { pt: areaPoint(a, rng), area: a, act: 'leisure', until }; }
     const p = pickPlace(places[k], cx, cy, rng, h, k === 'club' || k === 'fun' || k === 'bar' ? 1100 : 620);

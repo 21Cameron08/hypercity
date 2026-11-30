@@ -58,6 +58,15 @@
   IP.env = function (amb, nf) { this.m.env.amb = amb; this.m.env.nf = nf || 0; return this; };
   IP.done = function (name) {
     const m = this.m, w = this.w, h = this.h; m.name = name;
+    /* keep the way in clear: drop any fixture standing in the three tiles above the doorway */
+    const dx0 = this.dx;
+    m.objs = m.objs.filter((ob) => {
+      const d = HC.art.furnDefs[ob.k]; if (!d || d.wall || d.flat || ob.fixed) return true;
+      let fw = (d.scalable && ob.o.w) || d.w || 1, fd = (d.scalable && ob.o.d) || d.d || 1; if (d.rot && (ob.o.rot === 1 || ob.o.rot === 2)) { const t = fw; fw = fd; fd = t; }
+      const hit = ob.tx <= dx0 && ob.tx + fw > dx0 && ob.ty + fd > h - 5 && ob.ty <= h - 2;
+      if (hit) { const cx = (ob.tx + fw / 2) * T, cy = (ob.ty + fd / 2) * T; m.seats = m.seats.filter((q) => Math.hypot(q.x - cx, q.y - cy) > 26); m.spots = m.spots.filter((q) => q.t === 'exit' || Math.hypot(q.x - cx, q.y - cy) > 30); }
+      return !hit;
+    });
     for (let i = 0; i < w * h; i++) { const t = m.tile[i]; const walk = t === IT.FLOOR || t === IT.FLOOR2 || t === IT.FLOOR3 || t === IT.DOOR; m.solid[i] = walk ? 0 : 1; m.cost[i] = walk ? 1 : 0; }
     m.BK = 64; m.bw = Math.ceil(m.pw / 64); m.bh = Math.ceil(m.ph / 64); m.rects = []; m.rb = Array.from({ length: m.bw * m.bh }, () => []); m.ob = Array.from({ length: m.bw * m.bh }, () => []);
     world.indexObjs(m);
@@ -226,10 +235,10 @@
         if (tk === 'table_fine') { I.put('table_fine', x, y, {}); I.put('chair_diner', x, y - 1, { rot: 0 }); I.put('chair_diner', x + 1, y + 2, { rot: 3 }); I.seat(x, y - 1, 0, id); I.seat(x + 1, y + 2, 3, id); }
         else { I.put('table_diner', x, y, {}); I.put(tk === 'booth' ? 'booth' : 'chair_diner', x, y - 1, { rot: 0, c: def.c2 }); if (tk !== 'booth') I.put('chair_diner', x + 1, y - 1, { rot: 0 }); I.seat(x, y - 1, 0, id); I.seat(x + 1, y - 1, 0, id); I.put('chair_diner', x, y + 1, { rot: 3 }); I.seat(x, y + 1, 3, id); }
         I.m.tables.push({ id, x: (x + 1) * T, y: (y + 1) * T });
-        I.spot({ t: 'table', menu: m, b: def.id, tbl: id, label: 'Take a table', r: 18 }, x + 0.5, y + (tk === 'table_fine' ? 2.4 : 1.6));
+        I.spot({ t: 'table', menu: m, b: def.id, tbl: id, label: 'Take a table', r: 18 }, tk === 'table_fine' ? x : x + 0.5, y + (tk === 'table_fine' ? 2.3 : 1.6));
       }
       I.post('server', 4, 6, 0); I.post('server', w - 6, 8, 0);
-      if (fine) { I.put('piano', w - 5, 6, { tier: 5 }); I.put('plant_tall', 1, 6, { tier: 5 }); I.env('#e8d2b8', 0.4); }
+      if (fine) { I.put('plant_tall', 1, 6, { tier: 5 }); I.put('plant_tall', w - 2, h - 3, { tier: 5, v: 1 }); I.env('#e8d2b8', 0.4); }
       I.m.pass = { x: 4 * T, y: 6 * T + 6 };
     }
     I.spot({ t: 'hire', b: def.id, jobs: def.jobs || [], label: 'Ask about work' }, (w >> 1) + 1, h - 2);
