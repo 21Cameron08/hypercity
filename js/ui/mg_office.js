@@ -809,3 +809,257 @@
     }
   });
 })();
+
+(function () {
+  'use strict';
+  const HC = window.HC, h = HC.h, MG = HC.minigames, O = MG._office, $ = O.$, $c = O.$c, clamp = HC.clamp;
+  const N = O.num, M = O.mc, OR = O.ord, MA = O.mat;
+  const km = (v) => v.toLocaleString() + ' km', pc = (v) => v + '%', f1 = (v) => v.toFixed(1);
+  const dist4 = (r, key) => O.sh(r, O.dists()).slice(0, 4).sort((a, b) => b[key] - a[key]);
+  const cref = (list) => list.map((c) => c.n + ': ' + c.s.join(', ') + ' · test: ' + c.test + ' · treat: ' + c.tx + ' · urgency ' + c.sev + '/3').join('\n');
+  const c3 = (r, c) => O.sh(r, [c].concat(O.sh(r, O.COND.filter((x) => x !== c)).slice(0, 2)));
+
+  /* ====================================================================== 10. EXAM question bank
+     Every entry is a template (rng) -> question; numbers and cases are re-rolled on each sitting. */
+  O.EXAMS = {
+    mechanics: [
+      (r) => { const hrs = r.r(2, 6), rate = r.pick([65, 80, 95]), parts = r.r(4, 30) * 10; return N(r, `A brake job takes ${hrs} hours at $${rate}/hr plus $${parts} in parts. What is the bill?`, hrs * rate + parts, $); },
+      (r) => { const spec = r.r(30, 36), now = spec - r.r(3, 9); return N(r, `The door sticker says ${spec} psi. The gauge reads ${now}. How much air do you add?`, spec - now, (v) => v + ' psi', { min: 1 }); },
+      () => M('A car pulls hard to the left only when braking. Where do you look first?', ['Front brake calipers and pads', 'Spark plugs', 'Wiper motor', 'Radio fuse']),
+      () => OR('Put the roadside wheel change in order.', ['Loosen the wheel nuts a half-turn', 'Jack the car up', 'Swap the wheel', 'Lower the car', 'Tighten the nuts in a star pattern']),
+      () => M('The engine cranks but will not fire. The fuel needle rests on E. First check?', ['Whether there is fuel in the tank', 'Replace the starter motor', 'Rebuild the gearbox', 'Rotate the tyres']),
+      (r) => { const iv = r.pick([8000, 10000, 12000]), last = r.r(20, 90) * 1000, now = last + r.r(2, iv / 1000 - 1) * 1000; return N(r, `Oil is due every ${iv.toLocaleString()} km. Last change at ${last.toLocaleString()} km; the odometer now shows ${now.toLocaleString()} km. How far until the next one?`, last + iv - now, km, { min: 0 }); },
+      () => MA('Match the symptom to the system.', [['Squeal when stopping', 'Brake pads'], ['Battery light glowing', 'Charging system'], ['Sweet-smelling white smoke', 'Cooling system'], ['Clicking on full-lock turns', 'Drive joints']]),
+      () => M('Before you slide under a car raised on a jack, you must:', ['Set it on axle stands', 'Ask a friend to hold the jack', 'Leave the engine running', 'Work quickly']),
+      (r) => { const l = r.r(30, 60), d = r.pick([400, 500, 600, 800]); return N(r, `A Kestrel Finch burned ${l} litres over ${d} km. Litres per 100 km?`, (l / d) * 100, f1, { dec: 1, min: 0.1 }); },
+      (r) => { const v = r.pick([11.6, 11.9, 12.6, 12.7]); return M(`Engine off, the battery reads ${v} V. (Healthy is about 12.6 V; under 12.0 V is flat.)`, v < 12 ? ['Flat: charge and re-test it', 'Healthy: look elsewhere', 'Overcharged: replace the alternator', 'Scrap the car'] : ['Healthy: look elsewhere', 'Flat: charge and re-test it', 'Overcharged: replace the alternator', 'Scrap the car']); },
+      (r) => { const c = r.r(4, 30) * 10, m = r.pick([20, 25, 40, 50]); return N(r, `A part costs the shop $${c}. Shop markup is ${m}%. What does the customer pay?`, c * (1 + m / 100), $); },
+      () => M('A customer says only: "It makes a noise." What do you do first?', ['Road-test it to reproduce the noise', 'Replace the exhaust', 'Quote for new tyres', 'Turn the radio up']),
+      () => OR('Order a proper diagnosis.', ['Listen to the complaint', 'Reproduce the fault', 'Inspect and test', 'Repair', 'Test-drive to confirm']),
+      () => M('The temperature needle hits red on Harbour Drive. Best action?', ['Pull over, shut off, and let it cool before opening anything', 'Open the radiator cap at once', 'Drive faster for more airflow', 'Hose the engine while it runs']),
+      (r) => { const now = r.r(5, 10), wear = r.pick([1, 2]); return N(r, `Brake pads are ${now} mm thick, the minimum is 3 mm, and they lose ${wear} mm per 10,000 km. How many km are left in them?`, ((now - 3) / wear) * 10000, km, { min: 0 }); }
+    ],
+    electrical: [
+      (r) => { const R = r.pick([4, 6, 8, 12]), I = r.r(2, 10); return N(r, `A heater element of ${R} ohms sits on a ${R * I} V supply. Current = volts / ohms. How many amps flow?`, I, (v) => v + ' A', { min: 1 }); },
+      (r) => { const V = r.pick([120, 230]), I = r.r(2, 12); return N(r, `Power = volts x amps. A tool draws ${I} A at ${V} V. How many watts?`, V * I, (v) => v.toLocaleString() + ' W'); },
+      () => M('Before touching any wiring you:', ['Switch off the breaker and test that the circuit is dead', 'Wear thicker shoes', 'Work with one hand in your pocket', 'Ask if anyone feels a tingle']),
+      () => OR('Replace a ceiling light safely.', ['Switch off the breaker', 'Test that the circuit is dead', 'Disconnect the old fitting', 'Connect the new fitting', 'Restore power and test']),
+      (r) => { const cap = r.pick([15, 20]), a = r.r(4, 9), b = r.r(3, 8), c = r.r(2, 7), t = a + b + c; return M(`A ${cap} A circuit feeds a kettle (${a} A), a heater (${b} A) and a dryer (${c} A), all running. What happens?`, t > cap ? [`${t} A exceeds ${cap} A: the breaker trips`, `${t} A is within ${cap} A: all fine`, 'The lights get brighter', 'The meter runs backwards'] : [`${t} A is within ${cap} A: all fine`, `${t} A exceeds ${cap} A: the breaker trips`, 'The lights get brighter', 'The meter runs backwards']); },
+      () => MA('Match the device to its job.', [['Breaker', 'Cuts power on overload'], ['Leak-trip (RCD)', 'Cuts power when current strays to earth'], ['Earth wire', 'Safe path for fault current'], ['Junction box', 'Encloses wire joins']]),
+      (r) => { const kw = r.pick([1, 2, 3]), hrs = r.r(2, 9), rate = r.pick([0.2, 0.25, 0.3]); return N(r, `A ${kw} kW heater runs ${hrs} hours. Brightgrid charges $${rate.toFixed(2)} per kWh. Cost?`, kw * hrs * rate, $c, { dec: 2, min: 0.01 }); },
+      (r) => { const V = r.pick([12, 24, 120]); return N(r, `Two identical bulbs are wired in series across ${V} V. What voltage does each bulb see?`, V / 2, (v) => v + ' V', { wrong: [V, V * 2, V / 4] }); },
+      (r) => { const R = r.pick([10, 20, 40, 100]); return N(r, `Two ${R}-ohm resistors in SERIES add up. Total resistance?`, R * 2, (v) => v + ' ohms', { wrong: [R / 2, R, R * 4] }); },
+      () => M('A basement is flooded above the sockets and the power is still on. You:', ['Stay out and isolate at the main switch from a dry spot', 'Wade in wearing rubber boots', 'Unplug things quickly by hand', 'Wait for the water to conduct the fault away']),
+      (r) => { const n = r.r(3, 8), len = r.r(8, 20); return N(r, `Rewiring ${n} rooms needs ${len} m of cable each, plus 10% for waste. How many metres do you order?`, Math.round(n * len * 1.1), (v) => v + ' m'); },
+      () => M('The breaker trips whenever the kettle and heater run together on one circuit. Correct fix?', ['Move one appliance to a separate circuit', 'Fit a bigger breaker on the same cable', 'Tape the breaker in the on position', 'Use a thinner extension lead']),
+      () => M('You must work near overhead lines. Which ladder?', ['Fibreglass, kept well clear of the lines', 'Aluminium, it is lighter', 'Any ladder if it is dry', 'A wet wooden one']),
+      (r) => { const call = r.pick([45, 60, 75]), hrs = r.r(1, 5), rate = r.pick([70, 85]), mat = r.r(2, 15) * 10; return N(r, `Quote: $${call} call-out, ${hrs} hours at $${rate}, $${mat} materials. Total?`, call + hrs * rate + mat, $); },
+      () => OR('Order a fault-find.', ['Ask what happened', 'Look for visible damage', 'Isolate the circuit', 'Test section by section', 'Repair and re-test'])
+    ],
+    culinary: [
+      (r) => { const a = r.pick([4, 6]), g = r.r(2, 9) * 100, b = a * r.pick([2, 3, 5]); return N(r, `A recipe for ${a} uses ${g} g of flour. How much for ${b}?`, (g * b) / a, (v) => v.toLocaleString() + ' g'); },
+      () => M('You just cut raw chicken. The salad is next. You:', ['Switch to a clean board and knife, wash hands', 'Wipe the board on your apron', 'Flip the board over', 'Rinse the lettuce on the same board']),
+      () => OR('Run one ticket through the line.', ['Read the ticket', 'Fire the mains', 'Plate', 'Garnish', 'Send to the pass']),
+      (r) => { const cost = r.r(3, 9), price = cost * r.pick([3, 4, 5]); return N(r, `A plate costs $${cost} in ingredients and sells for $${price}. Food cost percentage?`, (cost / price) * 100, pc, { min: 1 }); },
+      () => MA('Match the station to its work.', [['Grill', 'Searing steaks'], ['Cold larder', 'Salads and dressings'], ['Pastry', 'Desserts'], ['Sauce', 'Stocks and reductions']]),
+      () => M('A pan of oil catches fire. You:', ['Kill the heat and smother it with a lid', 'Throw water on it', 'Carry it to the sink', 'Fan it with a towel']),
+      (r) => { const a = r.r(8, 14), b = r.r(3, 7); return N(r, `Steak takes ${a} minutes, greens take ${b}. To finish together, how long after the steak do you start the greens?`, a - b, (v) => v + ' min', { min: 0 }); },
+      () => M('"First in, first out" in the walk-in means:', ['Use the oldest stock first', 'Serve the first customer first', 'The newest delivery goes in front', 'The first cook in is first to leave']),
+      (r) => { const kg = r.r(4, 12), y = r.pick([40, 50, 60]), p = r.pick([100, 125, 200]); return N(r, `${kg} kg of whole fish yields ${y}% fillet. Portions are ${p} g. How many portions?`, Math.floor((kg * 1000 * y) / 100 / p), String, { min: 1 }); },
+      () => M('The sauce is too salty. Best rescue?', ['Stretch it with unsalted stock and re-balance', 'Add more salt to even it out', 'Serve it colder', 'Hide it under cheese']),
+      (r) => { const n = r.r(4, 8), t = r.r(3, 5), m = n * r.r(3, 6); return N(r, `A Bun Baron fryer basket holds ${n} portions and takes ${t} minutes. A coach party orders ${m}. Minimum frying time with one basket?`, (m / n) * t, (v) => v + ' min'); },
+      () => M('A guest says they have a nut allergy. You:', ['Tell the chef, check every ingredient, use clean equipment', 'Pick the nuts off the plate', 'Say it is probably fine', 'Serve it and watch them']),
+      (r) => { const cost = r.r(3, 12), fc = r.pick([25, 30, 40]); return N(r, `A dish costs $${cost} to make. The owner wants a ${fc}% food cost. Menu price?`, (cost / fc) * 100, $c, { dec: 2, min: 0.5 }); },
+      (r) => { const t = r.pick([2, 4, 7, 9]); return M(`Port Verity Health Code: cold food is held at 5°C or below. The fridge display reads ${t}°C.`, t > 5 ? ['Move the food, log it, get the fridge fixed', 'Fine, carry on', 'Turn the display off', 'Add ice to the soup'] : ['Fine, log the reading and carry on', 'Throw everything out', 'Turn the fridge warmer', 'Call the fire brigade']); },
+      () => OR('Set up your station before service.', ['Read the prep list', 'Gather ingredients', 'Chop and portion', 'Label and store', 'Wipe down the station'])
+    ],
+    bartending: [
+      (r) => { const cost = r.r(1, 4), price = cost * r.pick([4, 5]); return N(r, `A cocktail uses $${cost} of ingredients and sells for $${price}. Pour cost percentage?`, (cost / price) * 100, pc, { min: 1 }); },
+      (r) => { const p = r.pick([25, 30, 50]); return N(r, `A 750 ml bottle, ${p} ml per pour, no spillage. How many pours?`, 750 / p, String, { min: 1 }); },
+      () => OR('Build a long drink.', ['Fill the glass with ice', 'Pour the spirit', 'Top with the mixer', 'Stir once', 'Garnish']),
+      () => M('A regular is slurring and unsteady and orders another double. You:', ['Stop serving, offer water, help arrange a ride', 'Serve it, they tip well', 'Serve a single instead', 'Ignore them until they leave']),
+      (r) => { const age = r.pick([18, 19, 20, 21, 24, 30]); return M(`Port Verity serving age is 21. The ID in your hand is valid and shows age ${age}.`, age >= 21 ? ['Serve them', 'Refuse service', 'Serve only a half', 'Keep the ID'] : ['Refuse alcohol politely', 'Serve them', 'Serve if a friend vouches', 'Serve only beer']); },
+      (r) => { const n = r.r(3, 8), p = r.r(6, 14), t = r.pick([10, 15, 20]); return N(r, `${n} drinks at $${p} each, and the guest adds a ${t}% tip. What do they hand over?`, n * p * (1 + t / 100), $c, { dec: 2, min: 1 }); },
+      () => MA('Match the glass to the pour.', [['Highball', 'Spirit and mixer over ice'], ['Coupe', 'Shaken and served up'], ['Pint', 'Saltgate lager'], ['Shot glass', 'A neat measure']]),
+      (r) => { const bill = r.r(11, 47), paid = r.pick([50, 100]); return N(r, `The tab is $${bill}. They pay with a $${paid} note. Change?`, paid - bill, $, { min: 0 }); },
+      () => M('Four deep at the bar on a Friday. Who do you serve next?', ['Whoever has waited longest', 'Whoever waves cash highest', 'Your friends', 'The loudest']),
+      () => M('Which drink gets shaken rather than stirred?', ['One with citrus juice in it', 'Spirit over ice only', 'A pint of lager', 'A glass of red']),
+      (r) => { const p = r.r(8, 16), d = r.pick([25, 50]); return N(r, `Happy hour takes ${d}% off a $${p} cocktail. Price?`, p * (1 - d / 100), $c, { dec: 2, min: 0.5 }); },
+      () => OR('Close the bar.', ['Call last orders', 'Collect glasses', 'Cash out the till', 'Clean down', 'Lock up']),
+      () => M('A glass shatters over the ice well. You:', ['Empty all the ice, clean the well, refill', 'Pick out the big pieces', 'Stir the ice to check', 'Use that ice for water only']),
+      (r) => { const l = r.pick([30, 50]); return N(r, `A ${l}-litre keg, half-litre pints, 10% lost to foam. How many pints do you sell?`, Math.floor((l * 0.9) / 0.5), String, { min: 1 }); },
+      (r) => { const k = r.pick([2, 3]); return N(r, `House recipe "Harbour Fog": 2 parts spirit, 1 part citrus, top with soda. A round of ${k} needs how many parts of spirit?`, 2 * k, String, { wrong: [k, 3 * k, 2] }); }
+    ],
+    security: [
+      () => M('On camera you see someone pocket a watch at the counter. You:', ['Keep them in view and radio your supervisor', 'Tackle them', 'Lock every door', 'Shout across the shop']),
+      () => OR('Handle an incident.', ['Observe', 'Report by radio', 'Secure the area', 'Help responders', 'Write the log']),
+      (r) => { const c = r.r(5, 9), m = r.r(3, 6), hrs = r.pick([6, 8]); return N(r, `A patrol has ${c} checkpoints at ${m} minutes each. How many full patrols fit in a ${hrs}-hour shift?`, Math.floor((hrs * 60) / (c * m)), String, { min: 1 }); },
+      () => M('The fire alarm sounds in a tower on Crown Exchange. You direct people to:', ['The stairs and marked exits', 'The lifts, they are faster', 'Stay at their desks', 'The roof']),
+      () => MA('Match the tool to its use.', [['Radio', 'Call for backup'], ['Logbook', 'Record what happened'], ['CCTV', 'Review footage'], ['Access card', 'Open staff doors']]),
+      (r) => { const cams = r.r(4, 12), gb = r.pick([2, 5]), disk = cams * gb * r.r(5, 20); return N(r, `${cams} cameras each fill ${gb} GB a day. The recorder holds ${disk} GB. How many days of footage?`, disk / (cams * gb), (v) => v + ' days', { min: 1 }); },
+      () => M('Someone at the staff door says they forgot their badge. You:', ['Walk them to reception to be verified', 'Let them in, they look tired', 'Lend them your card', 'Ask them to tailgate someone']),
+      () => M('A customer is shouting at a cashier. First move?', ['Stay calm, keep a little distance, talk them down', 'Grab their arm', 'Shout louder', 'Walk away']),
+      (r) => { const cap = r.r(2, 6) * 100, inn = cap - r.r(10, 90), out = r.r(5, inn - 20 > 5 ? 60 : 6); return N(r, `Club capacity ${cap}. The clicker shows ${inn} in and ${out} out. How many more may enter?`, cap - (inn - out), String, { min: 0 }); },
+      () => M('You find a wallet in the lobby. You:', ['Log it and lock it in lost property', 'Check it for cash first', 'Leave it on a bench', 'Post a photo of the ID online']),
+      (r) => { const age = r.pick([19, 20, 21, 22, 35]); return M(`Door policy at a Glow nightclub: 21 and over. Valid ID shows ${age}.`, age >= 21 ? ['Admit them', 'Turn them away', 'Admit for a fee', 'Hold the ID'] : ['Turn them away politely', 'Admit them', 'Admit if the queue is short', 'Admit if they are with a regular']); },
+      () => OR('Evacuate a floor.', ['Sound the alarm', 'Guide people to the exits', 'Check rooms on your route', 'Count heads at the assembly point', 'Report to the fire officer']),
+      (r) => { const st = r.pick([20, 21, 22]), iv = r.pick([40, 45, 50]), n = r.r(3, 5), t = st * 60 + iv * (n - 1); return M(`Shift starts ${st}:00 with a patrol, then one every ${iv} minutes. When does patrol number ${n} begin?`, [t, t + iv, t - iv, t + 15].map((x) => Math.floor(x / 60) % 24 + ':' + ('0' + (x % 60)).slice(-2))); },
+      () => M('You watch a colleague slip stock into their bag. You:', ['Report it to your supervisor', 'Ask for a share', 'Pretend you saw nothing', 'Confront them in front of customers']),
+      () => M('Which of these is NOT part of a guard’s job?', ['Issuing fines and arrest warrants', 'Checking badges', 'Writing incident logs', 'Watching the cameras'])
+    ],
+    realestate: [
+      (r) => { const p = r.r(18, 95) * 10000, c = r.pick([2, 3, 5]); return N(r, `A flat sells for ${$(p)}. Your commission is ${c}%. What do you earn?`, (p * c) / 100, $); },
+      (r) => { const rent = r.r(25, 90) * 10, p = rent * 16 * r.pick([10, 20, 25]); return N(r, `A Port Verity year is 16 weeks. A unit rents for $${rent} a week and costs ${$(p)}. Yearly rental yield?`, ((rent * 16) / p) * 100, pc, { min: 1 }); },
+      (r) => { const p = r.r(15, 90) * 10000; return N(r, `The bank wants 20% down on a ${$(p)} townhouse. Down payment?`, p * 0.2, $); },
+      (r) => { const m = r.r(4, 12) * 10, p = m * r.r(30, 90) * 100; return N(r, `${$(p)} for ${m} square metres. Price per square metre?`, p / m, $); },
+      (r) => { const b = r.r(30, 80) * 10, beds = r.pick([1, 2]), ds = O.sh(r, O.dists()); const good = `${beds}-bed, $${b - r.r(1, 5) * 10}/wk, ${ds[0].name}`; return M(`Client: "${beds} bedroom${beds > 1 ? 's' : ''}, no more than $${b} a week, and it must be in ${ds[0].name}."`, [good, `${beds}-bed, $${b + 60}/wk, ${ds[0].name}`, `${beds}-bed, $${b - 40}/wk, ${ds[1].name}`, `${beds + 1}-bed, $${b + 150}/wk, ${ds[2].name}`]); },
+      (r) => MA('Match the district to how the city describes it.', O.sh(r, O.dists()).slice(0, 4).map((d) => [d.name, d.kind])),
+      (r) => { const p = r.r(20, 90) * 10000, d = r.pick([10, 20, 25]); return N(r, `Price ${$(p)}, ${d}% down. How big is the mortgage?`, p * (1 - d / 100), $); },
+      () => M('You know the roof leaks. A buyer asks about the roof. You:', ['Disclose the leak', 'Say it has "character"', 'Change the subject', 'Show the flat only on dry days']),
+      () => OR('Order a sale.', ['List the property', 'Hold viewings', 'Receive an offer', 'Inspection', 'Closing']),
+      (r) => { const v = r.r(20, 90) * 10000, rate = r.pick([0.05, 0.1]); return N(r, `Weekly property tax is ${rate}% of value. On a ${$(v)} home?`, (v * rate) / 100, $); },
+      (r) => { const d = dist4(r, 'propValue'); return M('Which of these districts commands the highest property values?', d.map((x) => x.name)); },
+      (r) => { const v = r.r(20, 90) * 10000, g = r.pick([5, 8, 10, 12]); return N(r, `A ${$(v)} loft appreciates ${g}% this year. New value?`, v * (1 + g / 100), $); },
+      () => M('A seller needs to move in two weeks. Which offer suits them?', ['Slightly lower, all cash, closes in a week', 'Highest price, subject to the buyer selling their own home', 'Highest price, financing not yet approved', 'An offer that expires tomorrow with no deposit']),
+      (r) => { const c = r.r(6, 40) * 1000, s = r.pick([40, 50, 60]); return N(r, `A ${$(c)} commission is split: you keep ${s}%, the agency keeps the rest. Your share?`, (c * s) / 100, $); },
+      (r) => { const rent = r.r(25, 95) * 10; return N(r, `PVMC §22-031: a deposit may not exceed two weeks’ rent. Rent is $${rent} a week. Maximum deposit?`, rent * 2, $, { wrong: [rent, rent * 4, rent * 3] }); }
+    ],
+    cdl: [
+      (r) => { const d = r.pick([60, 90, 120, 150]), s = r.pick([30, 45, 60]); return N(r, `${d} km at a steady ${s} km/h. Driving time in minutes?`, (d / s) * 60, (v) => v + ' min', { min: 1 }); },
+      () => M('The light turns amber as you approach with a loaded trailer. You:', ['Stop if you can do so safely', 'Accelerate hard', 'Sound the horn and continue', 'Swerve into the other lane']),
+      () => M('A pedestrian steps onto a marked crossing ahead. You:', ['Stop and let them cross', 'Flash your lights and keep going', 'Drive around them', 'Rev the engine']),
+      () => OR('Order the pre-trip inspection.', ['Walk around the vehicle', 'Check tyres and lights', 'Check fluids', 'Test the brakes', 'Check the paperwork']),
+      () => MA('Match the maker to what it builds.', [['Kestrel', 'Sensible family cars'], ['Brusk', 'Pickups and vans'], ['Valenti', 'Hand-built supercars'], ['Longhaul', 'Freight and warehousing']]),
+      () => M('Heavy rain on the Rustwater flyover. You:', ['Slow down and double your following gap', 'Keep speed, use hazards', 'Tailgate the truck ahead for shelter', 'Switch off your lights to reduce glare']),
+      (r) => { const sign = r.pick([3.6, 3.8, 4.0, 4.2]), t = +(sign + r.pick([-0.3, -0.1, 0.1, 0.3])).toFixed(1); return M(`Bridge sign: ${sign.toFixed(1)} m. Your rig stands ${t.toFixed(1)} m.`, t < sign ? ['It fits: proceed slowly', 'It does not fit: find another route', 'Let some air out of the tyres', 'Take it at speed'] : ['It does not fit: find another route', 'It fits: proceed slowly', 'Take it at speed', 'Duck']); },
+      (r) => { const n = r.r(6, 18), kg = r.pick([400, 500, 650]), cap = r.pick([6000, 8000, 10000]), t = n * kg; return M(`${n} pallets at ${kg} kg each. The truck is rated for ${cap.toLocaleString()} kg.`, t > cap ? [`${t.toLocaleString()} kg: overloaded, take some off`, `${t.toLocaleString()} kg: legal, go`, 'Weight does not matter in town', 'Stack them higher'] : [`${t.toLocaleString()} kg: legal, go`, `${t.toLocaleString()} kg: overloaded, take some off`, 'Weight does not matter in town', 'Add more to save a trip']); },
+      () => M('You catch yourself drifting lanes at 3 AM. You:', ['Pull into a rest stop and sleep', 'Open the window and push on', 'Turn the radio up', 'Drive faster to finish sooner']),
+      () => M('Reversing into a dock you cannot see behind the trailer. You:', ['Get out and look, or use a spotter', 'Reverse until you hear something', 'Trust the mirrors alone', 'Ask the receiver to move the dock']),
+      (r) => { const l = r.r(40, 200), p = r.pick([1.5, 1.8, 2.1]); return N(r, `${l} litres at Solvane’s $${p.toFixed(2)} a litre. Fuel bill?`, l * p, $c, { dec: 2, min: 1 }); },
+      () => M('Sirens behind you on Lumen Street. You:', ['Pull to the right and stop', 'Speed up to stay ahead', 'Brake hard in lane', 'Follow the ambulance through']),
+      (r) => { const max = 10, done = r.r(5, 9), need = r.r(1, 4); return M(`Verity Road Code allows ${max} hours of driving per shift. You have driven ${done}. The next leg takes ${need}.`, done + need <= max ? ['Legal: you may take it', 'Illegal: hand it over or rest', 'Legal only at night', 'Legal if you skip lunch'] : ['Illegal: hand it over or rest', 'Legal: you may take it', 'Legal if you drive faster', 'Legal if nobody checks']); },
+      () => M('Port Verity drives on the right. On a two-way street your vehicle keeps to:', ['The right-hand lane', 'The left-hand lane', 'The centre line', 'Whichever is emptier']),
+      () => OR('Load a box truck.', ['Chock the wheels', 'Heaviest pallets low and forward', 'Strap the load', 'Close and latch the doors', 'Remove the chocks and go'])
+    ],
+    accounting: [
+      (r) => { const rev = r.r(20, 90) * 1000, ex = r.r(10, 19) * 1000; return N(r, `Revenue ${$(rev)}, expenses ${$(ex)}. Profit?`, rev - ex, $); },
+      (r) => { const l = r.r(20, 80) * 1000, e = r.r(10, 60) * 1000; return N(r, `Assets = liabilities + equity. Liabilities ${$(l)}, equity ${$(e)}. Assets?`, l + e, $); },
+      (r) => { const rev = r.r(4, 20) * 10000, m = r.pick([20, 25, 40, 60]); return N(r, `Sales ${$(rev)}, cost of goods ${$(rev * (1 - m / 100))}. Gross margin percentage?`, m, pc, { min: 1 }); },
+      () => M('The firm buys a delivery van for cash. What happens to total assets?', ['Unchanged: cash falls, vehicles rise', 'They fall by the price', 'They rise by the price', 'They double']),
+      (r) => { const yrs = r.pick([4, 5, 8]), salv = r.r(1, 5) * 1000, cost = salv + yrs * r.r(1, 6) * 1000; return N(r, `Equipment costs ${$(cost)}, lasts ${yrs} years, scrap value ${$(salv)}. Straight-line depreciation per year?`, (cost - salv) / yrs, $); },
+      (r) => { const s = r.r(5, 90) * 10; return N(r, `Port Verity sales tax is 8%. Subtotal $${s}. Tax due?`, s * 0.08, $c, { dec: 2, min: 0.01 }); },
+      (r) => { const hrs = r.r(20, 40), w = r.r(12, 30), wh = r.pick([10, 15, 20]); return N(r, `${hrs} hours at $${w}/hr with ${wh}% withheld. Take-home pay?`, hrs * w * (1 - wh / 100), $c, { dec: 2, min: 1 }); },
+      () => MA('Match the report to what it shows.', [['Income statement', 'Profit over a period'], ['Balance sheet', 'What is owned and owed on one date'], ['Cash-flow statement', 'Cash in and cash out'], ['General ledger', 'Every transaction']]),
+      (r) => { const b = r.r(10, 60) * 100, dep = r.r(2, 15) * 100, chq = r.r(1, 9) * 100; return N(r, `Bank statement shows ${$(b)}. Deposits in transit ${$(dep)}; uncleared cheques ${$(chq)}. True cash balance?`, b + dep - chq, $, { wrong: [b - dep + chq, b + dep + chq, b] }); },
+      () => M('The same supplier invoice appears twice in the ledger. You:', ['Reverse the duplicate and note why', 'Pay it twice to be safe', 'Delete both', 'Leave it for the auditors']),
+      (r) => { const rev = r.r(40, 200) * 1000, ded = r.r(10, 35) * 1000, t = r.pick([15, 20, 25]); return N(r, `Quarterly tax is ${t}% of revenue less deductible expenses. Revenue ${$(rev)}, deductible ${$(ded)}. Tax?`, ((rev - ded) * t) / 100, $); },
+      (r) => { const p = r.r(8, 30), v = p - r.r(3, 7), fx = (p - v) * r.r(2, 12) * 100; return N(r, `Fixed costs ${$(fx)}. Each unit sells for $${p} and costs $${v} to make. Break-even units?`, fx / (p - v), (x) => x.toLocaleString(), { min: 1 }); },
+      () => OR('Close the books for the month.', ['Record all transactions', 'Reconcile the bank', 'Post adjusting entries', 'Run a trial balance', 'Issue the statements']),
+      (r) => { const P = r.r(2, 40) * 1000, apr = r.pick([8, 12, 16]); return N(r, `A Port Verity year is 16 weeks. ${$(P)} borrowed at ${apr}% a year. Simple interest for 4 weeks?`, (P * apr) / 100 / 4, $, { wrong: [(P * apr) / 100, (P * apr) / 100 / 16, (P * apr) / 100 / 2] }); },
+      () => M('Monthly rent on the shop is recorded as:', ['An operating expense', 'An asset', 'Revenue', 'Owner’s equity'])
+    ],
+    compsci: [
+      (r) => { const a = r.r(0, 4), n = r.r(3, 9), s = r.pick([1, 2, 3]); return N(r, `"for i from ${a} to ${a + (n - 1) * s} step ${s}" (inclusive). How many times does the body run?`, n, String, { min: 1 }); },
+      (r) => { const v = r.r(5, 31); return N(r, `Binary ${v.toString(2)} in decimal?`, v, String, { min: 0 }); },
+      (r) => { const A = r.chance(0.5), B = r.chance(0.5), C = r.chance(0.3), v = (A && !B) || C; return M(`A = ${A}, B = ${B}, C = ${C}. Evaluate (A and not B) or C.`, v ? ['true', 'false', 'error', 'neither'] : ['false', 'true', 'error', 'neither']); },
+      (r) => { const a = r.r(1, 4), n = r.r(2, 4); let x = a; for (let i = 0; i < n; i++) x = x * 2 + 1; return N(r, `x = ${a}; repeat ${n} times: x = x * 2 + 1. Final x?`, x, String); },
+      (r) => { const k = r.r(6, 14); return N(r, `A sorted list of ${Math.pow(2, k).toLocaleString()} names is searched by halving. Roughly how many checks at most?`, k, String, { wrong: [Math.pow(2, k) / 2, k * 2, Math.pow(2, k)] }); },
+      () => MA('Match the structure to its natural use.', [['Stack', 'Undo history'], ['Queue', 'Print jobs in arrival order'], ['Map', 'Look up a value by key'], ['Set', 'Keep only unique items']]),
+      () => OR('A disciplined change.', ['Write a failing test', 'Write the code', 'Run the tests', 'Tidy up', 'Commit']),
+      (r) => { const n = r.r(5, 40); return N(r, `A list of ${n} items is indexed from 0. Index of the last item?`, n - 1, String, { wrong: [n, n + 1, 0] }); },
+      (r) => { const b = r.r(3, 9), a = b * r.r(2, 9) + r.r(1, b - 1); return N(r, `${a} mod ${b} = ?`, a % b, String, { min: 0 }); },
+      () => M('A bug shows only on the live server, never on your laptop. First step?', ['Compare configuration and data, then reproduce it', 'Rewrite the module', 'Restart until it stops', 'Blame the network']),
+      (r) => { const k = r.r(3, 7); return N(r, `f(0) = 0 and f(n) = f(n - 1) + n. What is f(${k})?`, (k * (k + 1)) / 2, String); },
+      (r) => { const xs = [r.r(1, 9), r.r(10, 19), r.r(20, 29), r.r(30, 39)], s = O.sh(r, xs); return M(`sort([${s.join(', ')}]) ascending returns:`, ['[' + xs.join(', ') + ']', '[' + xs.slice().reverse().join(', ') + ']', '[' + s.join(', ') + '] ', '[' + [xs[1], xs[0], xs[2], xs[3]].join(', ') + ']']); },
+      (r) => { const n = r.r(2, 9) * 1000, b = r.pick([64, 128, 256]); return N(r, `${n.toLocaleString()} records of ${b} bytes each. Size in kilobytes (1 KB = 1,000 bytes)?`, (n * b) / 1000, (v) => v.toLocaleString() + ' KB'); },
+      (r) => { const a = r.pick(O.FIRST), b = r.pick(O.LAST); return N(r, `len("${a}" + " " + "${b}") = ?`, a.length + b.length + 1, String, { wrong: [a.length + b.length, a.length + b.length + 2, a.length * b.length] }); },
+      () => M('How should PingPay store customer passwords?', ['Salted and hashed, never readable', 'In plain text for support staff', 'Encrypted with the password itself', 'In the page source'])
+    ],
+    finance: [
+      (r) => { const b = r.r(10, 90), g = r.pick([10, 20, 25, 50]); return N(r, `Bought at $${b}, sold at ${$c(b * (1 + g / 100))}. Return?`, g, pc, { min: 1 }); },
+      (r) => { const eps = r.r(2, 9), pe = r.r(8, 30); return N(r, `Share price $${eps * pe}, earnings per share $${eps}. P/E ratio?`, pe, String, { min: 1 }); },
+      (r) => { const p = r.pick([20, 40, 50, 80]), y = r.pick([2, 4, 5]); return N(r, `A $${p} share pays ${$c((p * y) / 100)} a year in dividends. Yield?`, y, pc, { min: 1 }); },
+      (r) => { const P = r.r(1, 9) * 1000, g = r.pick([10, 20]); return N(r, `${$(P)} grows ${g}% a year, compounding. Value after two years?`, P * (1 + g / 100) * (1 + g / 100), $, { wrong: [P * (1 + (2 * g) / 100), P * (1 + g / 100), P * 2] }); },
+      (r) => { const cs = O.sh(r, O.corps()); const sect = {}; const div = []; for (const c of cs) { if (!sect[c.sector] && div.length < 4) { sect[c.sector] = 1; div.push(c.tk); } } const same = cs.filter((c) => c.sector === cs[0].sector).map((c) => c.tk); return M('Which portfolio is the best diversified?', [div.join(', ') + ' in equal parts', 'Everything in ' + cs[1].tk, '90% ' + cs[2].tk + ', 10% cash', (same.length > 1 ? same.slice(0, 2).join(' and ') : cs[3].tk) + ' only (' + cs[0].sector + ')']); },
+      (r) => { const sh = r.r(2, 40), p = r.r(5, 90); return N(r, `${sh} million shares at $${p}. Market capitalisation?`, sh * p, (v) => '$' + v.toLocaleString() + 'M'); },
+      (r) => { const p = r.r(10, 80); return M(`You place a LIMIT order to buy at $${p}. It fills:`, [`Only at $${p} or lower`, 'At whatever the market asks', `Only at $${p} or higher`, 'Only after the closing bell']); },
+      () => MA('Match the term.', [['Bull market', 'Prices broadly rising'], ['Bear market', 'Prices broadly falling'], ['Dividend', 'Profit paid out to holders'], ['IPO', 'First public sale of shares']]),
+      (r) => { const a = r.r(5, 40), pa = r.r(5, 60), b = r.r(5, 40), pb = r.r(5, 60); return N(r, `You hold ${a} KSTL at $${pa} and ${b} FRSH at $${pb}. Portfolio value?`, a * pa + b * pb, $); },
+      (r) => { const n = r.r(10, 90), b = r.r(10, 50), now = b + r.r(-8, 15); return N(r, `${n} shares bought at $${b}, now $${now}. Unrealised gain or loss?`, n * (now - b), $); },
+      () => M('The central bank raises interest rates. The usual first effect:', ['Borrowing costs more; loan demand cools', 'Loans get cheaper', 'Every share doubles', 'Savings accounts pay less']),
+      (r) => { const inc = r.r(5, 20) * 100, d = Math.round((inc * r.pick([20, 25, 30, 40, 50])) / 100); return N(r, `Weekly income ${$(inc)}, weekly debt payments ${$(d)}. Debt-to-income?`, (d / inc) * 100, pc, { min: 1 }); },
+      (r) => { const p = r.pick([40, 50, 60, 75]), g = r.r(2, 9) * 100, l = r.r(1, 5) * 100; return N(r, `A trade wins ${$(g)} with ${p}% probability, otherwise loses ${$(l)}. Expected value?`, (p / 100) * g - (1 - p / 100) * l, $); },
+      () => { const cs = O.corps(), pw = cs.find((c) => c.tk === 'PNWS') || cs[0], lux = cs.find((c) => c.tk === 'MASN') || cs[1], sup = cs.find((c) => c.tk === 'VLNT') || cs[2], ht = cs.find((c) => c.tk === 'HLCY') || cs[3]; return M('A recession is coming and households are trading down. Which listing usually holds up best?', [pw.name + ' (discount retail)', lux.name + ' (couture)', sup.name + ' (supercars)', ht.name + ' (resorts)']); },
+      (r) => { const p = r.r(20, 80), fee = r.pick([1, 2]); return N(r, `You buy at $${p} and pay $${fee} commission per share on the way in and again on the way out. Break-even sale price?`, p + 2 * fee, $, { wrong: [p + fee, p, p - 2 * fee] }); }
+    ],
+    law: [
+      (r) => { const db = r.r(55, 80), t = r.pick(['21:30', '23:40', '02:15', '06:30']), night = t === '23:40' || t === '02:15', v = db > 65 && night; return M(`A meter reads ${db} dB at ${t} beside a residential lot.`, v ? ['Violation', 'No violation: too quiet', 'No violation: wrong hours', 'Violation only on weekends'] : ['No violation', 'Violation', 'Violation only if a neighbour complains', 'Violation, doubled'], 'PVMC §14-203: sound above 65 dB at a residential property line between 23:00 and 06:00 is a violation.'); },
+      (r) => { const rent = r.r(25, 95) * 10, dep = rent * r.pick([1, 2, 3, 4]); return M(`Rent is $${rent} a week. The landlord demands a ${$(dep)} deposit.`, dep <= rent * 2 ? ['Lawful', 'Unlawful: too high', 'Lawful only with a pet', 'Unlawful: deposits are banned'] : ['Unlawful: over the cap', 'Lawful', 'Lawful if paid in cash', 'Lawful for students'], 'PVMC §22-031: a deposit may not exceed two weeks’ rent.'); },
+      (r) => { const d = r.r(5, 30); return M(`The deposit came back ${d} days after the keys were returned.`, d <= 14 ? ['On time', 'Late', 'Late unless itemised', 'On time only on a weekday'] : ['Late', 'On time', 'On time if posted', 'Late only above $500'], 'PVMC §22-031: deposits must be returned within 14 days of the keys.'); },
+      (r) => { const m = r.r(3, 22); return M(`A licensed cart trades ${m} m from a restaurant door during opening hours.`, m < 10 ? ['Violation', 'No violation', 'Violation only at night', 'Depends on the menu'] : ['No violation', 'Violation', 'Violation if it sells noodles', 'Violation on Sundays'], 'PVMC §9-118: no cart may trade within 10 m of an open restaurant’s entrance.'); },
+      (r) => { const hrs = r.r(6, 60); return M(`A car is towed ${hrs} hours after it was tagged.`, hrs < 24 ? ['Unlawful: too soon', 'Lawful', 'Lawful if it was dirty', 'Unlawful only at night'] : ['Lawful on this point', 'Unlawful: too soon', 'Unlawful: must wait a week', 'Unlawful without a judge'], 'PVMC §40-220: a tagged vehicle may be towed only after 24 hours.'); },
+      () => MA('Match the objection to the moment.', [['Hearsay', '"My cousin told me he did it."'], ['Leading', 'Counsel to own witness: "You saw it, didn’t you?"'], ['Relevance', '"Tell us about her taste in music."'], ['None', '"What did you see from your window?"']]),
+      () => OR('Order a civil case.', ['Complaint filed', 'Answer filed', 'Discovery', 'Trial', 'Judgment']),
+      (r) => { const c = r.r(10, 90) * 1000, p = r.pick([40, 50, 65, 90]), k = r.r(2, 9) * 1000; return N(r, `Claim ${$(c)}, win chance ${p}%, your trial costs ${$(k)}. Trial value to the claimant?`, (c * p) / 100 - k, $, { wrong: [(c * p) / 100, c - k, (c * p) / 100 + k] }); },
+      (r) => { const d = r.r(10, 60); return M(`The incident was on day 1. The claim was filed on day ${d + 1}.`, d <= 30 ? ['In time', 'Out of time', 'In time only with a lawyer', 'Void'] : ['Out of time', 'In time', 'In time if apologetic', 'Automatically won'], 'PVMC §2-014: small claims must be filed within 30 days of the incident.'); },
+      (r) => { const miss = r.i(3); const sc = ['Ana says "I might sell you my bike someday." Bo hands her $50.', 'Ana offers her bike for $50. Bo says nothing and walks off.', 'Ana promises Bo her bike as a gift, for nothing in return. Bo says "deal".'][miss]; const ans = ['A definite offer', 'Acceptance', 'Consideration (something given in exchange)'][miss]; return M(sc + ' What is missing for a binding contract?', [ans].concat(['A definite offer', 'Acceptance', 'Consideration (something given in exchange)', 'A notary’s stamp'].filter((x) => x !== ans).slice(0, 3)), 'A contract needs an offer, acceptance, and consideration.'); },
+      () => M('Which statement is hearsay?', ['"The barman told me the car was speeding."', '"I saw the car run the light."', '"I measured the skid marks myself."', '"That is my signature."']),
+      () => M('Your firm already represents the landlord. The tenant in the same dispute asks to hire you. You:', ['Decline: it is a conflict of interest', 'Take both and bill twice', 'Take the tenant and drop the landlord quietly', 'Share each side’s files to speed things up']),
+      (r) => { const d = r.r(3, 20) * 100; return N(r, `A ${$(d)} deposit was withheld in bad faith. Damages?`, d * 3, $, { wrong: [d, d * 2, d + 300], ref: 'PVMC §22-040: bad-faith withholding carries treble (3x) damages.' }); },
+      (r) => { const p = r.pick([30, 45, 51, 60, 80]); return M(`The jury thinks the claimant’s version is ${p}% likely.`, p > 50 ? ['Claimant wins', 'Defendant wins', 'Mistrial', 'Retrial required'] : ['Defendant wins', 'Claimant wins', 'Split the damages', 'Claimant wins half'], 'Civil standard in Port Verity: more likely than not (over 50%).'); },
+      () => M('A client admits something embarrassing but legal in confidence. A reporter from the Ledger calls. You:', ['Say nothing: it is privileged', 'Confirm it off the record', 'Sell the story', 'Deny you have a client'])
+    ],
+    medicine: [
+      (r) => { const c = r.pick(O.COND); return M('Which test confirms ' + c.n + '?', [c.test].concat(O.sh(r, O.COND.filter((x) => x !== c)).slice(0, 3).map((x) => x.test)), cref(c3(r, c))); },
+      (r) => { const c = r.pick(O.COND); return M('Correct treatment for ' + c.n + '?', [c.tx].concat(O.sh(r, O.COND.filter((x) => x !== c)).slice(0, 3).map((x) => x.tx)), cref(c3(r, c))); },
+      (r) => { const c = r.pick(O.COND), others = O.sh(r, O.COND.filter((x) => x !== c && !x.s.includes(c.s[0]))).slice(0, 3); return M('A patient presents with ' + c.s[0] + ' and ' + c.s[2] + '. Most likely?', [c.n].concat(others.map((x) => x.n)), cref(O.sh(r, [c].concat(others.slice(0, 2))))); },
+      (r) => { const t = [3, 2, 1].map((s) => r.pick(O.COND.filter((c) => c.sev === s))); return M('Three arrive together. Who is seen first?', [t[0].n, t[1].n, t[2].n, 'Whoever arrived by taxi'], cref(O.sh(r, t))); },
+      (r) => { const cs = O.sh(r, O.COND).slice(0, 4); return MA('Match the condition to its confirming test.', cs.map((c) => [c.n, c.test])); },
+      (r) => { const cs = O.sh(r, O.COND).slice(0, 4); return MA('Match the condition to its treatment.', cs.map((c) => [c.n, c.tx])); },
+      (r) => { const t = [3, 2, 1].map((s) => r.pick(O.COND.filter((c) => c.sev === s))); return OR('Order the queue, most urgent first.', t.map((c) => c.n), cref(O.sh(r, t))); },
+      (r) => { const o = r.pick([84, 88, 93, 97]); return M(`A walk-in’s oxygen reads ${o}%.`, o < 90 ? ['Red flag: straight to a bay', 'Normal: waiting room', 'Send home with tea', 'Re-check next week'] : ['Not a red flag on its own', 'Red flag: straight to a bay', 'Intubate at once', 'Call the Ledger'], 'Verity General protocol: O₂ below 90% is a red flag.'); },
+      (r) => { const w = r.r(5, 11) * 10, per = r.pick([1, 2, 3]); return N(r, `Tidal Antiserum is dosed at ${per} ml per 10 kg. The patient weighs ${w} kg. Dose?`, (w / 10) * per, (v) => v + ' ml', { min: 1 }); },
+      (r) => { const ml = r.pick([500, 1000, 1500]), hrs = r.pick([2, 4, 5, 10]); return N(r, `A ${ml} ml Warm Saline Wrap bag must run over ${hrs} hours. Rate?`, ml / hrs, (v) => v + ' ml/hr', { min: 1 }); },
+      () => M('Between every patient you:', ['Clean your hands', 'Check your phone', 'Change shoes', 'Skip it if busy']),
+      () => M('Before any procedure you:', ['Explain it and get the patient’s consent', 'Begin while they are distracted', 'Ask the relatives only', 'Consent afterwards']),
+      (r) => { const a = O.COND[2], b = O.COND[7]; return M('A racing pulse could be ' + a.n + ' or ' + b.n + '. The signs overlap. You:', ['Order the confirming test before treating', 'Treat for both at once', 'Pick the milder one', 'Discharge and hope'], cref([a, b])); },
+      () => OR('Order a consultation.', ['Take the history', 'Check vitals', 'Order tests', 'Diagnose', 'Treat']),
+      (r) => { const c = r.pick(O.COND.filter((x) => x.vit.t || x.vit.o)); const key = c.vit.t ? (c.vit.t[0] > 38 ? 'a temperature of ' + c.vit.t[1] + '°' : 'a temperature of ' + c.vit.t[0] + '°') : 'oxygen at ' + c.vit.o[0] + '%'; return M('Which condition fits ' + key + ' with ' + c.s[0] + '?', [c.n].concat(O.sh(r, O.COND.filter((x) => x !== c && !x.s.includes(c.s[0]))).slice(0, 3).map((x) => x.n)), cref(c3(r, c))); }
+    ],
+    business: [
+      (r) => { const rev = r.r(8, 60) * 100, c = r.r(3, 7) * 100; return N(r, `A stall takes ${$(rev)} this week and spends ${$(c)}. Profit?`, rev - c, $); },
+      (r) => { const c = r.r(4, 40), m = r.pick([50, 100, 150]); return N(r, `Wholesale $${c}, markup ${m}%. Shelf price?`, c * (1 + m / 100), $c, { dec: 2, min: 0.5 }); },
+      (r) => { const p = r.pick([10, 20, 40, 50]), m = r.pick([20, 30, 40, 50]); return N(r, `An item sells for $${p} and costs ${$c((p * (100 - m)) / 100)}. Margin percentage?`, m, pc, { min: 1 }); },
+      (r) => { const p = r.r(4, 12), v = p - r.r(1, 3), fx = (p - v) * r.r(2, 9) * 100; return N(r, `Rent and wages are ${$(fx)} a week. Each coffee sells for $${p} and costs $${v}. Cups to break even?`, fx / (p - v), (x) => x.toLocaleString(), { min: 1 }); },
+      (r) => { const p1 = r.r(4, 9), q1 = r.r(20, 60) * 10, p2 = p1 + 1, q2 = Math.round((q1 * r.pick([0.7, 0.8, 0.95])) / 10) * 10, a = p1 * q1, b = p2 * q2; return M(`At $${p1} you sell ${q1} a week. At $${p2} you would sell ${q2}. Which price brings in more revenue?`, a > b ? [`$${p1} (${$(a)})`, `$${p2} (${$(b)})`, 'Identical', 'Cannot be worked out'] : [`$${p2} (${$(b)})`, `$${p1} (${$(a)})`, 'Identical', 'Cannot be worked out']); },
+      (r) => { const n = r.r(2, 8), hrs = r.r(20, 40), w = r.r(12, 22); return N(r, `${n} staff, ${hrs} hours each, $${w} an hour. Weekly payroll?`, n * hrs * w, $); },
+      () => MA('Match the term.', [['Revenue', 'Everything customers paid you'], ['Profit', 'What is left after costs'], ['Overheads', 'Costs you pay even on a quiet week'], ['Inventory', 'Stock waiting to be sold']]),
+      () => M('Consumer confidence is sliding and unemployment is up. Which shop opens into the best conditions?', ['A discount store', 'A couture boutique', 'A supercar showroom', 'A yacht broker']),
+      () => OR('Order a launch.', ['Research the market', 'Write the budget', 'Lease premises', 'Hire and stock', 'Open the doors']),
+      (r) => { const inv = r.r(2, 20) * 1000, g = r.pick([10, 25, 50, 120]); return N(r, `You put in ${$(inv)} and take out ${$(inv * (1 + g / 100))}. Return on investment?`, g, pc, { min: 1 }); },
+      (r) => { const d = dist4(r, 'foot'); return M('For a walk-in coffee bar, which of these districts has the most foot traffic?', d.map((x) => x.name)); },
+      (r) => { const s = r.r(5, 30), lead = r.r(2, 6), safe = r.r(1, 4) * 10; return N(r, `You sell ${s} units a day; a delivery takes ${lead} days; you keep ${safe} as a safety buffer. Reorder when stock falls to:`, s * lead + safe, String, { wrong: [s * lead, safe, s * lead - safe] }); },
+      () => M('Three good employees quit in a month citing the rota. You:', ['Ask what is wrong and fix the schedule', 'Cut breaks to cover the gaps', 'Hire nobody and wait', 'Ban talking about rotas']),
+      (r) => { const cash = r.r(4, 40) * 1000, burn = r.pick([500, 1000, 2000]); return N(r, `${$(cash)} in the bank, losing ${$(burn)} a week. Weeks of runway?`, cash / burn, (v) => v + ' weeks', { min: 1 }); },
+      (r) => { const p = r.r(4, 30) * 1000, s = r.pick([30, 40, 60]); return N(r, `Profit ${$(p)}. You own ${s}%; your partner owns the rest. Your partner’s share?`, (p * (100 - s)) / 100, $, { wrong: [(p * s) / 100, p / 2, p] }); }
+    ]
+  };
+  const SUBJ = { mechanics: 'Automotive Mechanics', electrical: 'Electrical Licence', culinary: 'Culinary Diploma', bartending: 'Bartending Certificate', security: 'Security Licence', realestate: 'Real Estate Licence', cdl: 'Commercial Driving', accounting: 'Accounting', compsci: 'Computer Science', finance: 'Finance', law: 'Law', medicine: 'Medicine', business: 'Business Administration' };
+  MG.def('exam', {
+    name: 'Examination', help: 'Answer every question. Unanswered questions count as wrong.',
+    setup(ctx) {
+      const r = ctx.rng, L = ctx.level, K = O.keys(ctx), life = O.life(ctx), el = ctx.el;
+      const subj = O.EXAMS[ctx.cfg.subject] ? ctx.cfg.subject : 'business', pool = O.sh(r, O.EXAMS[subj]);
+      const nQ = ctx.cfg.questions || clamp(Math.round(ctx.secs / (9.5 - L * 0.5)), 5, 14), pass = ctx.cfg.pass == null ? 0.7 : ctx.cfg.pass;
+      let i = 0, sum = 0; const head = h('div.row.sb'), host = h('div.col');
+      el.appendChild(head); el.appendChild(host); ctx.stats.subject = subj; ctx.stats.passed = false; ctx.stats.questions = nQ;
+      const step = () => {
+        O.clear(head); head.appendChild(h('span.cap', 'Verity Community College · ' + SUBJ[subj])); head.appendChild(h('span.xs.mut', 'Question ' + Math.min(i + 1, nQ) + ' of ' + nQ + ' · pass mark ' + Math.round(pass * 100) + '%'));
+        if (i >= nQ) { ctx.stats.passed = ctx.score >= pass; ctx.finish(); return; }
+        O.ask(ctx, K, life, host, pool[i % pool.length](r), (f) => { sum += f; i++; ctx.stats.correct = +sum.toFixed(2); ctx.setScore(sum / nQ); ctx.stats.passed = ctx.score >= pass; ctx.flash(f >= 1 ? 'good' : 'bad'); ctx.sfx(f >= 1 ? 'good' : 'error'); step(); }, 500);
+      };
+      ctx.status(SUBJ[subj] + ': ' + nQ + ' questions. You need ' + Math.round(pass * 100) + '% to pass.');
+      step();
+    }
+  });
+})();

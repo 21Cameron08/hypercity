@@ -1051,3 +1051,8 @@
     for (const sx of [-1, 1]) for (let k = 0; k < 9; k++) if ((k + f) % 3 !== 0) pix(g, cx + sx * (5 + (k > 5 ? 1 : 0)), cy - 11 + k, k % 2 ? wc : wt);
     if (t === 1) { px.speckle(g, 3, cy + 2, 26, 6, '#5a6a4a', 0.12, 4); pix(g, 8, cy + 1, P.amber); }
   } });
+
+  /* TODO (not yet drawn — see brief): display_case, pedestal, trophy_shelf, sneaker_wall, piano, guitar_stand,
+     arcade_cabinet, pool_table, pinball, jukebox, bar_cart, wine_rack, hot_tub, treadmill, weight_bench,
+     punching_bag, yoga_mat. Until then HC.art.furn() falls back to the registry's '_missing' sprite for them. */
+})();
