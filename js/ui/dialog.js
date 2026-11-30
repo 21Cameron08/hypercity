@@ -79,7 +79,7 @@
     const sp = P(); HC.player.face(actor.x, actor.y);
     const dx = sp.x - actor.x, dy = sp.y - actor.y; if (!actor.sit) actor.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 2) : dy < 0 ? 3 : 0;
     actor.say = null;
-    const firstMeet = !N.rel(res.id).met; N.meet(res.id);
+    const firstMeet = !N.rel(res.id).met, g = greeting(res); N.meet(res.id);
     const rel = HC.state.npc.rel[res.id]; rel.talks = (rel.talks || 0) + 1; rel.last = HC.time.min;
     HC.bus.emit('npcTalk', res); HC.bus.emit('npcSeen', res);
     HC.ui.pauseCount++; HC.ui.blockCount++;
@@ -163,20 +163,21 @@
         if (tier !== 'partner' && (r.romance || 0) >= 7 && r.aff >= 75 && !res.links.partnerTaken) L.push({ label: 'Ask to make it official', onPick() { const cur = N.known().find((x) => N.tier(x.id) === 'partner'); if (cur) { ctl.say("Aren't you seeing " + cur.first + '?', 'angry'); N.addRel(id, -8); menu(); return; } N.addRel(id, 5, 'partner'); ctl.say(pick('react.flirt.good', v), 'flirty'); HC.ui.toast(res.first + ' and you are together now.', 'good'); HC.bus.emit('partner', id); HC.news && HC.social && HC.social.post && HC.social.post({ name: res.name, handle: HC.text.handle(res.name), text: 'Off the market. Do not ask.' }); menu(); } });
         if (tier === 'partner') L.push({ label: 'Break up', danger: true, onPick() { const rr = HC.state.npc.rel[id]; rr.tags = rr.tags.filter((t) => t !== 'partner'); rr.romance = 0; N.addRel(id, -45); ctl.say(pick('breakup', v), 'angry'); HC.bus.emit('breakup', id); menu(); } });
       }
-      for (const hook of N.dialogHooks) { let extra = null; try { extra = hook(actor, res); } catch (e) { console.error('[dialogHook]', e); } if (extra) for (const o of extra) if (o && L.length < 8) L.push(o); }
+      for (const hook of N.dialogHooks) { let extra = null; try { extra = hook(actor, res); } catch (e) { console.error('[dialogHook]', e); } if (extra) for (const o of extra) if (o && L.length < 12) L.push(o); }
       L.push({ label: 'Goodbye', keep: true, onPick() { ctl.close(); } });
       show(L); header();
     }
     function onKey(e) {
       if (!open) return; const k = e.key;
-      if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); if (stack.length) back(); else ctl.close(); return; }
-      if (/^[1-9]$/.test(k)) { e.preventDefault(); e.stopPropagation(); choose(+k - 1); return; }
-      if (k === ' ' || k === 'Enter') { e.preventDefault(); e.stopPropagation(); if (typing) { clearInterval(typing); typing = null; textEl.textContent = full; } return; }
-      e.stopPropagation();
+      /* the conversation owns the keyboard while it is open */
+      e.stopImmediatePropagation();
+      if (k === 'Escape') { e.preventDefault(); if (stack.length) back(); else ctl.close(); return; }
+      if (/^[1-9]$/.test(k)) { e.preventDefault(); choose(+k - 1); return; }
+      if (k === ' ' || k === 'Enter') { e.preventDefault(); if (typing) { clearInterval(typing); typing = null; textEl.textContent = full; } }
     }
     window.addEventListener('keydown', onKey, true);
     open = ctl;
-    const g = greeting(res); setFace(g[1]); ctl.say((firstMeet && !/[.!?]$/.test(g[0]) ? g[0] + '.' : g[0]), g[1]);
+    setFace(g[1]); ctl.say((firstMeet && !/[.!?]$/.test(g[0]) ? g[0] + '.' : g[0]), g[1]);
     menu();
     return ctl;
   };

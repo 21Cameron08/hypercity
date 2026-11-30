@@ -22,23 +22,36 @@ checked in a real browser (`node tools/play.js out.png "<js>"` loads `index.html
 - Content: 1,876 products, 93 brands, 70 vehicles, 3,688 lines of text, 28 minigames, procedural audio,
   character/prop/furniture/vehicle art.
 
-In progress when this file was last updated (parallel builders, each owning its own files):
+Also built and integrated (each verified in the running game by its builder, then by `tools/e2e_life.js`):
 
 | Module | Files |
 |---|---|
-| Traffic + vehicle gameplay | `js/sim/traffic.js`, `js/ui/vehicles_ui.js` |
-| People (residents, schedules, dialogue) | `js/world/nav.js`, `js/sim/npc.js`, `js/ui/dialog.js` |
-| Shopping + food + delivery apps | `js/ui/shop.js`, `js/ui/apps_life.js` |
-| Services + leisure (college, clinic, casino, arcade, metro ...) | `js/sim/services.js`, `js/ui/leisure.js` |
-| Jobs + careers | `js/data/jobs.js`, `js/sim/jobs.js`, `js/ui/apps_work.js` |
+| Traffic, driving, dealers, fuel, garage, insurance | `js/sim/traffic.js`, `js/ui/vehicles_ui.js` |
+| 430 residents with homes, jobs, schedules, relationships, dialogue | `js/world/nav.js`, `js/sim/npc.js`, `js/ui/dialog.js` |
+| Shopping, restaurants, bars, street food, online orders, food delivery, resale | `js/ui/shop.js`, `js/ui/apps_life.js` |
+| Services: college + qualifications, clinic, gym, barber, cinema, casino, arcade, auction, metro | `js/sim/services.js`, `js/ui/leisure.js` |
+| 32 jobs with interviews, shifts, promotions, firing, freelancing | `js/data/jobs.js`, `js/sim/jobs.js`, `js/ui/apps_work.js` |
+| Business ownership (87 purchasable businesses) and its app | `js/sim/business.js`, `js/ui/apps_biz.js` |
+| World events, news, milestones, first-steps hints by text | `js/sim/events.js` |
+
+## Checks to run after changes
+
+- `node tools/e2e_life.js` — bank account, job shift, wages, groceries, eating, stocks, renting, driving,
+  arrest, save/reload. Prints a JSON report and any console errors.
+- `node tools/check_reach.js` — every interaction point in every interior is reachable from its door.
+- `node tools/e2e_walk.js out.png` and `node tools/e2e_build.js out.png` — real keyboard/mouse input.
 
 ## Not built
 
-- Business ownership (`js/sim/business.js` is an empty placeholder) and its phone app.
-- World event engine and first-steps guidance (`js/sim/events.js` empty).
-- Weapons/firearms combat, burglary, heists, crews, street racing.
-- Rental income from owned property, tenants, property managers.
-- `js/ui/build.js`, `js/ui/apps_biz` are placeholders (build mode lives in `realestate.js`).
+- Weapons/firearms combat (weapons can be bought; only punching works), burglary, store robbery, heists,
+  crews, contraband trading, street racing. Police are abstract stops, not officers on the street.
+- Rental income from owned property, tenants, property managers; staged viewings; displaying collectibles
+  on furniture; wall paint and flooring.
+- Balance has had no human play-testing: wages, prices, minigame scoring, in-world job task pacing, casino
+  NPC play and business valuations are first guesses.
+- Known rough edges: a stolen parked car reappears in its spot after a reload; vehicle licences are not
+  enforced; door cover charges are not collected; `HC.events` festival/job-fair flags are not yet read by the
+  people or jobs modules; residents at home are not shown inside apartments.
 
 ## Conventions worth knowing
 

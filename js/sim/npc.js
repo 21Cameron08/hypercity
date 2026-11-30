@@ -141,7 +141,7 @@
       const o = mk(first, last, g, { age: rng.chance(0.5) ? 'old' : 'adult' }); o.owner = bid;
       let s = slots.find((x) => !taken.has(x) && x.b === bid && x.pri < 1 && x.shift[0] < 13) || slotOf(bid);
       if (s) { give(o, s); o.work.role = 'owner'; o.work.days = ALLDAYS.filter((d) => d !== 6); o.work.wage = 16 + B[bid].tier * 9; }
-      for (const [f2, g2, role] of fam) { const m = mk(f2, last, g2, { age: role === 'host' || role === 'clerk' ? 'adult' : 'young' }); const s2 = slotOf(bid, [role]) || slotOf(bid); if (s2) { give(m, s2); } o.links.family.push(m.id); m.links.family.push(o.id); m.famOf = o.id; }
+      for (const [f2, g2, role] of fam) { const m = mk(f2, last, g2, { age: role === 'host' || role === 'clerk' ? 'adult' : 'young' }); const s2 = slotOf(bid, [role]) || slotOf(bid); if (s2) { give(m, s2); } else if (o.work) m.work = { b: bid, floor: null, role, shift: o.work.shift.slice(), days: [0, 1, 2, 3, 4, 5], wage: WAGE[role] || 15, pt: null, title: null }; o.links.family.push(m.id); m.links.family.push(o.id); m.famOf = o.id; }
     }
     for (const [hb, first, last, g, wb] of TYCOONS) {
       const t = mk(first, last, g, { age: 'old' }); t.tycoon = true; t.fixedHome = hb; t.wealth = 5;
@@ -163,7 +163,7 @@
       if (r.wealth >= 4 && rng.chance(0.4) && !r.traits.includes('status')) r.traits[0] = 'status';
     }
     /* homes */
-    const homes = []; for (const id in B) { const d = B[id]; if (d.kind === 'apt') homes.push({ id, tier: d.tier, cap: Math.round(d.w * d.f * 0.55), n: 0, d }); }
+    const homes = []; for (const id in B) { const d = B[id]; if (d.kind === 'apt') homes.push({ id, tier: d.tier, cap: Math.round(d.w * d.f * (d.tier <= 2 ? 1.6 : d.tier === 3 ? 1 : 0.55)), n: 0, d }); }
     const bpos = (id) => { const b = C.bById[id]; return b ? [b.x + b.pw / 2, b.y] : [C.pw / 2, C.ph / 2]; };
     const wantTier = [0, 1, 2, 3, 4, 5];
     for (const r of N.residents) {
@@ -182,7 +182,7 @@
     }
     /* partners (share a unit), friends, rivals */
     const byHome = {}; for (const r of N.residents) (byHome[r.home.b] = byHome[r.home.b] || []).push(r);
-    for (const k in byHome) { const l = byHome[k]; for (let i = 0; i + 1 < l.length; i += 2) { const a = l[i], b = l[i + 1]; if (a.links.partner || b.links.partner || a.famOf || b.famOf || a.tycoon || b.tycoon || a.age !== b.age && rng.chance(0.6)) continue; if (rng.chance(0.38)) { a.links.partner = b.id; b.links.partner = a.id; b.home = Object.assign({}, a.home); if (rng.chance(0.7)) { b.last = a.last; b.name = b.first + ' ' + b.last; } } } }
+    for (const k in byHome) { const l = byHome[k]; for (let i = 0; i + 1 < l.length; i += 2) { const a = l[i], b = l[i + 1]; if (a.links.partner || b.links.partner || a.famOf || b.famOf || a.tycoon || b.tycoon || a.owner || b.owner || a.fixedHome || b.fixedHome || a.age !== b.age && rng.chance(0.6)) continue; if (rng.chance(0.38)) { a.links.partner = b.id; b.links.partner = a.id; b.home = Object.assign({}, a.home); if (rng.chance(0.7)) { b.last = a.last; b.name = b.first + ' ' + b.last; } } } }
     const byWork = {}; for (const r of N.residents) if (r.work && r.work.b) (byWork[r.work.b + (r.work.floor || '')] = byWork[r.work.b + (r.work.floor || '')] || []).push(r);
     for (const r of N.residents) {
       const pool = (r.work && r.work.b ? byWork[r.work.b + (r.work.floor || '')] : []).concat(byHome[r.home.b] || []);
