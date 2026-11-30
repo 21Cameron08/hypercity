@@ -56,7 +56,7 @@
   P.applyEffects = function (e) { if (!e) return; for (const k of NEEDS) if (e[k]) P.need(k, k === 'stress' ? e[k] : e[k]); };
   P.mood = function () { const n = HC.state.player.needs; return HC.clamp((n.fun * 0.4 + (100 - n.stress) * 0.3 + n.hygiene * 0.1 + n.hunger * 0.1 + n.energy * 0.1), 0, 100); };
   let warnT = {};
-  function warn(k, msg) { const m = HC.time.min; if (!warnT[k] || m - warnT[k] > 180) { warnT[k] = m; HC.ui.toast(msg, 'bad'); } }
+  function warn(k, msg) { if (HC.time.skipping) return; const m = HC.time.min; if (!warnT[k] || m - warnT[k] > 180) { warnT[k] = m; HC.ui.toast(msg, 'bad'); } }
   function needsTick(mins) {
     const sp = HC.state.player, n = sp.needs, asleep = P.sleeping;
     n.hunger = Math.max(0, n.hunger - 0.055 * mins * (asleep ? 0.5 : 1));

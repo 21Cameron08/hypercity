@@ -171,7 +171,7 @@
       }
     },
     /* skip time quickly (sleep, work shifts, jail). Emits 'skip'(mins) afterwards. */
-    skip(mins) { mins = Math.max(0, Math.round(mins)); T.advance(mins); HC.bus.emit('skip', mins); }
+    skip(mins) { mins = Math.max(0, Math.round(mins)); T.skipping = true; try { T.advance(mins); } finally { T.skipping = false; } HC.bus.emit('skip', mins); }
   });
 
   /* ---------- news + notifications (stores live in state) ----------------- */
