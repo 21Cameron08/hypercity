@@ -329,7 +329,7 @@
     r.pending = HC.nav.request(city(), ox, oy, tx, ty, null, (p) => {
       r.pending = null;
       if (!p || p.length < 1) { land(r); return; }
-      const begin = () => { r.path = p; r.pi = 0; r.loc = 'out'; r.b = null; r.a.map = 'city'; r.a.x = p[0][0]; r.a.y = p[0][1]; r.a.state = 'walk'; r.wait = 0; if (r.dest) setAct(r, r.dest.act === 'work' ? 'commute_work' : 'commute'); };
+      const begin = () => { r.path = p; r.pi = 0; r.loc = 'out'; r.b = null; r.a.map = 'city'; r.a.x = p[0][0]; r.a.y = p[0][1]; r.a.state = 'walk'; r.wait = 0; r.waited = 0; if (r.dest) setAct(r, r.dest.act === 'work' ? 'commute_work' : 'commute'); };
       /* if the player is watching them indoors, they walk to the door first */
       if (r.loc === 'in' && r.a.map && world.cur && r.a.map === world.cur.id && world.cur.interior) leaveInterior(r, begin); else { if (r.loc === 'in') { const b = city().bById[r.b]; if (b && world.cur === city() && HC.render.visible(p[0][0], p[0][1], 40)) b.openT = 0.5; } begin(); }
     });

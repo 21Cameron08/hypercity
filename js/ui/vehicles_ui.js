@@ -17,10 +17,10 @@
 .veh-stage{height:150px;display:grid;place-items:center;border-radius:8px;background:linear-gradient(#2b2a36 0 62%,#3d3c47 62% 100%);border:1px solid var(--line);position:relative;overflow:hidden}
 .veh-stage::after{content:"";position:absolute;left:8%;right:8%;top:62%;height:2px;background:repeating-linear-gradient(90deg,#d9b23a 0 14px,transparent 14px 28px);opacity:.5}
 .veh-stage canvas{position:relative;z-index:1}
-.veh-stat{display:grid;grid-template-columns:92px 1fr 44px;gap:8px;align-items:center;font-size:12px}
+.veh-stat{display:grid;grid-template-columns:92px 1fr 62px;white-space:nowrap;gap:8px;align-items:center;font-size:12px}
 .veh-sw{width:22px;height:22px;border-radius:5px;border:2px solid var(--line);cursor:pointer;padding:0}
 .veh-sw.on{border-color:var(--fg);box-shadow:0 0 0 2px var(--acc)}
-.veh-tag{font:600 10px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.veh-tag{white-space:nowrap;font:600 10px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .veh-gauge{height:10px;border-radius:5px;background:var(--ink);overflow:hidden;border:1px solid var(--line)} .veh-gauge>i{display:block;height:100%;background:linear-gradient(90deg,#ff6464,#ffcf5a 35%,#62d68c 70%)}
 `;
   document.head.appendChild(h('style', { text: css }));
@@ -34,7 +34,7 @@
   function statBlock(m, st) {
     st = st || m;
     const rows = [stat('Top speed', st.top / 440, Math.round(st.top * 0.28) + ' mph'), stat('Acceleration', st.accel / 300, Math.round(st.accel)), stat('Handling', st.handling, Math.round(st.handling * 100)), stat('Prestige', (st.prestige || 0) / 100, Math.round(st.prestige || 0), 'cy')];
-    if (m.fuelCap) rows.push(stat(m.electric ? 'Range' : 'Range', Math.min(1, m.fuelCap / m.econ / 320), Math.round(m.fuelCap / m.econ / 10) + ' km'));
+    if (m.fuelCap) rows.push(stat('Range', Math.min(1, m.fuelCap / m.econ / 320), Math.round(m.fuelCap / m.econ * 2) + ' km'));
     return h('div.col', { style: { gap: '5px' } }, rows);
   }
   /* where is the customer standing, in city coordinates? */
@@ -62,7 +62,7 @@
   TR.dealerUI = function (kind, o) {
     o = o || {}; const dl = DEALERS[kind] || DEALERS.new, used = kind === 'used';
     let items = [];
-    if (used) items = TR.vehicles().filter((v) => v.kind === 'sale').map((v) => ({ m: v.m, lot: v, price: Math.round(v.sale.price * cpi() / 50) * 50, cond: v.cond, color: v.color }));
+    if (used) items = TR.vehicles().filter((v) => v.kind === 'sale').map((v) => ({ m: v.m, lot: v, price: TR.salePrice(v), cond: v.cond, color: v.color }));
     else {
       for (const p of dl.pools) for (const m of D.vehiclesFor(p)) items.push({ m, price: listPrice(m), cond: 100, color: m.colors[0] });
       if (dl.classics) { const cl = D.vehiclesFor('auction'), wk = HC.time.week; for (let k = 0; k < dl.classics; k++) { const m = cl[HC.hash(wk, k, 808) % cl.length]; if (!items.some((i) => i.m === m)) items.push({ m, price: listPrice(m), cond: 82 + HC.hash(wk, k, 5) % 15, color: m.colors[HC.hash(wk, k, 9) % m.colors.length], consign: true }); } }

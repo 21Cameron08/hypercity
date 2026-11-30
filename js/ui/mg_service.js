@@ -1032,7 +1032,7 @@
         const parts = [say(G.use[u]), say(G.style[s])]; if (prio === 's') parts.reverse();
         const bud = L >= 3 ? pick(r, ['I’ve got about ' + money(budget) + ' to play with.', money(budget) + ' is my ceiling.']) : 'Budget is ' + money(budget) + ', tops.';
         c = { u, s, budget, opts: r.shuffle(o), mood: 3, prio, text: parts[1] + ' ' + bud + ' ' + (L >= 4 ? '' : 'But above all: ') + parts[0], seed: r.i(1e6) };
-        stage = 'pick'; lockT = 0.5; draw();
+        stage = 'pick'; lockT = 0.7; draw();
       }
       function drawFace() {
         const R2 = HC.RNG(c.seed), skin = pick(R2, P.skin), hair = pick(R2, P.hair), shirt = pick(R2, [P.red, P.blue, P.teal, P.purple, P.navy, P.green, P.orange]);
@@ -1053,7 +1053,7 @@
           c.pitch.forEach((p, i) => opts.appendChild(h('button.mg-tile.mgs-pitch' + (p.dead ? '.no' : ''), { disabled: !!p.dead, 'data-i': i, 'data-q': p.q, onclick: () => pitch(i) }, [kbd('ABC'[i]), ' “' + p.t + '”'])));
         }
       }
-      function lose(msg) { c.mood--; lockT = 1; pts = Math.max(0, pts - (c.mood <= 0 ? 0.5 : 0.3)); upd(); ctx.flash('bad'); ctx.sfx('error'); if (c.mood <= 0) { pop(ctx.el, 'Walked out', 'bad'); c = null; setTimeout(() => ctx.timeLeft > 0 && next(), 350); return true; } pop(ctx.el, msg, 'bad'); return false; }
+      function lose(msg) { c.mood--; lockT = 1.4; pts = Math.max(0, pts - (c.mood <= 0 ? 1 : 0.6)); upd(); ctx.flash('bad'); ctx.sfx('error'); if (c.mood <= 0) { pop(ctx.el, 'Walked out', 'bad'); c = null; setTimeout(() => ctx.timeLeft > 0 && next(), 350); return true; } pop(ctx.el, msg, 'bad'); return false; }
       function choose(i) {
         if (!c || stage !== 'pick' || lockT > 0) return; const o = c.opts[i]; if (!o || o.dead) return;
         if (o.fit) {
@@ -1064,7 +1064,7 @@
       }
       function pitch(i) {
         if (!c || stage !== 'pitch' || lockT > 0) return; const p = c.pitch[i]; if (!p || p.dead) return;
-        if (p.q > 0) { sales++; pts += p.q * (0.7 + 0.1 * c.mood); ctx.flash('good'); ctx.sfx('cash'); pop(ctx.el, p.q >= 1 ? 'Sold — full commission!' : 'Sold', 'good'); upd(); c = null; setTimeout(() => ctx.timeLeft > 0 && next(), 350); }
+        if (p.q > 0) { sales++; pts += p.q * [0, 0.15, 0.4, 1][c.mood]; ctx.flash('good'); ctx.sfx('cash'); pop(ctx.el, p.q >= 1 && c.mood >= 3 ? 'Sold — full commission!' : 'Sold', 'good'); upd(); c = null; setTimeout(() => ctx.timeLeft > 0 && next(), 350); }
         else { p.dead = true; if (!lose('…that’s not really my thing.')) draw(); }
       }
       ctx.onKey((k) => { if (/^[1-5]$/.test(k)) choose(+k - 1); else if (k === 'a' || k === 'b' || k === 'c') pitch('abc'.indexOf(k)); });

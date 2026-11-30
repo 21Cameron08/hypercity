@@ -274,6 +274,7 @@
     if (ins) { const pay = Math.round(val * 0.9); if (HC.bank.settleSale) HC.bank.settleSale('vehicle', uid, pay, { desc: 'Insurance payout — ' + name, cat: 'other' }); else HC.bank.earn(pay, { desc: 'Insurance payout — ' + name, cat: 'other', to: 'bank' }); HC.notify({ app: 'vehicles', title: name + ' — claim paid', body: 'Harbour Mutual paid ' + HC.money(pay) + ' after your ' + (reason || 'loss') + '.', kind: 'money' }); }
     else HC.notify({ app: 'vehicles', title: name + ' is gone', body: (reason ? HC.cap(reason) + '. ' : '') + 'It was not insured.', kind: 'bad' });
   };
+  TR.salePrice = (v) => Math.round(v.sale.price * (HC.econ && HC.econ.cpi ? HC.econ.cpi : 1) / 50) * 50;
   TR.premium = function (e) { const m = V[e.model], c = D.vehicleClasses[m.cls] || {}; return Math.round(TR.value(e) * (c.insure || 0) * 100) / 100; };
 
   /* ---------- driving ---------- */
@@ -317,10 +318,12 @@
     HC.bus.emit('crash', speed, v, h);
     if (v.cond <= 4) { HC.ui.toast(v.m.name + ' is wrecked.', 'bad'); v.vx = v.vy = 0; }
   }
+  const TURN_TRY = [[0, 0], [4, 0], [8, 0], [0, 4], [0, -4], [12, 0], [-4, 0], [4, 4], [4, -4], [0, 8], [0, -8], [-8, 0]];
   function tryTurn(v, nd) {
     const od = v.dir, ox = v.x, oy = v.y; v.dir = nd; size(v);
-    const tries = [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4], [8, 0], [-8, 0], [0, 8], [0, -8]];
-    for (const t of tries) if (!blockedAt(v, ox + t[0], oy + t[1])) { v.x = ox + t[0]; v.y = oy + t[1]; v._sk = -1; return true; }
+    /* prefer easing forward into the new heading, then sideways, then back */
+    const fx = DX[nd], fy = DY[nd], sx = -fy, sy = fx;
+    for (let k = 0; k < TURN_TRY.length; k++) { const t = TURN_TRY[k], x = ox + fx * t[0] + sx * t[1], y = oy + fy * t[0] + sy * t[1]; if (!blockedAt(v, x, y)) { v.x = x; v.y = y; v._sk = -1; return true; } }
     v.dir = od; size(v); return false;
   }
   function drive(v, dt) {
@@ -506,7 +509,7 @@
         const left = v.turn === LEFT[h];
         if (dT <= 0.6) {
           if (left && v.waitT < 5 && !gapClear(v, n)) { v.waitT += dt; dStop = 0; }
-          else if (v.waitT < 9 && !turnRoom(v, v.turn, ew ? tc : v.x, ew ? v.y : tc)) { v.waitT += dt; dStop = 0; }
+          else if (v.waitT < 14 && !turnRoom(v, v.turn, ew ? tc : v.x, ew ? v.y : tc)) { v.waitT += dt; dStop = 0; }
           else { if (ew) v.x = tc; else v.y = tc; v.dir = v.turn; size(v); v._sk = -1; v.sp = Math.min(v.sp, 38); }
         } else if (left && v.waitT < 5 && dT < 30 && !gapClear(v, n)) dStop = dT;
         else dStop = Infinity;
@@ -669,7 +672,7 @@
       let look = null; if (v === drv) look = HC.player.look(); else if (v.kind === 'ai') look = v.rider || (v.rider = HC.art.randomLook(HC.rng, { wealth: 2 + (v.id % 3) }));
       if (look) { if (v._rl !== look) { v._rl = look; v._rs = HC.art.charSheet(look); } const sh = v._rs, img = sh.ride ? sh.ride[v.dir] : sh.idle[v.dir][0]; if (img) R.add(sy + 0.2, img, ix + s.seat.x - (img.width >> 1), iy + s.seat.y - img.height + 1); }
     }
-    if (v.sale) { const txt = '$' + (v.sale.price >= 1000 ? (v.sale.price / 1000).toFixed(1) + 'K' : v.sale.price); R.addFn(sy + 0.3, (g, cx, cy) => { const w = HC.px.textW(txt) + 4, x = Math.round(v.x - w / 2 - cx), y = Math.round(iy - 8 - cy); g.fillStyle = '#16121f'; g.fillRect(x - 1, y - 1, w + 2, 9); g.fillStyle = '#f6d960'; g.fillRect(x, y, w, 7); HC.px.text(g, txt, x + 2, y + 1, '#16121f'); }); }
+    if (v.sale) { const sp_ = TR.salePrice(v), txt = '$' + (sp_ >= 1000 ? (sp_ / 1000).toFixed(1) + 'K' : sp_); R.addFn(sy + 0.3, (g, cx, cy) => { const w = HC.px.textW(txt) + 4, x = Math.round(v.x - w / 2 - cx), y = Math.round(iy - 8 - (v.id & 1) * 9 - cy); g.fillStyle = '#16121f'; g.fillRect(x - 1, y - 1, w + 2, 9); g.fillStyle = '#f6d960'; g.fillRect(x, y, w, 7); HC.px.text(g, txt, x + 2, y + 1, '#16121f'); }); }
   }
   function draw(R, map) {
     if (map !== city || !city) return;
@@ -687,7 +690,7 @@
   function label(v) {
     if (v.kind === 'own') return (v.stolen ? 'Drive stolen ' : 'Drive ') + v.m.name;
     if (v.kind === 'job') return 'Drive ' + (v.label || v.m.name);
-    if (v.kind === 'sale') return v.m.name + ' — ' + HC.money(v.sale.price);
+    if (v.kind === 'sale') return v.m.name + ' — ' + HC.money(TR.salePrice(v));
     if (v.kind === 'wreck') return 'Wrecked ' + v.m.name;
     return v.m.name + ' (locked)';
   }

@@ -436,6 +436,7 @@
     }
     draw(); return ctl;
   };
+  shop.statLines = statLines; shop.icon = ico; shop.miniFx = miniFx; shop.brandName = brandName;
   HC.act.order = (spot) => shop.menu(spot);
   HC.act.table = (spot) => shop.menu(spot);
   HC.act.vendor = (spot) => shop.menu(spot);
