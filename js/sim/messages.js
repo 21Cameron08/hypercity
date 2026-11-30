@@ -102,7 +102,7 @@
       if (rnd().chance(0.7)) M.later(3 + rnd().i(25), th.npc, rnd().pick(FRIEND_BACK));
       return;
     }
-    if (th.noReply || th.key.indexOf('s:') === 0) { const last = th.msgs[th.msgs.length - 3]; if (!last || BIZ_BACK.indexOf(last.text) < 0) M.later(1, { id: th.key, name: th.name }, rnd().pick(BIZ_BACK), { silent: true }); }
+    const c = C.get(th.key); if (th.noReply || (c && c.biz)) { const last = th.msgs[th.msgs.length - 3]; if (!last || BIZ_BACK.indexOf(last.text) < 0) M.later(1, { id: th.key, name: th.name }, rnd().pick(BIZ_BACK), { silent: true }); }
   }
   M.handlers.dismiss = function () {};
   M.handlers.openApp = function (choiceId, m) { if (choiceId !== 'no' && m.data && m.data.app && HC.phone) HC.phone.open(m.data.app, m.data.params || null); };
@@ -120,7 +120,8 @@
     if (!S() || !o || !o.text) return null; const so = SO();
     const name = o.name || 'Someone', p = { uid: HC.uid('p'), t: HC.time.min, handle: o.handle || T().handle(name), name, text: String(o.text), likes: o.likes == null ? rnd().i(40) : o.likes, liked: 0 };
     if (o.look) p.look = o.look; if (o.npc != null) p.npc = o.npc; if (o.promo) p.promo = o.promo; if (o.me) p.me = 1; if (o.city) p.city = 1; if (o.about) p.about = 1;
-    so.posts.unshift(p); if (so.posts.length > 120) so.posts.length = 120;
+    so.posts.unshift(p);
+    if (so.posts.length > 120) { /* drop the oldest post that is not the player's own (they keep their last 20) */ let mine = 0; for (let i = so.posts.length - 1; i >= 0 && so.posts.length > 120; i--) { const q = so.posts[i]; if (q.me && ++mine <= 20) continue; so.posts.splice(i, 1); } }
     HC.bus.emit('loop', p);
     return p;
   };
@@ -165,17 +166,20 @@
     const vars = { district: rnd().pick(DNAMES()), weather: (HC.weather ? HC.weather.name() : 'weather').toLowerCase() };
     if (topic === 'promo') {
       const keys = promoKeys(); if (!keys.length) return null; const key = rnd().pick(keys), slug = key.slice(6), name = brandFor(slug);
-      return L.post({ name, handle: '@' + slug, text: T().pick('social.' + key, vars), promo: slug, likes: 40 + rnd().i(900) });
+      const ptext = T().pick('social.' + key, vars); if (!ptext || recent(ptext)) return null; return L.post({ name, handle: '@' + slug, text: ptext, promo: slug, likes: 40 + rnd().i(900) });
     }
     if (topic === 'city_account') {
-      let text = T().pick('social.city_account', vars); if (!text) return null;
+      let text = T().pick('social.city_account', vars); if (!text) return null; { const bare = text.replace(/^@\w+:\s*/, ''); if (recent(bare)) return null; }
       let handle = '@PortVerity', name = 'City of Port Verity'; const m = /^(@\w+):\s*/.exec(text);
       if (m) { handle = m[1]; text = text.slice(m[0].length); name = handle.slice(1).replace(/([a-z])([A-Z])/g, '$1 $2'); }
       return L.post({ name, handle, text, city: 1, likes: 5 + rnd().i(120) });
     }
-    const text = T().pick('social.' + topic, vars); if (!text) return null;
+    let text = '';
+    for (let tries = 0; tries < 4; tries++) { text = T().pick('social.' + topic, vars); if (!text || !recent(text)) break; text = ''; }
+    if (!text) return null;
     const p = person(); return L.post({ name: p.name, look: p.look, npc: p.npc, text });
   }
+  function recent(text) { const ps = SO().posts; for (let i = 0; i < ps.length; i++) if (ps[i].text === text) return true; return false; }
   L.ambient = ambientPost;
   function aboutPlayer(good, vars) {
     const text = T().pick('social.player_mention.' + (good ? 'good' : 'bad'), vars); if (!text) return;

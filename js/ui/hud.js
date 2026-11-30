@@ -42,8 +42,8 @@
     el.tl = h('div.hud-tl', [el.clock, h('div.hud-date.hud-sh', [el.date, el.wx]), el.place]);
     el.cash = h('div.hud-cash.hud-sh'); el.bank = h('div.hud-bank.hud-sh'); el.wanted = h('div.hud-wanted', { hidden: true });
     for (let i = 0; i < 5; i++) el.wanted.appendChild(h('span.st', ui.icon('wstar', '#ffcf5a', 2)));
-    el.tr = h('div.hud-tr', [el.cash, el.bank, el.wanted]);
     el.notes = h('div.hud-notes.pe');
+    el.tr = h('div.hud-tr', [el.cash, el.bank, el.wanted, el.notes]);
     el.needs = h('div.hud-needs.pe'); el.need = {};
     for (const n of NEED) { const bar = h('i'); const row = h('div.hud-need', { title: n[2] }, [ui.icon(n[1], n[3], 1), h('div.bar', bar)]); el.need[n[0]] = { row, bar }; el.needs.appendChild(row); }
     el.mini = px.mk(132, 132);
@@ -56,7 +56,7 @@
     el.chips = h('div.hud-chips'); el.prompt = h('div.hud-prompt', { hidden: true });
     el.bc = h('div.hud-bc', [el.help, el.chips, el.prompt]);
     el.way = h('div.hud-way', [h('div.arr'), h('div.lbl.hud-sh')]);
-    for (const k of ['vig', 'tl', 'tr', 'notes', 'needs', 'br', 'bc', 'way']) el.root.appendChild(el[k]);
+    for (const k of ['vig', 'tl', 'tr', 'needs', 'br', 'bc', 'way']) el.root.appendChild(el[k]);
     root.insertBefore(el.root, root.firstChild);
     requestAnimationFrame(frame);
   }
@@ -163,10 +163,11 @@
       const s = R.toScreen(wp.x, wp.y), w = window.innerWidth, hh = window.innerHeight, m = 46, dist = Math.hypot(wp.x - sp.x, wp.y - sp.y);
       if (dist < 26) { sp.waypoint = null; hud.flash('Arrived' + (wp.label ? ': ' + wp.label : '')); }
       const on = s.x > m && s.y > m + 40 && s.x < w - m && s.y < hh - m;
-      const x = HC.clamp(s.x, m, w - m), y = HC.clamp(on ? s.y - 46 : s.y, m + 30, hh - m - 60);
+      const x = HC.clamp(s.x, m, w - m), y = HC.clamp(on ? s.y - 46 : s.y, s.x > w - 340 ? 150 : m + 30, hh - (s.x > w - 240 ? 190 : m + 60));
       el.way.style.display = 'block'; el.way.style.left = x + 'px'; el.way.style.top = y + 'px'; el.way.classList.toggle('on', on);
       el.way.firstChild.style.transform = on ? '' : 'rotate(' + (Math.atan2(s.y - hh / 2, s.x - w / 2) + Math.PI / 2) + 'rad)';
       el.way.lastChild.textContent = (wp.label ? wp.label + ' · ' : '') + Math.round(dist / 8) + ' m';
+      el.way.lastChild.style.transform = x > w - 150 ? 'translateX(-100%)' : x < 150 ? 'translateX(0)' : 'translateX(-50%)'; el.way.lastChild.style.left = x > w - 150 ? '12px' : x < 150 ? '-12px' : '50%';
     } else el.way.style.display = 'none';
     if (HC.input && (HC.input.down('left') || HC.input.down('right') || HC.input.down('up') || HC.input.down('down'))) moved = true;
     if (++miniN % 3 === 0) drawMini(sp, map, t);

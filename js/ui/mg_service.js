@@ -634,7 +634,7 @@
       const cv = h('canvas.mgs-cv', { width: C * CS, height: R * CS, style: { width: C * CS + 'px', height: R * CS + 'px', alignSelf: 'center' } }); const g = cv.getContext('2d');
       ctx.el.appendChild(h('div.xs.mut', ['Click to rotate (right-click: other way) · ', kbd('←↑→↓'), ' move · ', kbd('Space'), ' rotate · ', kbd('Q'), ' back']));
       ctx.el.appendChild(cv);
-      const target = ctx.secs / (N * 0.6 + 2);
+      const target = ctx.secs / (N * 0.7 + 2);
       let mask, src, leaves, powered, open, cur = 0, solved = 0, init = 0, hold = 0;
       const rot = (m) => ((m << 1) & 15) | (m >> 3);
       function gen() {
@@ -1022,7 +1022,7 @@
       const face = h('div.mgs-cust'), bubble = h('div.mgs-bubble.big'), mood = h('div.mgs-mood'), opts = h('div.mgs-opts');
       ctx.status(G.title + ' — number keys pick, A/B/C pitch.');
       ctx.el.appendChild(h('div.row.top', [h('div.col', { style: { alignItems: 'center', width: '84px' } }, [face, mood]), bubble])); ctx.el.appendChild(opts);
-      const money = (n) => HC.money(n) + G.unit, upd = () => { ctx.raw = pts; ctx.setScore(pts / target); ctx.stats.commission = clamp(pts / target, 0, 1); ctx.stats.sales = sales; };
+      const money = (n) => HC.money(n) + G.unit, upd = () => { ctx.raw = pts; ctx.setScore(pts / target); ctx.stats.commission = Math.round(clamp(pts / target, 0, 1) * 100) / 100; ctx.stats.sales = sales; };
       const price = (f) => { const p = G.price[0] * Math.pow(G.price[1] / G.price[0], f); const m = p > 5000 ? 500 : p > 500 ? 50 : 10; return Math.round(p / m) * m; };
       function next() {
         const u = r.i(4), s = r.i(4), budget = price(r.fr(0.3, 0.85)), names = r.shuffle(G.names.slice());

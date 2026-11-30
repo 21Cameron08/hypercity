@@ -12,7 +12,7 @@
   function logo() {
     return px.cache('title:logo', () => {
       const t = 'HYPERCITY', s = 2, w = px.textW(t, { scale: s }), W = w + 8, H = 18;
-      const face = px.sprite(W, H, (g) => { px.text(g, t, 4, 4, '#fff', { scale: s }); g.globalCompositeOperation = 'source-in'; px.bands(g, 0, 4, W, 10, ['#fff0b8', '#ffd45e', '#ffb52e', '#ffb52e', '#e58a2c']); });
+      const face = px.sprite(W, H, (g) => { px.text(g, t, 4, 4, '#fff', { scale: s }); g.globalCompositeOperation = 'source-atop'; px.bands(g, 0, 4, W, 10, ['#fff0b8', '#ffd45e', '#ffb52e', '#ffb52e', '#e58a2c']); });
       return px.sprite(W, H, (g) => {
         px.text(g, t, 6, 6, '#b3246f', { scale: s }); px.text(g, t, 5, 5, '#16121f', { scale: s });
         const sil = px.silhouette(face, '#16121f'); for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) g.drawImage(sil, dx, dy);

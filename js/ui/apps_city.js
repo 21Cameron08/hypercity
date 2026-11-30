@@ -77,7 +77,7 @@
     const b = map.bById[sp.inside] || map.bById[String(sp.map).split(':')[0]] || (sp.inside && sp.inside.b && map.bById[sp.inside.b]);
     return b ? { x: b.door.tx * 16 + 8, y: b.door.ty * 16 + 8 } : null;
   }
-  function blocksAway(p) { const me = playerPos(); if (!me) return ''; const d = Math.hypot(p.x - me.x, p.y - me.y); return d < 120 ? 'right here' : d < 300 ? '1 block' : Math.round(d / 300) + ' blocks'; }
+  function blocksAway(p) { const me = playerPos(); if (!me) return ''; const d = Math.hypot(p.x - me.x, p.y - me.y); const n = Math.round(d / 300); return d < 120 ? 'right here' : n <= 1 ? '1 block' : n + ' blocks'; }
   const TS = 4;                                                            // base map pixels per tile
   let BASE = null;
   function baseMap() {
@@ -106,7 +106,7 @@
   }
   const MS = { z: 0, cx: 0, cy: 0, cat: null, q: '', sel: null, init: false };
   function mapCanvas(ctx, results) {
-    const map = city(), base = baseMap(), w = viewW(), hh = Math.round(w * 0.7), dpr = Math.min(3, window.devicePixelRatio || 1);
+    const map = city(), base = baseMap(), w = viewW(), hh = Math.min(300, Math.round(w * 0.7)), dpr = Math.min(3, window.devicePixelRatio || 1);
     const cv = document.createElement('canvas'); cv.width = Math.round(w * dpr); cv.height = Math.round(hh * dpr); cv.style.height = hh + 'px';
     const g = cv.getContext('2d'), zmin = w / map.W, zmax = 12;
     if (!MS.init) { MS.init = true; MS.z = 3.2; const me = playerPos(); MS.cx = me ? me.x / 16 : map.W / 2; MS.cy = me ? me.y / 16 : map.H / 2; }
@@ -138,10 +138,10 @@
     /* interaction: drag to pan, wheel to zoom, click to pick */
     let drag = null;
     cv.addEventListener('mousedown', (e) => { drag = { x: e.clientX, y: e.clientY, cx: MS.cx, cy: MS.cy, moved: false }; cv.classList.add('drag'); e.preventDefault(); });
-    const move = (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; MS.cx = drag.cx - dx / MS.z; MS.cy = drag.cy - dy / MS.z; draw(); };
+    const gone = () => { if (cv.isConnected || !cv._seen) { cv._seen = cv._seen || cv.isConnected; return false; } window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up); return true; };
+    const move = (e) => { if (gone() || !drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; MS.cx = drag.cx - dx / MS.z; MS.cy = drag.cy - dy / MS.z; draw(); };
     const up = (e) => {
-      if (!drag) return; const d = drag; drag = null; cv.classList.remove('drag');
-      if (!cv.isConnected) { window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up); return; }
+      if (gone() || !drag) return; const d = drag; drag = null; cv.classList.remove('drag');
       if (!d.moved && e.target === cv) {
         const r = cv.getBoundingClientRect(), tx = (e.clientX - r.left - w / 2) / MS.z + MS.cx, ty = (e.clientY - r.top - hh / 2) / MS.z + MS.cy;
         let best = null, bd = 1e9; const reach = Math.max(1.5, 9 / MS.z);
@@ -165,7 +165,7 @@
       rows.push(h('div.row.wrap', [h('span.pill' + (open ? '.good' : '.bad'), open ? 'Open now' : 'Closed'), h('span.xs.mut.num', hoursStr(def.hours)), def.tier ? h('span.xs.acc', '$'.repeat(HC.clamp(def.tier, 1, 5))) : null]));
       const st = def.shop && HC.catalog && HC.catalog.shopTypes && HC.catalog.shopTypes[def.shop];
       if (st && st.name) rows.push(h('div.kv', [h('span', 'Sells'), h('span', { style: { fontFamily: 'var(--f-body)' } }, st.name)]));
-      if (def.menu) rows.push(h('div.kv', [h('span', 'Serves'), h('span', { style: { fontFamily: 'var(--f-body)' } }, HC.cap(def.menu === 'finedining' ? 'fine dining' : def.menu === 'fastfood' ? 'fast food' : def.menu === 'bbq' ? 'barbecue' : def.menu) + (def.serve === 'table' ? ' · table service' : def.serve === 'bar' ? ' · at the bar' : ' · counter'))]));
+      if (def.menu) rows.push(h('div.kv', [h('span', 'Serves'), h('span', { style: { fontFamily: 'var(--f-body)' } }, HC.cap(def.menu === 'finedining' ? 'fine dining' : def.menu === 'fastfood' ? 'fast food' : def.menu === 'bbq' ? 'barbecue' : def.menu === 'bar' || def.menu === 'club' ? 'drinks' : def.menu === 'countryclub' ? 'club dining' : def.menu === 'icecream' ? 'ice cream' : def.menu) + (def.serve === 'table' ? ' · table service' : def.serve === 'bar' ? ' · at the bar' : ' · counter'))]));
       if (def.rate) rows.push(h('div.kv', [h('span', 'Room rate'), h('span', HC.money(def.rate) + ' / night')]));
       if (def.fee) rows.push(h('div.kv', [h('span', def.kind === 'club' || def.kind === 'venue' ? 'Cover' : 'Price'), h('span', 'from ' + HC.money(def.fee))]));
       if (def.floors) rows.push(h('div.col', { style: { gap: '2px' } }, [h('span.cap', 'Directory')].concat(def.floors.map((f) => h('div.kv', [h('span', { style: { color: 'var(--fg)' } }, f.name), h('span', 'Fl ' + f.n)])))));
@@ -337,7 +337,7 @@
       if (dayT > -0.05 && dayT < 1.05) { const x = Math.round(8 + dayT * (W - 16)), y = Math.round(H - 22 - Math.sin(HC.clamp(dayT, 0, 1) * Math.PI) * (H - 34)); g.fillStyle = 'rgba(255,220,120,' + 0.25 * (1 - grey) + ')'; g.beginPath(); g.arc(x, y, 9, 0, 6.3); g.fill(); g.fillStyle = px.mix('#ffd24a', '#c9ccd4', grey); g.fillRect(x - 3, y - 4, 7, 9); g.fillRect(x - 4, y - 3, 9, 7); }
       else { const nt = hour < sn[0] ? (hour + 24 - sn[1]) / (24 - sn[1] + sn[0]) : (hour - sn[1]) / (24 - sn[1] + sn[0]); const x = Math.round(8 + nt * (W - 16)), y = Math.round(H - 26 - Math.sin(HC.clamp(nt, 0, 1) * Math.PI) * (H - 40)); g.fillStyle = px.mix('#eef0f8', '#5a6078', grey * 0.8); g.fillRect(x - 2, y - 3, 5, 7); g.fillRect(x - 3, y - 2, 7, 5); g.fillStyle = px.mix(top, bot, 0.3); g.fillRect(x, y - 3, 3, 4); }
       /* clouds */
-      const nC = Math.round(env.cloud * 9); for (let c = 0; c < nC; c++) { const cw = 18 + (HC.hash(c, 3, 2) % 22), cx = ((HC.hash(c, 4, 2) % (W + 60)) + t * (2 + (c % 3))) % (W + 60) - 30, cy = 4 + (HC.hash(c, 5, 2) % 26); const col = night ? px.mix('#3a4060', '#20243c', grey) : px.mix('#f4f6fa', '#7a8494', grey); g.fillStyle = col; g.fillRect(Math.round(cx), cy + 3, cw, 4); g.fillRect(Math.round(cx) + 3, cy + 1, cw - 8, 3); g.fillRect(Math.round(cx) + 7, cy, Math.max(2, cw - 18), 2); g.fillStyle = px.shade(col, -0.18); g.fillRect(Math.round(cx) + 1, cy + 7, cw - 2, 1); }
+      const nC = Math.round(env.cloud * 9); for (let c = 0; c < nC; c++) { const cw = 18 + (HC.hash(c, 3, 2) % 22), cx = ((HC.hash(c, 4, 2) % (W + 60)) + t * (2 + (c % 3))) % (W + 60) - 30, cy = 4 + (HC.hash(c, 5, 2) % 26); const col = night ? px.mix('#4a5278', '#3a4062', grey) : px.mix('#f4f6fa', '#7a8494', grey); g.fillStyle = col; g.fillRect(Math.round(cx), cy + 3, cw, 4); g.fillRect(Math.round(cx) + 3, cy + 1, cw - 8, 3); g.fillRect(Math.round(cx) + 7, cy, Math.max(2, cw - 18), 2); g.fillStyle = px.shade(col, -0.18); g.fillRect(Math.round(cx) + 1, cy + 7, cw - 2, 1); }
       /* bay + skyline */
       const base = H - 9; g.fillStyle = px.mix(night ? '#10203c' : '#2a6f9e', '#4a5870', grey * 0.6); g.fillRect(0, base, W, 9);
       const bcol = night ? '#0d0b16' : px.mix('#2a2a44', '#454a5e', grey * 0.5);
@@ -376,7 +376,7 @@
       h('div', [h('div.cap', 'Sunrise'), h('div.v', fmtH(sn[0]))]), h('div', [h('div.cap', 'Sunset'), h('div.v', fmtH(sn[1]))]), h('div', [h('div.cap', 'Season'), h('div.v', { style: { fontSize: '13px' } }, HC.time.SEASONS[HC.time.season])])]));
     view.appendChild(h('div.cap', 'Three-day outlook'));
     const fc = W.forecast(3);
-    view.appendChild(h('div.card', { style: { padding: '4px 10px' } }, fc.map((f, i) => h('div.app-fc', [h('div', [h('div', { style: { fontWeight: 600 } }, i === 0 ? 'Today' : HC.time.DAYS_LONG[f.day % 7]), h('div.xs.dim', W.NAMES[f.pm])]), h('div.c', [HC.icon(wxIcon(f.am, false), 2), 'am']), h('div.c', [HC.icon(wxIcon(f.pm, false), 2), 'pm']), h('div.c', [HC.icon(wxIcon(f.night, true), 2), 'night']), h('div.num.right', [h('span', f.hi + '°'), h('span.dim', ' / ' + f.lo + '°')])]))));
+    view.appendChild(h('div.card', { style: { padding: '4px 10px' } }, fc.map((f, i) => h('div.app-fc', [h('div', [h('div', { style: { fontWeight: 600 } }, i === 0 ? 'Today' : HC.time.DAYS_LONG[f.day % 7]), h('div.xs.dim', W.NAMES[f.pm])]), h('div.c', [HC.icon(wxIcon(f.am, false), 2), 'am']), h('div.c', [HC.icon(wxIcon(f.pm, false), 2), 'pm']), h('div.c', [HC.icon(wxIcon(f.night, true), 2), 'night']), h('div.num.right.tp', [h('span', f.hi + '°'), h('span.dim', ' / ' + f.lo + '°')])]))));
     view.appendChild(h('div.xs.dim.center', 'Forecast by ' + D.city.tv + ' Weather · updated ' + HC.time.clock()));
   }
   HC.phone.register({ id: 'weather', name: 'Skies', icon: 'sun', color: '#3f74c9', order: 31, render: renderWeather });
@@ -394,7 +394,7 @@
     if (!days.length || (PS.day != null && !byDay[PS.day])) { view.appendChild(h('div.empty', PS.day != null ? 'Nothing on ' + HC.time.date(PS.day, true).replace(/, Year \d+/, '') + '. A free day is worth something.' : 'A clear week. Shifts, rent, market dates and store drops will show up here.')); return; }
     for (const d of days) {
       view.appendChild(h('div.app-dayhd', d === d0 ? 'Today' : d === d0 + 1 ? 'Tomorrow' : HC.time.date(d, true).replace(/, Year \d+/, '')));
-      view.appendChild(h('div.list', byDay[d].map((it) => h('div.app-ev' + (it.app ? '.click' : ''), { onclick: it.app ? () => ctx.open(it.app, it.params || null) : null }, [h('div.tm', it.min != null ? HC.time.clock(it.min) : 'All day'), h('div.bar', { style: { background: KCOL[it.kind] || '#9c95b3' } }), h('div.grow', [h('div.tt', it.title), it.sub ? h('div.sb', it.sub) : null])]))));
+      view.appendChild(h('div.list', byDay[d].map((it) => h('div.app-ev' + (it.app ? '.click' : ''), { onclick: it.app ? () => ctx.open(it.app, it.params || null) : null }, [h('div.tm', it.min != null ? HC.time.clock(it.min) : 'All day'), h('div.kb', { style: { background: KCOL[it.kind] || '#9c95b3' } }), h('div.grow', [h('div.tt', it.title), it.sub ? h('div.sb', it.sub) : null])]))));
     }
   }
   HC.phone.register({ id: 'calendar', name: 'Planner', icon: 'cal', color: '#e2803a', order: 32, badge: () => { if (!HC.calendar || !HC.state) return 0; const d = HC.time.day; return safe(() => HC.calendar.items(1).filter((i) => i.day === d && i.kind !== 'market' && i.kind !== 'city').length, 0); }, render: renderPlanner });
@@ -412,7 +412,7 @@
     if (!so.posts.length) { view.appendChild(h('div.empty', 'The feed is quiet. Give it an hour.')); return; }
     view.appendChild(h('div.list', so.posts.slice(0, 60).map((p) => h('div.app-post' + (p.promo ? '.promo' : '') + (p.me ? '.me' : ''), [
       avatar(p.name, p.look, p.promo || p.city ? 'sq' : ''),
-      h('div.grow', [h('div.who', [h('span.nm', p.name), h('span.hd', p.handle), h('span.hd', '· ' + HC.time.ago(p.t))]), p.promo ? h('span.pill.acc', 'Sponsored') : p.city ? h('span.pill.cy', 'Official') : null, h('div.tx', p.text),
+      h('div.grow', [h('div.who', [h('span.nm', p.name), h('span.hd', p.handle), h('span.hd.tm', '· ' + HC.time.ago(p.t))]), p.promo ? h('span.pill.acc', 'Sponsored') : p.city ? h('span.pill.cy', 'Official') : null, h('div.tx', p.text),
         h('button.app-like' + (p.liked ? '.on' : ''), { title: p.liked ? 'Unlike' : 'Like', onclick: () => { L.like(p.uid); ctx.refresh(); } }, [HC.ui.icon('heart', p.liked ? '#ff4fa3' : '#9c95b3', 1), fmt(p.likes)]),
         p.replies ? h('div', p.replies.map((r) => h('div.app-reply', [h('b', r.handle + ' '), r.text]))) : null])
     ]))));
