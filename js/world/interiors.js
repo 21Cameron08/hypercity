@@ -130,7 +130,7 @@
   function shelfArt(key, shopType) { const k = (key || '').toLowerCase(); for (const [a, b] of SHELF_ART) if (k.includes(a)) return b; if (shopType === 'pawn' || shopType === 'thrift') return 'pawn'; return 'misc'; }
   function shelves(shopType) { let s = null; try { s = HC.catalog && HC.catalog.shelves ? HC.catalog.shelves(shopType) : null; } catch (e) { s = null; } return s && s.length ? s : [{ key: 'all', label: 'Goods' }]; }
   const WALLS = { downtown: ['panel', '#d9d6cf', '#5d6470'], oldtown: ['paint', '#d2c3a4', '#6b4a34'], ent: ['dark', '#3a3250', '#1c1826'], industrial: ['brick', '#8a6a58', '#3b3a45'], intl: ['paint', '#e3c9a0', '#8a3a30'], waterfront: ['paint', '#e6ecea', '#3f8fa0'], hills: ['panel', '#ece6da', '#8a7a55'] };
-  function baseStyle(def, floor, floorC, over) { const w = WALLS[def.district] || WALLS.oldtown; return Object.assign({ floor, floorC, wall: w[0], wallC: w[1], trim: w[2] }, over || {}); }
+  function baseStyle(def, floor, floorC, over) { const w = WALLS[def.district] || WALLS.oldtown, st = { floor, floorC, wall: w[0], wallC: w[1], trim: w[2] }; for (const k in over || {}) if (over[k] !== undefined) st[k] = over[k]; return st; }
   function staffDoor(I, x, v) { I.put('door_inner', x, null, { v: v || 'staff' }); }
 
   /* fixture choice for a shop slot by shelf group */
