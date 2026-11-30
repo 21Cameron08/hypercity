@@ -80,9 +80,10 @@
      children: Node | string | number | null | arrays thereof. */
   HC.h = function (sel, attrs, kids) {
     if (attrs != null && (typeof attrs !== 'object' || attrs.nodeType || Array.isArray(attrs))) { kids = attrs; attrs = null; }
+    let id = null;
+    const hm = sel.match(/#([\w-]+)/); if (hm) { id = hm[1]; sel = sel.replace(hm[0], ''); }
     const parts = sel.split('.');
-    let tag = parts[0] || 'div', id = null;
-    const hi = tag.indexOf('#'); if (hi >= 0) { id = tag.slice(hi + 1); tag = tag.slice(0, hi) || 'div'; }
+    const tag = parts[0] || 'div';
     const el = document.createElement(tag);
     if (id) el.id = id;
     if (parts.length > 1) el.className = parts.slice(1).join(' ');

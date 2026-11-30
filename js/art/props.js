@@ -170,20 +170,22 @@
     if (o.season === 2) litter(g, 20, 56, col, rng, 8);
     if (o.season === 0 && sp !== 'cherry') for (let i = 0; i < 7; i++) X(g, 20 + rng.r(-10, 10), cy + rng.r(-9, 8), '#f4f6d8');
   });
-  D('tree_palm', 44, 66, 22, 63, [-2, -3, 5, 4], { seasonal: true, shadow: { x: 6, y: 1, rx: 12, ry: 4 }, label: 'palm' }, (g, o) => {
+  D('tree_palm', 44, 66, 22, 63, [-2, -3, 5, 4], { seasonal: true, shadow: { x: 6, y: 1, rx: 13, ry: 4 }, label: 'palm' }, (g, o) => {
     const tr = rp('#a08462');
     for (let y = 22; y <= 63; y++) { const t = (63 - y) / 41, x = Math.round(22 + Math.sin(t * 1.6) * 5 - 5 * t * t), w = y > 56 ? 4 : 3; R(g, x - 1, y, w, 1, y % 3 === 0 ? tr[1] : tr[2]); X(g, x - 1, y, tr[3]); X(g, x + w - 2, y, tr[1]); }
-    const cx = 19, cy = 21, lf = o.season === 3 ? '#4f8a50' : o.season === 2 ? '#6a9a48' : '#4fa055', r = rp(lf);
-    const fr = [[-2.9, 17], [-2.35, 19], [-1.75, 16], [-1.2, 18], [-0.55, 19], [0.05, 17], [0.55, 12], [2.6, 12]];
-    fr.forEach(([a, len], k) => {
-      let x = cx, y = cy;
-      for (let i = 0; i < len; i++) {
-        const t = i / len, ang = a + (a > -1.57 ? 1 : -1) * t * t * 1.25; x += Math.cos(ang); y += Math.sin(ang) * 0.85 + t * 0.35;
-        const c = k % 2 ? r[2] : r[3]; X(g, x, y, c); X(g, x, y + 1, r[1]);
-        if (i > 2 && i % 2 === 0) { X(g, x, y + 2, r[2]); if (t < 0.75) X(g, x + (a > -1.57 ? -1 : 1), y + 3, r[1]); X(g, x, y - 1, r[3]); }
+    const cx = 21, cy = 21, lf = o.season === 3 ? '#4f8a50' : o.season === 2 ? '#6a9a48' : o.season === 0 ? '#5cb060' : '#4fa055', r = rp(lf);
+    /* fronds: tip offset from the crown; back fronds first, drooping front fronds last */
+    const fr = [[-19, -3, 0], [19, -4, 0], [-13, -13, 0], [13, -14, 0], [-3, -18, 0], [5, -17, 1], [-17, 8, 1], [18, 7, 1], [-9, 13, 1], [10, 13, 1]];
+    fr.forEach(([tx, ty, front], k) => {
+      const mx = tx * 0.5, my = Math.min(ty, 0) * 0.6 - 7, n = 22;
+      for (let i = 0; i <= n; i++) {
+        const t = i / n, u = 1 - t, x = Math.round(cx + 2 * u * t * mx + t * t * tx), y = Math.round(cy + 2 * u * t * my + t * t * ty);
+        const len = Math.round(1 + Math.sin(t * 3.1) * (front ? 4 : 3)), side = tx < 0 ? -1 : 1;
+        if (i > 1) for (let j = 1; j <= len; j++) X(g, x + (i % 2 ? 0 : side) * (j > 2 ? 1 : 0), y + j, j === len ? r[0] : (i + k) % 2 ? r[1] : r[2]);
+        X(g, x, y, front ? r[3] : r[2]); if (i % 3 === 0) X(g, x, y - 1, r[front ? 4 : 3]);
       }
     });
-    px.circle(g, cx, cy, 2.5, r[1]); X(g, cx - 1, cy + 2, '#8a5a30'); X(g, cx + 1, cy + 3, '#6b4526'); X(g, cx + 2, cy + 2, '#8a5a30');
+    px.circle(g, cx, cy, 2.6, r[1]); X(g, cx - 1, cy - 1, r[3]); px.circle(g, cx - 2, cy + 3, 1.4, '#8a5a30'); px.circle(g, cx + 2, cy + 3, 1.4, '#6b4526'); X(g, cx - 2, cy + 2, '#b8824a');
   });
   D('tree_pine', 28, 60, 14, 57, [-2, -3, 5, 4], { seasonal: true, shadow: { x: 4, y: 1, rx: 10, ry: 4 }, label: 'pine' }, (g, o) => {
     trunk(g, 14, 46, 57, 3, '#5a4030');
@@ -228,7 +230,7 @@
     const col = o.season === 3 ? '#44704a' : leaf('hedge', o.season), r = rp(col), rng = HC.RNG(o.seed + 5), top = 6;
     R(g, 0, 1, W, top, r[3]); R(g, 0, top + 1, W, face, r[2]); R(g, 0, top + 1, W, 1, r[1]); R(g, 0, H - 2, W, 1, r[0]);
     for (let i = 0; i < W * (top + face) * 0.22; i++) { const x = rng.i(W), y = 1 + rng.i(top + face); X(g, x, y, y <= top ? (rng.chance(0.5) ? r[4] : r[2]) : rng.chance(0.5) ? r[1] : r[3]); }
-    for (let x = 0; x < W; x += 2) X(g, x + ((x >> 1) & 1), 0, r[3]);
+    for (let x = 0; x < W; x++) if (HC.rand01(x, 3, o.seed) < 0.45) X(g, x, 0, x % 3 ? r[3] : r[2]);
     if (o.vn === 'flowering' && o.season < 2) for (let i = 0; i < 7; i++) { const x = rng.i(W), y = 1 + rng.i(top + face - 1); X(g, x, y, o.season === 0 ? '#ffd6ea' : '#f0a0b4'); if (rng.chance(0.4)) X(g, x + 1, y, '#fff'); }
     if (o.season === 3) { R(g, 0, 0, W, 2, SNOW); for (let x = 0; x < W; x += 3) X(g, x + 1, 2, SNOW); R(g, 0, 3, W, 1, SNOWD); }
   }
@@ -270,12 +272,14 @@
     R(g, 1, 8, 6, 3, o.v ? P.red : P.blue); R(g, 2, 11, 2, 1, '#4a3226'); R(g, 4, 11, 2, 1, '#4a3226'); X(g, 3, 9, P.gold);
   });
   D('vine_trellis', 16, 34, 8, 33, [-8, -3, 16, 3], { seasonal: true, tile: 16, tall: true, label: 'vine trellis' }, (g, o) => {
-    const w = '#a67444'; for (let x = 1; x < 16; x += 5) pole(g, x, 2, 33, w, 1); for (let y = 4; y < 32; y += 6) R(g, 0, y, 16, 1, sh(w, -0.15));
-    for (let i = -16; i < 34; i += 6) { L(g, 0, i, 16, i + 16, sh(w, 0.1)); }
-    if (o.season === 3) { for (let y = 4; y < 32; y += 6) R(g, 2, y - 1, 5, 1, SNOW); return; }
-    const col = ['#7cc05a', '#3f8a48', '#b5522e'][o.season], r = rp(col), rng = HC.RNG(o.seed);
-    for (let i = 0; i < 90; i++) { const x = rng.i(16), y = 2 + rng.i(30); if ((x * 3 + y) % 7 < 5) X(g, x, y, r[1 + rng.i(3)]); }
-    if (o.season < 2) for (let i = 0; i < 6; i++) X(g, rng.i(16), 3 + rng.i(28), o.season ? '#c58cff' : '#fff0f6');
+    const w = '#b08a58', d = sh(w, -0.3), stem = '#5e4a3a';
+    for (let i = -32; i < 32; i += 8) { L(g, i, 3, i + 29, 32, w); L(g, i + 29, 3, i, 32, d); }
+    R(g, 0, 2, 16, 1, w); R(g, 0, 32, 16, 1, d); R(g, 0, 2, 1, 31, w); R(g, 1, 2, 1, 31, d);
+    L(g, 6, 32, 8, 22, stem); L(g, 8, 22, 5, 12, stem); L(g, 8, 22, 12, 16, stem);
+    if (o.season === 3) { L(g, 5, 12, 9, 5, stem); L(g, 12, 16, 14, 9, stem); R(g, 0, 1, 16, 1, SNOW); for (const [x, y] of [[5, 11], [9, 4], [13, 8], [8, 21], [3, 18], [12, 26]]) X(g, x, y, SNOW); return; }
+    const col = ['#7cc05a', '#3f8a48', '#b5522e'][o.season], rng = HC.RNG(o.seed + 4);
+    blob(g, 5, 9, 6, 5.5, col, o.seed, 5); blob(g, 12, 17, 5, 6, col, o.seed + 1, 5); blob(g, 4, 25, 5, 5, col, o.seed + 2, 4); blob(g, 13, 29, 3.5, 3, col, o.seed + 3, 3);
+    if (o.season < 2) for (let i = 0; i < 7; i++) { const c = [[5, 9], [12, 17], [4, 25]][i % 3]; X(g, c[0] + rng.r(-4, 4), c[1] + rng.r(-4, 4), o.season ? '#c58cff' : '#fff0f6'); }
   });
 
   /* ---------------------------------------------------------------- street furniture */
@@ -299,7 +303,7 @@
       ring(6, P.neonPink); ring(21, P.neonCyan);
     } else if (d === 'industrial') {
       const c = '#6b4a34';
-      if (!lit) { pole(g, 12, 3, 47, c, 3); R(g, 11, 45, 5, 2, sh(c, -0.2)); for (let y = 8; y < 44; y += 9) X(g, 13, y, sh(c, -0.4)); L(g, 14, 9, 21, 6, '#6d7a8c'); L(g, 14, 12, 19, 8, '#465063'); R(g, 19, 5, 7, 3, '#6d7a8c'); R(g, 19, 5, 7, 1, '#9aa6b6'); R(g, 10, 20, 7, 5, '#e3d9c6'); T(g, 'NO', 11, 20, P.red, { sp: 0 }); R(g, 11, 30, 5, 1, '#8a8a90'); }
+      if (!lit) { pole(g, 12, 3, 47, c, 3); R(g, 11, 45, 5, 2, sh(c, -0.2)); for (let y = 8; y < 44; y += 9) X(g, 13, y, sh(c, -0.4)); L(g, 14, 9, 21, 6, '#6d7a8c'); L(g, 14, 12, 19, 8, '#465063'); R(g, 19, 5, 7, 3, '#6d7a8c'); R(g, 19, 5, 7, 1, '#9aa6b6'); R(g, 10, 19, 7, 7, '#e3d9c6'); R(g, 11, 20, 5, 2, P.red); R(g, 11, 23, 5, 1, '#3b3a45'); R(g, 11, 24, 3, 1, '#3b3a45'); R(g, 11, 30, 5, 1, '#8a8a90'); }
       G(20, 8, 5, 1, lit ? '#ffcf8a' : '#d8a060');
     } else if (d === 'intl') {
       const c = '#b03a34';
@@ -364,7 +368,7 @@
   D('mailbox', 13, 20, 6, 18, [-5, -4, 11, 4], { label: 'mailbox', shadow: { x: 1, y: 0, rx: 6, ry: 2 } }, (g) => {
     const c = '#2b4a86', r = rp(c);
     R(g, 2, 16, 2, 2, r[0]); R(g, 9, 16, 2, 2, r[0]); R(g, 1, 5, 11, 12, r[2]); R(g, 1, 5, 1, 12, r[3]); R(g, 11, 5, 1, 12, r[1]); R(g, 2, 2, 9, 3, r[3]); R(g, 3, 1, 7, 1, r[4]); X(g, 1, 4, r[3]); X(g, 11, 4, r[2]);
-    R(g, 2, 6, 9, 3, r[0]); R(g, 3, 6, 7, 1, '#16121f'); R(g, 5, 8, 3, 1, r[4]); R(g, 3, 11, 7, 4, '#e3d9c6'); T(g, 'VP', 4, 11, c, { sp: 0 }); R(g, 1, 16, 11, 1, r[0]);
+    R(g, 2, 6, 9, 3, r[0]); R(g, 3, 6, 7, 1, '#16121f'); R(g, 5, 8, 3, 1, r[4]); R(g, 3, 11, 7, 4, '#e3d9c6'); L(g, 3, 11, 6, 13, r[1]); L(g, 9, 11, 6, 13, r[1]); R(g, 1, 16, 11, 1, r[0]);
   });
   D('trash_can', 13, 18, 6, 16, [-4, -3, 9, 3], { variants: ['mesh', 'green', 'ornate', 'overflow'], label: 'trash can', shadow: { x: 1, y: 0, rx: 5, ry: 1.5 } }, (g, o) => {
     if (o.vn === 'mesh' || o.vn === 'overflow') {
@@ -404,7 +408,7 @@
       R(g, 31, 10, 12, 18, '#2c2a33');
     }
     R(g, 32, 11, 10, 16, lit ? ad : sh(ad, -0.15)); R(g, 32, 11, 10, 5, lit ? sh(ad, 0.35) : sh(ad, 0.1));
-    const t = fit(o.text || 'ZAP!', 10, { sp: 0 }).slice(0, 3); T(g, t, 37 - Math.round(px.textW(t, { sp: 0 }) / 2), 12, '#fff', { sp: 0 }); px.circle(g, 37, 21, 2.6, lit ? '#fff4c8' : '#f6d960'); R(g, 33, 25, 8, 1, '#fff');
+    R(g, 35, 14, 4, 9, lit ? '#ffffff' : '#f4efe6'); R(g, 35, 16, 4, 3, lit ? '#fff4a0' : '#f6d960'); R(g, 35, 13, 4, 1, '#c9d0d8'); X(g, 36, 17, ad); X(g, 37, 16, ad); X(g, 37, 18, ad); R(g, 33, 24, 8, 1, '#fff'); R(g, 34, 26, 6, 1, lit ? '#fff' : sh(ad, 0.4));
     if (lit) R(g, 4, 9, 24, 1, '#eaf4ff');
   }
   D('bus_shelter', 46, 36, 23, 34, [-21, -9, 42, 3], { label: 'bus shelter', tall: true, light: { x: 0, y: -2, r: 26, c: '#dfeaff' }, shadow: { x: 2, y: 0, rx: 22, ry: 3 }, sampleText: 'ZAP!' }, (g, o) => shelter(g, o, false), (g, o) => shelter(g, o, true));
@@ -413,21 +417,23 @@
     R(g, 3, 13, 6, 6, '#e3d9c6'); R(g, 4, 14, 4, 1, '#3b3a45'); R(g, 4, 16, 3, 1, '#3b3a45'); X(g, 4, 17, P.red);
   });
   function bike(g, x, y, c) {
-    const ring = (cx) => { px.circle(g, cx, y + 6, 3.4, '#16121f'); px.circle(g, cx, y + 6, 2.2, 'rgba(0,0,0,0)'); g.clearRect(cx - 2, y + 4, 4, 4); X(g, cx, y + 6, '#8a96a8'); };
-    ring(x + 3); ring(x + 11); L(g, x + 3, y + 6, x + 6, y + 2, c); L(g, x + 6, y + 2, x + 10, y + 2, c); L(g, x + 10, y + 2, x + 11, y + 6, c); L(g, x + 6, y + 2, x + 7, y + 6, c); L(g, x + 7, y + 6, x + 10, y + 2, sh(c, -0.2));
-    R(g, x + 5, y + 1, 3, 1, '#16121f'); R(g, x + 10, y, 2, 1, '#16121f'); X(g, x + 10, y + 1, '#8a96a8');
+    const ring = (cx) => { for (let a = 0; a < 6.283; a += 0.35) X(g, Math.round(cx + Math.cos(a) * 3), Math.round(y + 7 + Math.sin(a) * 3), '#16121f'); X(g, cx, y + 7, '#8a96a8'); };
+    ring(x + 3); ring(x + 12);
+    L(g, x + 3, y + 7, x + 6, y + 3, c); L(g, x + 6, y + 3, x + 11, y + 3, c); L(g, x + 11, y + 2, x + 12, y + 7, c); L(g, x + 6, y + 3, x + 8, y + 7, c); L(g, x + 8, y + 7, x + 11, y + 3, sh(c, -0.25)); L(g, x + 3, y + 7, x + 8, y + 7, sh(c, -0.25));
+    R(g, x + 4, y + 2, 4, 1, '#16121f'); R(g, x + 10, y + 1, 3, 1, '#16121f'); X(g, x + 8, y + 7, '#c9d0d8');
   }
-  D('bike_rack', 34, 20, 17, 18, [-15, -3, 30, 3], { variants: ['empty', 'bikes'], label: 'bike rack' }, (g, o) => {
-    const s = '#9aa6b6';
-    if (o.vn === 'bikes') { bike(g, 3, 5, P.red); bike(g, 18, 6, P.teal); }
-    for (let i = 0; i < 4; i++) { const x = 3 + i * 8; R(g, x, 10, 1, 8, s); R(g, x + 4, 10, 1, 8, sh(s, -0.25)); R(g, x + 1, 9, 3, 1, s); X(g, x, 10, '#dfe6ee'); }
-    R(g, 2, 17, 30, 1, '#5a6474');
+  D('bike_rack', 34, 20, 17, 18, [-15, -3, 30, 3], { variants: ['empty', 'bikes'], ol: false, label: 'bike rack' }, (g, o) => {
+    const s = '#b8c4d0', d = '#5a6474', bikes = o.vn === 'bikes';
+    R(g, 1, 17, 32, 1, 'rgba(20,12,38,0.35)');
+    for (let i = 0; i < 4; i++) { const x = 3 + i * 8; R(g, x, 9, 1, 8, s); R(g, x + 4, 9, 1, 8, d); R(g, x + 1, 8, 3, 1, s); X(g, x, 8, d); X(g, x + 4, 8, d); X(g, x - 1, 16, INK); X(g, x + 5, 16, INK); }
+    R(g, 2, 16, 30, 1, d);
+    if (bikes) { bike(g, 1, 6, P.red); bike(g, 18, 7, P.teal); }
   });
   D('newspaper_box', 34, 19, 17, 17, [-15, -4, 30, 4], { label: 'newspaper boxes', shadow: { x: 1, y: 0, rx: 15, ry: 2 } }, (g) => {
     [[P.red, 'VL'], ['#2b4a86', 'V6'], [P.amber, 'FR']].forEach(([c, t], i) => {
       const x = 2 + i * 10, r = rp(c);
       R(g, x + 1, 14, 1, 3, INK); R(g, x + 7, 14, 1, 3, INK); R(g, x, 2, 9, 12, r[2]); R(g, x, 2, 9, 2, r[3]); R(g, x, 2, 1, 12, r[3]); R(g, x + 8, 3, 1, 11, r[1]);
-      R(g, x + 1, 5, 7, 5, '#16121f'); R(g, x + 2, 6, 5, 4, '#f4efe6'); R(g, x + 2, 6, 5, 1, '#3b3a45'); R(g, x + 3, 8, 3, 1, '#8a8a90'); X(g, x + 7, 11, '#c9d0d8'); T(g, t, x + 1, 11, '#fff', { sp: 0 }); if (i === 2) T(g, t, x + 1, 11, '#3b3a45', { sp: 0 });
+      R(g, x + 1, 5, 7, 5, '#16121f'); R(g, x + 2, 6, 5, 4, '#f4efe6'); R(g, x + 2, 6, 5, 1, '#3b3a45'); R(g, x + 3, 8, 3, 1, '#8a8a90'); R(g, x + 1, 11, 5, 2, '#f4efe6'); R(g, x + 2, 12, 3, 1, r[0]); X(g, x + 7, 11, '#c9d0d8'); X(g, x + 7, 12, INK);
     });
   });
   function booth(g, o, lit) {
@@ -517,9 +523,9 @@
   });
   function atm(g, o, lit) {
     const c = o.c || '#2c5aa0', r = rp(c);
-    if (!lit) { R(g, 1, 4, 14, 22, r[2]); R(g, 1, 4, 1, 22, r[3]); R(g, 14, 4, 1, 22, r[1]); R(g, 0, 25, 16, 2, r[0]); R(g, 1, 1, 14, 3, r[1]); R(g, 3, 15, 10, 5, '#c9d0d8'); for (let y = 16; y < 19; y++) for (let x = 4; x < 10; x += 2) X(g, x, y, '#465063'); R(g, 11, 16, 1, 3, P.green); R(g, 3, 21, 10, 1, INK); R(g, 4, 22, 6, 1, '#f4efe6'); }
-    R(g, 3, 7, 10, 7, lit ? '#8af0ff' : '#3fb6c2'); R(g, 4, 8, 5, 1, '#fff'); R(g, 4, 10, 7, 1, lit ? '#fff' : '#bfeff4'); R(g, 4, 12, 3, 1, lit ? '#fff' : '#bfeff4');
-    R(g, 2, 2, 12, 2, lit ? '#fff6c8' : '#e3d9c6'); T(g, 'ATM', 3, 0, lit ? '#fff' : '#fff', { sp: 0 });
+    if (!lit) { R(g, 1, 8, 14, 18, r[2]); R(g, 1, 8, 1, 18, r[3]); R(g, 14, 8, 1, 18, r[1]); R(g, 0, 25, 16, 2, r[0]); R(g, 1, 1, 14, 7, r[1]); R(g, 1, 1, 14, 1, r[3]); R(g, 3, 17, 10, 4, '#c9d0d8'); for (let y = 18; y < 20; y++) for (let x = 4; x < 10; x += 2) X(g, x, y, '#465063'); R(g, 11, 18, 1, 2, P.green); R(g, 3, 22, 10, 1, INK); R(g, 4, 23, 6, 1, '#f4efe6'); }
+    R(g, 2, 2, 12, 5, lit ? '#fff6c8' : '#e3d9c6'); T(g, 'ATM', 3, 2, r[0]);
+    R(g, 3, 9, 10, 7, lit ? '#8af0ff' : '#3fb6c2'); R(g, 4, 10, 5, 1, '#fff'); R(g, 4, 12, 7, 1, lit ? '#fff' : '#bfeff4'); R(g, 4, 14, 3, 1, lit ? '#fff' : '#bfeff4');
   }
   D('atm_kiosk', 16, 28, 8, 26, [-7, -4, 14, 4], { label: 'ATM', light: { x: 0, y: 2, r: 16, c: '#8af0ff' }, shadow: { x: 2, y: 0, rx: 8, ry: 2 } }, (g, o) => atm(g, o, false), (g, o) => atm(g, o, true));
   function vend(g, o, lit) {
@@ -530,15 +536,41 @@
     for (let row = 0; row < 3; row++) R(g, 2, 12 + row * 3, 9, 1, lit ? '#9ab4c0' : '#6d7a8c');
   }
   D('vending_street', 16, 28, 8, 26, [-7, -4, 14, 4], { variants: ['drinks', 'snacks', 'coffee'], label: 'vending machine', light: { x: 0, y: 2, r: 16, c: '#eaf8ff' }, shadow: { x: 2, y: 0, rx: 8, ry: 2 } }, (g, o) => vend(g, o, false), (g, o) => vend(g, o, true));
+  /* headline that word-wraps / steps down in scale until it fits (wA x hA box centred on cx, top y0); returns height used */
+  function headline(g, txt, cx, y0, wA, hA, col, shc) {
+    const words = String(txt).split(' ');
+    const split = (o2) => { let best = null; for (let i = 1; i < words.length; i++) { const a = words.slice(0, i).join(' '), b = words.slice(i).join(' '), m = Math.max(px.textW(a, o2), px.textW(b, o2)); if (m <= wA && (!best || m < best[2])) best = [a, b, m]; } return best; };
+    for (const sc of [2, 1]) {
+      const o2 = { scale: sc, shadow: sc === 1 ? shc : null }, lh = 5 * sc, gap = sc === 2 ? 2 : 2;
+      if (px.textW(txt, o2) <= wA && hA >= lh) { px.textC(g, txt, cx, y0 + Math.floor((hA - lh) / 2), col, o2); return lh; }
+      const sp = hA >= lh * 2 + gap - 1 ? split(o2) : null;
+      if (sp) { const y = y0 + Math.floor((hA - lh * 2 - gap) / 2); px.textC(g, sp[0], cx, y, col, o2); px.textC(g, sp[1], cx, y + lh + gap, col, o2); return lh * 2 + gap; }
+    }
+    px.textC(g, fit(txt, wA), cx, y0 + Math.floor((hA - 5) / 2), col, { shadow: shc }); return 5;
+  }
   function bboard(g, o, lit) {
-    const c = o.c || '#d1423f', c2 = o.c2 || '#f6d960', parts = String(o.text || 'BUN BARON').split('|');
+    const c = o.c || '#d1423f', c2 = o.c2 || '#f6d960', parts = String(o.text || 'BUN BARON').split('|'), dk = sh(c, -0.5);
     if (!lit) { pole(g, 8, 28, 44, '#5a6474', 3); pole(g, 41, 28, 44, '#5a6474', 3); L(g, 10, 30, 20, 40, '#465063'); L(g, 42, 30, 32, 40, '#465063'); R(g, 0, 1, 52, 28, '#2c2a33'); R(g, 0, 1, 52, 1, '#5a5866'); R(g, 2, 29, 48, 2, '#465063'); for (let x = 3; x < 50; x += 6) X(g, x, 30, '#8a96a8'); for (const x of [10, 26, 42]) { R(g, x - 1, 0, 3, 1, '#8a96a8'); } }
-    const x0 = 2, y0 = 3, w = 48, hh = 24;
+    const x0 = 2, y0 = 3, w = 48, hh = 24, cx = x0 + w / 2;
     R(g, x0, y0, w, hh, c);
-    const big = (t, y, col, sc) => { const o2 = { scale: sc, bold: sc === 1 }; while (sc > 1 && px.textW(t, o2) > w - 4) { o2.scale = --sc; o2.bold = sc === 1; } t = fit(t, w - 4, o2); px.textC(g, t, x0 + w / 2, y, col, Object.assign({ shadow: sh(c, -0.45) }, o2)); return o2.scale; };
-    if (o.v === 0) { R(g, x0, y0 + hh - 6, w, 6, c2); R(g, x0, y0 + hh - 7, w, 1, sh(c, -0.3)); big(parts[0], y0 + 4, '#fff', 2); if (parts[1]) px.textC(g, fit(parts[1], w - 4), x0 + w / 2, y0 + hh - 5, sh(c, -0.5)); else for (let x = x0 + 3; x < x0 + w - 2; x += 5) R(g, x, y0 + hh - 4, 3, 2, sh(c2, -0.25)); }
-    else if (o.v === 1) { for (let y = 0; y < hh; y++) R(g, x0 + w - 20 + Math.round(y * 0.5) - 6, y0 + y, 26 - Math.round(y * 0.5), 1, c2); px.circle(g, x0 + w - 10, y0 + 12, 7, '#fff'); px.circle(g, x0 + w - 10, y0 + 12, 5, c); px.circle(g, x0 + w - 11, y0 + 11, 2, c2); const t = fit(parts[0], 30); T(g, t, x0 + 3, y0 + 5, '#fff', { shadow: sh(c, -0.45), bold: px.textW(t, { bold: true }) < 30 }); if (parts[1]) T(g, fit(parts[1], 28), x0 + 3, y0 + 14, c2); else { R(g, x0 + 3, y0 + 14, 18, 1, c2); R(g, x0 + 3, y0 + 17, 12, 1, c2); } }
-    else { R(g, x0, y0, w, hh, c2); R(g, x0 + 2, y0 + 2, w - 4, hh - 4, c); for (let a = 0; a < 12; a++) L(g, x0 + w / 2, y0 + hh / 2, x0 + w / 2 + Math.cos(a * 0.524) * 30, y0 + hh / 2 + Math.sin(a * 0.524) * 16, sh(c, a % 2 ? 0.14 : -0.1)); R(g, x0, y0, w, 2, c2); R(g, x0, y0 + hh - 2, w, 2, c2); R(g, x0, y0, 2, hh, c2); R(g, x0 + w - 2, y0, 2, hh, c2); const s = big(parts[0], y0 + (parts[1] ? 4 : 7), '#fff', 2); if (parts[1]) px.textC(g, fit(parts[1], w - 6), x0 + w / 2, y0 + 16, c2); }
+    if (o.v === 0) {
+      R(g, x0, y0 + hh - 7, w, 7, c2); R(g, x0, y0 + hh - 8, w, 1, dk);
+      const one = px.textW(parts[0], { scale: 2 }) <= w - 4;
+      if (one) { headline(g, parts[0], cx, y0 + 1, w - 4, 15, '#fff', dk); if (parts[1]) px.textC(g, fit(parts[1], w - 4), cx, y0 + hh - 6, dk); else for (let x = x0 + 3; x < x0 + w - 2; x += 5) R(g, x, y0 + hh - 5, 3, 2, sh(c2, -0.25)); }
+      else { R(g, x0, y0 + hh - 8, w, 8, c); R(g, x0, y0 + hh - 2, w, 2, c2); headline(g, parts[0], cx, y0 + 1, w - 4, hh - 3, '#fff', dk); }
+    } else if (o.v === 1) {
+      for (let y = 0; y < hh; y++) R(g, x0 + w - 20 + Math.round(y * 0.5) - 6, y0 + y, 26 - Math.round(y * 0.5), 1, c2);
+      px.circle(g, x0 + w - 10, y0 + 12, 7, '#fff'); px.circle(g, x0 + w - 10, y0 + 12, 5, c); px.circle(g, x0 + w - 11, y0 + 11, 2, c2);
+      const used = headline(g, parts[0], x0 + 15, y0 + 2, 27, parts[1] ? 12 : 20, '#fff', dk);
+      if (parts[1]) { let ws = parts[1].split(' '); while (ws.length > 1 && px.textW(ws.join(' ')) > 27) ws.pop(); T(g, fit(ws.join(' '), 27), x0 + 2, y0 + 17, c2); }
+    } else {
+      R(g, x0, y0, w, hh, c2); R(g, x0 + 2, y0 + 2, w - 4, hh - 4, c);
+      for (let a = 0; a < 12; a++) L(g, cx, y0 + hh / 2, cx + Math.cos(a * 0.524) * 30, y0 + hh / 2 + Math.sin(a * 0.524) * 16, sh(c, a % 2 ? 0.14 : -0.1));
+      R(g, x0, y0, w, 2, c2); R(g, x0, y0 + hh - 2, w, 2, c2); R(g, x0, y0, 2, hh, c2); R(g, x0 + w - 2, y0, 2, hh, c2);
+      const one = px.textW(parts[0], { scale: 2 }) <= w - 8;
+      if (one && parts[1]) { headline(g, parts[0], cx, y0 + 3, w - 8, 10, '#fff', dk); px.textC(g, fit(parts[1], w - 8), cx, y0 + 15, c2, { shadow: dk }); }
+      else headline(g, parts[0], cx, y0 + 1, w - 6, hh - 2, '#fff', dk);
+    }
     if (lit) { g.globalCompositeOperation = 'destination-in'; g.fillStyle = 'rgba(0,0,0,0.78)'; g.fillRect(0, 0, 52, 46); g.globalCompositeOperation = 'source-over'; for (const x of [10, 26, 42]) R(g, x - 1, 1, 3, 1, '#fff6c8'); }
   }
   D('billboard_small', 52, 46, 26, 44, [-19, -3, 38, 3], { variants: 3, label: 'billboard', tall: true, sampleText: 'BUN BARON|EAT LIKE ROYALTY', light: { x: 0, y: -4, r: 30, c: '#fff0d0' }, shadow: { x: 3, y: 0, rx: 22, ry: 2.5 } }, (g, o) => bboard(g, o, false), (g, o) => bboard(g, o, true));
@@ -807,10 +839,10 @@
     R(g, 0, 6, 32, 1, s); R(g, 0, 22, 32, 1, s); R(g, 0, 40, 32, 1, d); L(g, 2, 33, 14, 47, d); L(g, 17, 47, 29, 33, d); L(g, 2, 17, 14, 29, d); R(g, 0, 10, 32, 1, P.amber);
     for (const [x, y] of [[0, 6], [15, 22], [30, 14], [15, 40]]) R(g, x, y - 1, 2, 3, P.red);
   });
-  D('crane_base', 96, 96, 48, 94, [-9, -8, 18, 8], { variants: ['mast', 'jib'], tall: true, label: 'tower crane', halo: { x: 0, y: -90, r: 8, c: '#ff4444' } }, (g, o) => {
+  D('crane_base', 96, 96, 48, 94, [-9, -8, 18, 8], { variants: ['mast', 'jib'], tall: true, label: 'tower crane', halo: (o) => (o.vn === 'jib' ? { x: 0, y: -93, r: 8, c: '#ff4444' } : null) }, (g, o) => {
     const y = P.amber, d = sh(P.amber, -0.3), l = sh(P.amber, 0.3);
     const lattice = (x, y0, y1) => { R(g, x, y0, 2, y1 - y0, y); R(g, x + 12, y0, 2, y1 - y0, d); R(g, x, y0, 1, y1 - y0, l); for (let yy = y0; yy < y1; yy += 8) { R(g, x, yy, 14, 1, d); L(g, x + 1, yy, x + 12, Math.min(y1, yy + 8), y); L(g, x + 12, yy, x + 1, Math.min(y1, yy + 8), d); } };
-    if (o.vn === 'mast') { lattice(41, 0, 86); box3(g, 34, 84, 28, 3, 8, '#a8a49c'); for (const x of [36, 58]) R(g, x, 86, 2, 2, '#465063'); R(g, 43, 60, 10, 6, '#f4efe6'); T(g, 'SPT', 44, 61, P.red, { sp: 0 }); return; }
+    if (o.vn === 'mast') { lattice(41, 0, 86); box3(g, 34, 84, 28, 3, 8, '#a8a49c'); for (const x of [36, 58]) R(g, x, 86, 2, 2, '#465063'); R(g, 41, 59, 14, 7, '#f4efe6'); R(g, 41, 59, 14, 1, '#fff'); T(g, 'SPT', 43, 60, P.red); return; }
     lattice(41, 34, 96);
     /* jib + counter-jib */
     R(g, 4, 20, 90, 2, y); R(g, 4, 20, 90, 1, l); R(g, 48, 14, 46, 1, d); for (let x = 48; x < 94; x += 6) { L(g, x, 14, x + 3, 20, d); L(g, x + 3, 20, x + 6, 14, y); }
@@ -818,7 +850,7 @@
     /* apex + ties */
     L(g, 47, 20, 48, 2, y); L(g, 49, 20, 48, 2, d); L(g, 48, 3, 90, 19, '#465063'); L(g, 48, 3, 8, 19, '#465063'); R(g, 47, 1, 3, 2, '#3b3a45');
     /* cab */
-    R(g, 38, 22, 20, 12, '#f4efe6'); R(g, 38, 22, 20, 2, l); R(g, 50, 25, 7, 6, '#5d86a8'); R(g, 50, 25, 7, 1, '#9cc4dc'); R(g, 40, 26, 8, 1, P.red); T(g, 'SPIRE', 39, 28, '#3b3a45', { sp: 0 }); R(g, 38, 33, 20, 1, '#8a867e');
+    R(g, 38, 22, 20, 12, '#f4efe6'); R(g, 38, 22, 20, 2, l); R(g, 50, 25, 7, 6, '#5d86a8'); R(g, 50, 25, 7, 1, '#9cc4dc'); R(g, 40, 25, 8, 2, P.red); R(g, 40, 29, 8, 1, '#8a867e'); R(g, 40, 31, 5, 1, '#8a867e'); R(g, 38, 33, 20, 1, '#8a867e');
     /* trolley + hook */
     R(g, 74, 22, 6, 2, '#3b3a45'); R(g, 77, 24, 1, 30, '#2c2a33'); R(g, 75, 54, 5, 3, P.amber); R(g, 77, 57, 1, 3, '#3b3a45'); X(g, 76, 60, '#3b3a45'); X(g, 75, 59, '#3b3a45');
   }, (g, o) => { if (o.vn === 'jib') { R(g, 47, 0, 3, 2, P.neonRed); X(g, 48, 0, '#fff'); R(g, 93, 19, 2, 2, P.neonRed); } });
@@ -883,10 +915,14 @@
   });
   function waterline(g, x, y, w, f) { for (let i = 0; i < w; i += 3) R(g, x + i + ((f + i / 3) % 2), y, 2, 1, 'rgba(207,234,255,0.7)'); }
   D('boat_small', 30, 19, 15, 15, [-14, -7, 28, 8], { variants: ['wood', 'white', 'red'], frames: 2, fps: 1.5, label: 'dinghy' }, (g, o) => {
-    const b = o.frame, c = ['#a67444', '#e8e4da', P.red][o.v], r = rp(c), y = 3 + b;
-    for (let i = 0; i < 10; i++) { const ins = i < 2 ? 3 - i : i > 7 ? i - 7 : 0, nose = i < 5 ? 4 - Math.abs(i - 3) : 1; R(g, 2 + ins, y + i, 22 - ins + nose + (i > 2 && i < 7 ? 2 : 0), 1, i > 6 ? r[1] : r[2]); }
-    R(g, 4, y + 1, 19, 6, '#4a3226'); R(g, 4, y + 1, 19, 1, r[3]); R(g, 3, y + 7, 22, 1, r[3]); R(g, 8, y + 1, 3, 6, r[3]); R(g, 16, y + 1, 3, 6, r[3]); R(g, 8, y + 6, 3, 1, r[1]); R(g, 16, y + 6, 3, 1, r[1]);
-    L(g, 5, y + 3, 22, y + 5, '#d8b47a'); R(g, 22, y + 4, 3, 2, '#d8b47a'); R(g, 0, y + 2, 3, 5, '#3b3a45'); R(g, 0, y + 2, 3, 1, '#8a8a90'); X(g, 1, y + 4, P.red);
+    const b = o.frame, c = ['#a67444', '#e8e4da', P.red][o.v], r = rp(c), y = 3 + b, floor = o.v ? '#c9a86a' : '#7a5234', plank = o.v ? '#e8c88a' : '#c99a5e';
+    const rows = [[4, 22], [3, 25], [2, 27], [2, 28], [2, 28], [2, 27], [3, 25], [4, 22]];
+    rows.forEach(([a, e], i) => { R(g, a, y + i, e - a + 1, 1, i === 0 ? r[4] : i === 7 ? r[2] : r[3]); if (i > 0 && i < 7) R(g, a + 1, y + i, e - a - 2, 1, i === 1 ? sh(floor, -0.2) : floor); });
+    for (const x of [9, 17]) { R(g, x, y + 1, 3, 6, plank); R(g, x + 2, y + 1, 1, 6, sh(plank, -0.2)); }
+    R(g, 23, y + 2, 2, 4, plank); X(g, 27, y + 3, r[4]); X(g, 27, y + 4, r[4]);
+    R(g, 4, y + 8, 19, 1, r[2]); R(g, 5, y + 9, 16, 1, r[1]); R(g, 23, y + 8, 3, 1, r[1]); R(g, 4, y + 8, 19, 1, o.v === 1 ? '#2b4a86' : r[2]);
+    L(g, 5, y + 5, 14, y + 5, '#e8d8b0'); R(g, 14, y + 5, 3, 1, '#f4efe6');
+    R(g, 0, y + 3, 3, 3, '#3b3a45'); X(g, 0, y + 3, '#8a8a90'); X(g, 1, y + 4, P.red);
     waterline(g, 2, y + 11, 26, b);
   });
   D('boat_sail', 46, 62, 23, 55, [-21, -8, 42, 9], { variants: 2, frames: 2, fps: 1.5, tall: true, label: 'sailboat' }, (g, o) => {
@@ -908,7 +944,7 @@
       R(g, 20, y - 17, 26, 8, '#f8f6f0'); R(g, 20, y - 17, 26, 2, '#fff'); L(g, 46, y - 17, 51, y - 9, '#e8e4da'); R(g, 18, y - 9, 34, 1, '#b8b4aa');
       R(g, 26, y - 22, 12, 2, '#e8e4da'); R(g, 27, y - 20, 1, 3, '#b8c4d0'); R(g, 36, y - 20, 1, 3, '#b8c4d0'); R(g, 31, y - 25, 2, 3, '#3b3a45'); px.circle(g, 32, y - 26, 1.6, '#e8e4da');
       R(g, 5, y - 3, 6, 3, P.teal); R(g, 5, y - 3, 6, 1, '#8ed6b8'); R(g, 3, y - 5, 1, 6, '#b8c4d0'); R(g, 3, y - 8, 4, 3, P.red); R(g, 64, y - 2, 8, 1, '#b8c4d0'); for (let x = 64; x < 74; x += 3) R(g, x, y - 2, 1, 3, '#b8c4d0');
-      T(g, 'AURELIA', 30, y + 4, navy, { sp: 0 }); waterline(g, 4, y + 17, 76, b);
+      T(g, 'AURELIA', 26, y + 4, navy); waterline(g, 4, y + 17, 76, b);
     }
     const win = lit ? '#ffe9a8' : '#2b4a70';
     for (let x = 15; x < 54; x += 7) { R(g, x, y - 6, 5, 4, win); if (!lit) R(g, x, y - 6, 5, 1, '#6a94b8'); }

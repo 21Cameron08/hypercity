@@ -57,7 +57,7 @@
       }
       case 'card': { R(g, x, yb - 3, 2, 3, c); X(g, x + 1, yb - 3, P.white); X(g, x, yb - 1, sh(c, -0.3)); return 3; }
       case 'filter': { R(g, x, yb - 4, 3, 4, c); HL(g, x, yb - 4, 3, DARK); X(g, x, yb - 3, sh(c, 0.4)); HL(g, x, yb - 1, 3, sh(c, -0.3)); return 4; }
-      case 'disc': { R(g, x, yb - 4, 4, 4, P.silver); X(g, x, yb - 4, 'rgba(0,0,0,0)'); R(g, x + 1, yb - 3, 2, 2, STEELD); X(g, x + 1, yb - 3, DARK); return 5; }
+      case 'disc': { R(g, x, yb - 4, 4, 4, P.silver); R(g, x + 1, yb - 3, 2, 2, STEELD); X(g, x + 1, yb - 3, DARK); return 5; }
       case 'hat': { HL(g, x, yb - 1, 5, sh(c, -0.25)); R(g, x + 1, yb - 3, 3, 2, c); X(g, x + 1, yb - 3, sh(c, 0.35)); return 6; }
     }
     return 3;
@@ -152,26 +152,36 @@
     }
   });
 
+  const GARMV = ['mixed', 'denim', 'pastel', 'neutral', 'warm'];
   const GARM = [[P.red, P.blue, P.amber, P.green, P.pink, P.cream, P.purple], ['#2b3550', '#3d4f7a', '#22202c', '#4a4e62', '#5a6b8a'], [P.rose, P.mint, '#f3e3b3', '#c6b8f0', P.sky], ['#1d1b26', '#c9a878', '#f0ece2', '#6b4a34', '#8a8a90'], [P.red, P.redD, P.orange, P.magenta, P.amber]];
   D('rack_clothes', {
-    w: 2, d: 1, rise: 14, label: 'Clothes rack', variants: ['mixed', 'denim', 'pastel', 'neutral', 'warm'],
+    w: 2, d: 1, rise: 14, label: 'Clothes rack', variants: GARMV,
     draw(g, o, W, H) {
-      const pal = GARM[vi(o, GARM)];
-      R(g, 2, H - 3, 5, 2, STEELD); R(g, W - 7, H - 3, 5, 2, STEELD);
-      post(g, 4, 4, H - 7, STEEL, 1); post(g, W - 5, 4, H - 7, STEEL, 1);
-      for (let cx = 6, i = 0; cx < W - 7; cx += 3, i++) {
-        const c = pk(pal, i, vi(o, GARM) + 3), len = 11 + Math.floor(rnd(i, 7, 2) * 7);
-        R(g, cx, 7, 3, len, sh(c, -0.5)); R(g, cx, 7, 2, len - 1, c); VL(g, cx, 7, len - 1, sh(c, 0.28)); X(g, cx + 1, 6, sh(c, -0.5)); X(g, cx + 1, 4, CHROME);
-        if (rnd(i, 3, 3) > 0.6) X(g, cx + 1, 7 + len - 1, P.white);
+      const vv = vi(o, GARMV), pal = GARM[vv];
+      R(g, 0, H - 3, 6, 2, STEELD); HL(g, 0, H - 3, 6, STEEL); R(g, W - 6, H - 3, 6, 2, STEELD); HL(g, W - 6, H - 3, 6, STEEL);
+      post(g, 2, 3, H - 6, STEEL, 2); post(g, W - 4, 3, H - 6, STEEL, 2);
+      HL(g, 2, 3, W - 4, sh(STEEL, -0.45)); HL(g, 2, 4, W - 4, CHROME); HL(g, 2, 5, W - 4, STEELD);
+      for (let i = 0; i < 6; i++) {
+        const x = 4 + i * 4, c = pk(pal, i, vv + 3), r = rnd(i, vv, 17), ol = sh(c, -0.55), hi = sh(c, 0.3), lo = sh(c, -0.25);
+        const kind = r < 0.34 ? 'tee' : r < 0.6 ? 'coat' : r < 0.82 ? 'dress' : 'pants', L = kind === 'tee' ? 11 : kind === 'coat' ? 17 : kind === 'dress' ? 15 : 16, sl = kind === 'tee' ? 4 : kind === 'coat' ? 9 : 0;
+        X(g, x + 2, 3, '#16141d'); X(g, x + 3, 4, '#16141d'); HL(g, x + 1, 6, 4, '#16141d');
+        if (kind === 'pants') { R(g, x, 7, 6, L, ol); R(g, x + 1, 7, 4, L - 1, c); VL(g, x + 1, 7, L - 1, hi); VL(g, x + 3, 10, L - 4, lo); HL(g, x + 1, 7, 4, P.goldD); HL(g, x + 1, 8, 4, lo); continue; }
+        R(g, x, 7, 6, sl || 2, ol); R(g, x, 7, 5, L, ol);
+        if (kind === 'dress') R(g, x, 7 + L - 5, 7, 5, ol);
+        R(g, x + 1, 7, 4, L - 1, c); if (sl) { R(g, x, 8, 1, sl - 2, lo); R(g, x + 5, 8, 1, sl - 2, lo); }
+        if (kind === 'dress') { R(g, x + 1, 7 + L - 5, 5, 4, c); HL(g, x + 1, 7 + L - 6, 4, lo); VL(g, x + 5, 7 + L - 5, 4, lo); }
+        VL(g, x + 1, 7, L - 1, hi); VL(g, x + 4, 8, L - 2, lo); HL(g, x + 2, 7, 2, ol);
+        if (kind === 'coat') { VL(g, x + 3, 9, L - 4, ol); X(g, x + 2, 11, P.gold); X(g, x + 2, 14, P.gold); }
+        if (kind === 'tee' && r < 0.2) R(g, x + 2, 10, 2, 2, '#f6f2ea');
+        if (rnd(i, 3, vv) > 0.55) X(g, x + 4, 7 + L - 2, '#f6f2ea');
       }
-      HL(g, 3, 5, W - 6, CHROME); HL(g, 3, 4, W - 6, sh(STEEL, -0.4)); HL(g, 3, 6, W - 6, 'rgba(12,8,24,0.4)');
       gsh(g, 2, W - 4, H);
     }
   });
   D('mannequin', {
     w: 1, d: 1, rise: 12, label: 'Mannequin', variants: ['torso', 'full'],
     draw(g, o, W, H) {
-      const c = o.c || P.blue, c2 = o.c2 || '#2b3550', full = vi(o, [0, 1]) === 1, sk = '#e6dccb';
+      const c = o.c || P.blue, c2 = o.c2 || '#2b3550', full = vi(o, ['torso', 'full']) === 1, sk = '#e6dccb';
       outlined(g, W, H, sh(c, -0.6), (t) => {
         px.ellipse(t, 8, H - 3, 4.5, 1.6, STEELD); HL(t, 5, H - 4, 5, STEEL);
         if (full) { R(t, 5, 18, 3, 7, c2); R(t, 9, 18, 3, 7, c2); VL(t, 5, 18, 7, sh(c2, 0.25)); VL(t, 11, 18, 7, sh(c2, -0.3)); R(t, 5, 24, 3, 1, sk); R(t, 9, 24, 3, 1, sk); }
@@ -232,7 +242,7 @@
       const k = vn(o, DT), col = o.c || (k === 'clothes' ? P.woodL : k === 'sneakers' ? '#e4e2dc' : '#eceae4');
       table(g, 0, H - 1, W, 9, 9, col);
       const pal = k === 'clothes' ? SHELF.clothes[2] : k === 'sneakers' ? SHELF.shoes[2] : [P.cyan, P.sky, P.pink, P.mint, P.amber];
-      for (let j = 0; j < 2; j++) for (let cx = 2 + j * 2, i = 0; cx < W - 7; cx += 7, i++) lay(g, k, cx, H - 18 + j * 4 + (k === 'laptops' ? 1 : 0), rnd(i, j, 4), pk(pal, i + j * 5, 6));
+      for (let j = 0; j < 2; j++) for (let cx = 2 + j * 2, i = 0; cx < W - 7; cx += 7, i++) { const cc = pk(pal, i + j * 5, 6); if (k === 'sneakers') { R(g, cx, H - 15 + j * 4, 6, 1, 'rgba(12,8,24,0.25)'); item(g, 'shoe', cx, H - 15 + j * 4, 3, cc, 0); } else lay(g, k, cx, H - 18 + j * 4 + (k === 'laptops' ? 1 : 0), rnd(i, j, 4), cc); }
     },
     glow(g, o, W, H) { const k = vn(o, DT); if (k !== 'phones' && k !== 'laptops') return; for (let j = 0; j < 2; j++) for (let cx = 2 + j * 2; cx < W - 7; cx += 7) k === 'phones' ? wash(g, cx, H - 18 + j * 4, 3, 3, '#bfeaff', 0.7) : wash(g, cx + 1, H - 17 + j * 4, 3, 1, '#bfeaff', 0.8); }
   });
@@ -364,7 +374,7 @@
         for (let cx = x + (t % 2), i = 0; cx + 5 <= x + w; cx += 6, i++) {
           const c = pk(pal, i, t + 50 + vi(o, DELI));
           if (k === 'fish') { R(g2, cx, yb - 2, 4, 2, c); X(g2, cx + 4, yb - 3, c); X(g2, cx + 4, yb - 1, c); X(g2, cx, yb - 2, DARK); HL(g2, cx + 1, yb - 2, 2, sh(c, 0.4)); }
-          else if (k === 'cheese') { R(g2, cx, yb - 3, 5, 3, c); X(g2, cx, yb - 3, 'rgba(0,0,0,0)'); HL(g2, cx + 1, yb - 3, 4, sh(c, 0.4)); X(g2, cx + 2, yb - 2, sh(c, -0.3)); X(g2, cx + 4, yb - 1, sh(c, -0.3)); }
+          else if (k === 'cheese') { R(g2, cx, yb - 3, 5, 3, c); HL(g2, cx + 1, yb - 3, 4, sh(c, 0.4)); X(g2, cx + 2, yb - 2, sh(c, -0.3)); X(g2, cx + 4, yb - 1, sh(c, -0.3)); }
           else { R(g2, cx, yb - 2, 5, 2, c); HL(g2, cx, yb - 3, 4, sh(c, 0.3)); X(g2, cx + 1, yb - 2, '#fff0f0'); X(g2, cx + 3, yb - 1, '#fff0f0'); }
         }
       });
@@ -570,7 +580,7 @@
   D('queue_post', {
     w: 1, d: 1, rise: 8, label: 'Queue post', variants: ['right', 'left', 'end'],
     draw(g, o, W, H) {
-      const k = vi(o, [0, 1, 2]), c = o.c || P.blue;
+      const k = vi(o, ['right', 'left', 'end']), c = o.c || P.blue;
       if (k === 0) { R(g, 8, 9, 8, 2, c); HL(g, 8, 9, 8, sh(c, 0.35)); HL(g, 8, 11, 8, 'rgba(12,8,24,0.4)'); }
       if (k === 1) { R(g, 0, 9, 8, 2, c); HL(g, 0, 9, 8, sh(c, 0.35)); HL(g, 0, 11, 8, 'rgba(12,8,24,0.4)'); }
       brassPost(g, 7, H, '#3a3d4c'); R(g, 6, 7, 4, 2, CHROME); R(g, 7, 6, 2, 1, CHROME);
@@ -579,8 +589,8 @@
   });
   D('sign_open', {
     w: 1, wall: true, rise: 12, frames: 2, fps: 1.2, label: 'Open sign', light: { x: 8, y: 6, r: 14, c: P.neonRed },
-    draw(g, o, W, H) { R(g, 0, 0, 16, 12, '#0f0e14'); R(g, 1, 1, 14, 10, '#1b1a26'); px.frame(g, 1, 1, 14, 10, o.frame ? '#1f5a66' : P.neonCyan); X(g, 1, 1, '#1b1a26'); X(g, 14, 1, '#1b1a26'); X(g, 1, 10, '#1b1a26'); X(g, 14, 10, '#1b1a26'); px.text(g, 'OPEN', 1, 4, o.c || P.neonRed, { sp: 0 }); VL(g, 4, 0, 1, STEELD); VL(g, 11, 0, 1, STEELD); },
-    glow(g, o) { if (!o.frame) { px.frame(g, 1, 1, 14, 10, P.neonCyan); g.clearRect(1, 1, 1, 1); g.clearRect(14, 1, 1, 1); g.clearRect(1, 10, 1, 1); g.clearRect(14, 10, 1, 1); } px.text(g, 'OPEN', 1, 4, o.c || P.neonRed, { sp: 0 }); }
+    draw(g, o) { const tube = o.frame ? '#1f5a66' : P.neonCyan; R(g, 0, 0, 16, 12, '#0f0e14'); R(g, 1, 1, 14, 10, '#1b1a26'); HL(g, 2, 1, 12, tube); HL(g, 2, 10, 12, tube); px.text(g, 'OPEN', 1, 3, o.c || P.neonRed); VL(g, 4, 0, 1, STEELD); VL(g, 11, 0, 1, STEELD); },
+    glow(g, o) { if (!o.frame) { HL(g, 2, 1, 12, P.neonCyan); HL(g, 2, 10, 12, P.neonCyan); } px.text(g, 'OPEN', 1, 3, o.c || P.neonRed); }
   });
   D('luggage_cart', {
     w: 1, d: 1, rise: 14, label: 'Luggage cart',
@@ -604,7 +614,7 @@
       const c = o.c || '#cdbfa8', iron = '#2a2833';
       px.ellipse(g, 8, H - 2.5, 4.5, 1.6, iron); HL(g, 5, H - 4, 6, '#4a4e62'); R(g, 7, 10, 2, 8, iron); VL(g, 7, 10, 8, '#4a4e62');
       outlined(g, W, H, sh(c, -0.6), (t) => { px.ellipse(t, 8, 8, 6.6, 3.6, sh(c, -0.3)); px.ellipse(t, 8, 6.5, 6.6, 3.6, c); px.ellipse(t, 7, 5.6, 4, 1.6, sh(c, 0.22)); });
-      R(g, 4, 5, 3, 2, '#f6f2ea'); X(g, 5, 5, '#4a2e1e'); X(g, 7, 6, '#f6f2ea'); plate(g, 11, 7.5, P.amber);
+      px.ellipse(g, 5.5, 7.4, 2.4, 1.2, '#b8b2a6'); R(g, 4, 5, 3, 2, '#f6f2ea'); HL(g, 4, 5, 3, '#4a2e1e'); X(g, 7, 6, '#f6f2ea'); R(g, 10, 5, 2, 3, P.glassL); X(g, 10, 5, '#ffffff'); VL(g, 11, 2, 3, P.green); R(g, 10, 1, 2, 2, P.red); X(g, 10, 1, P.rose); X(g, 12, 3, P.leaf);
       gsh(g, 4, 8, H);
     }
   });
@@ -878,7 +888,7 @@
       R(g, 0, 16, W, 5, '#3d4152'); R(g, 0, 16, W, 3, CHROME); HL(g, 0, 18, W, STEEL); HL(g, 0, 21, W, 'rgba(12,8,24,0.3)');
       const fd = [P.red, P.amber, P.leaf]; for (let i = 0; i < 3; i++) { const cx = 7 + i * 9; px.ellipse(g, cx, 15.6, 3, 1.4, '#b8b2a6'); px.ellipse(g, cx, 15, 2.8, 1.2, '#fffdf6'); HL(g, cx - 1, 14, 2, fd[i]); X(g, cx + 1, 15, fd[(i + 1) % 3]); }
     },
-    glow(g) { for (const x of [7, 16, 25]) { HL(g, x - 1, 6, 3, '#ffd080'); for (let y = 7; y < 16; y++) wash(g, x - 1 - Math.floor((y - 7) / 4), y, 3 + 2 * Math.floor((y - 7) / 4), 1, '#ff9a40', 0.3 - (y - 7) * 0.02); } }
+    glow(g) { for (const x of [7, 16, 25]) { HL(g, x - 1, 6, 3, '#ffd080'); for (let y = 7; y < 16; y++) wash(g, x - 1 - Math.floor((y - 7) / 3), y, 3 + 2 * Math.floor((y - 7) / 3), 1, '#ffb060', 0.16 - (y - 7) * 0.012); } }
   });
 
   /* ================= NIGHTLIFE & LEISURE ================= */
@@ -960,22 +970,23 @@
   });
   const SYM = { cherry: (g, x, y) => { X(g, x + 1, y, P.leaf); R(g, x, y + 1, 1, 2, P.red); R(g, x + 2, y + 1, 1, 2, P.red); }, seven: (g, x, y) => { HL(g, x, y, 3, P.red); X(g, x + 2, y + 1, P.red); X(g, x + 1, y + 2, P.red); X(g, x + 1, y + 3, P.red); }, bar: (g, x, y) => { R(g, x, y + 1, 3, 2, '#16141d'); }, bell: (g, x, y) => { X(g, x + 1, y, P.gold); R(g, x, y + 1, 3, 2, P.gold); X(g, x + 1, y + 3, P.goldD); }, gem: (g, x, y) => { HL(g, x, y + 1, 3, P.cyan); X(g, x + 1, y, P.cyan); X(g, x + 1, y + 2, P.blue); } };
   const SYMK = ['cherry', 'seven', 'bar', 'bell', 'gem'];
+  const SLOTV = ['red', 'violet', 'green', 'blue'];
   const SLOT = [['#b8243a', P.gold], ['#5a2f9a', P.neonCyan], ['#1f6b4a', P.gold], ['#2b4a9a', P.neonPink]];
   D('slot_machine', {
-    w: 1, d: 1, rise: 16, frames: 3, fps: 5, label: 'Slot machine', variants: ['red', 'violet', 'green', 'blue'],
-    light(o) { return { x: 7, y: 10, r: 14, c: SLOT[vi(o, SLOT)][1] }; },
+    w: 1, d: 1, rise: 16, frames: 3, fps: 5, label: 'Slot machine', variants: SLOTV,
+    light(o) { return { x: 7, y: 10, r: 14, c: SLOT[vi(o, SLOTV)][1] }; },
     draw(g, o, W, H) {
-      const s = SLOT[vi(o, SLOT)], c = s[0], a = s[1], by = H - 1, dp = 6, z = H - 2 - dp, fy = by - z;
+      const s = SLOT[vi(o, SLOTV)], c = s[0], a = s[1], by = H - 1, dp = 6, z = H - 2 - dp, fy = by - z;
       VL(g, 14, fy + 7, 8, STEEL); R(g, 13, fy + 5, 3, 3, '#16141d'); R(g, 14, fy + 5, 2, 2, P.red); X(g, 14, fy + 5, '#ff9a9a');
       block(g, 0, by, 14, dp, z, c);
       R(g, 1, fy + 1, 12, 6, '#16141d'); px.text(g, '777', 2, fy + 2, a); 
       R(g, 1, fy + 8, 12, 7, P.gold); R(g, 2, fy + 9, 10, 5, '#f6f2ea'); VL(g, 5, fy + 9, 5, '#b8b2a6'); VL(g, 8, fy + 9, 5, '#b8b2a6');
-      for (let i = 0; i < 3; i++) SYM[SYMK[(i * 2 + o.frame * (i + 1) + vi(o, SLOT)) % 5]](g, 2 + i * 3, fy + 9 + (o.frame === 1 && i === 1 ? 1 : 0));
+      for (let i = 0; i < 3; i++) SYM[SYMK[(i * 2 + o.frame * (i + 1) + vi(o, SLOTV)) % 5]](g, 2 + i * 3, fy + 9 + (o.frame === 1 && i === 1 ? 1 : 0));
       R(g, 1, fy + 16, 12, 3, sh(c, 0.25)); for (let i = 0; i < 3; i++) R(g, 3 + i * 3, fy + 17, 2, 1, [P.neonLime, P.neonAmber, P.neonRed][i]);
       R(g, 3, by - 5, 8, 3, '#0f0e14'); HL(g, 2, by - 2, 10, STEEL); X(g, 5, by - 3, P.gold); X(g, 7, by - 3, P.gold);
       gsh(g, 0, 15, H);
     },
-    glow(g, o, W, H) { const s = SLOT[vi(o, SLOT)], fy = 7; px.text(g, '777', 2, fy + 2, s[1]); wash(g, 2, fy + 9, 10, 5, '#fff8e0', 0.5); for (let i = 0; i < 3; i++) R(g, 3 + i * 3, fy + 17, 2, 1, [P.neonLime, P.neonAmber, P.neonRed][i]); }
+    glow(g, o, W, H) { const s = SLOT[vi(o, SLOTV)], fy = 7; px.text(g, '777', 2, fy + 2, s[1]); wash(g, 2, fy + 9, 10, 5, '#fff8e0', 0.5); for (let i = 0; i < 3; i++) R(g, 3 + i * 3, fy + 17, 2, 1, [P.neonLime, P.neonAmber, P.neonRed][i]); }
   });
   const chips = (g, x, y, n, c) => { for (let i = 0; i < n; i++) { HL(g, x, y - i, 2, i % 2 ? '#f6f2ea' : c); } };
   const cardp = (g, x, y, red) => { R(g, x, y, 2, 3, '#fffdf6'); X(g, x, y + 1, red ? P.red : '#16141d'); };
@@ -1003,7 +1014,7 @@
   D('poker_table', {
     w: 3, d: 2, rise: 2, label: 'Poker table', variants: ['green', 'blue', 'red'],
     draw(g, o, W, H) {
-      const felt = o.c || ['#1f7a4c', '#255a9a', '#8f2b3a'][vi(o, [0, 1, 2])], wood = '#5a3423', rail = '#2a1c16', by = H - 1;
+      const felt = o.c || ['#1f7a4c', '#255a9a', '#8f2b3a'][vi(o, ['green', 'blue', 'red'])], wood = '#5a3423', rail = '#2a1c16', by = H - 1;
       for (const x of [10, 33]) { R(g, x, 20, 6, by - 21, sh(wood, -0.3)); VL(g, x, 20, by - 21, wood); R(g, x - 2, by - 2, 10, 2, sh(wood, -0.45)); HL(g, x - 2, by - 2, 10, wood); R(g, x - 2, by, 10, 1, SH); }
       outlined(g, W, H, '#140c0a', (t) => { px.ellipse(t, 24, 14.5, 23.4, 10.4, sh(wood, -0.2)); px.ellipse(t, 24, 11, 23.4, 10.4, rail); px.ellipse(t, 24, 10.4, 22, 9.2, '#4a352a'); px.ellipse(t, 24, 11, 20.4, 8, rail); px.ellipse(t, 24, 11, 19.6, 7.4, felt); });
       px.ellipse(g, 24, 11, 14, 4.6, sh(felt, 0.12)); px.ellipse(g, 24, 11, 13, 3.8, felt);
@@ -1054,7 +1065,7 @@
   D('cinema_seats', {
     w: 2, d: 1, rise: 8, scalable: true, label: 'Cinema seats', variants: ['back', 'front'],
     draw(g, o, W, H) {
-      const c = o.c || '#a8243a', by = H - 1, front = vi(o, [0, 1]) === 1, ol = sh(c, -0.62);
+      const c = o.c || '#a8243a', by = H - 1, front = vi(o, ['back', 'front']) === 1, ol = sh(c, -0.62);
       for (let x = 0; x < W; x += 8) {
         R(g, x + 1, by - 5, 6, 4, '#2a2833'); HL(g, x + 1, by - 1, 6, '#16141d'); R(g, x, by, 8, 1, SH);
         if (front) {
@@ -1077,8 +1088,8 @@
       for (let i = 0; i < w; i += 6) { const hh = 6 + Math.floor(rnd(i, 3, 5) * 11); R(g, x + i, y + h - 5 - hh, 5, hh, '#1c1830'); for (let k = 1; k < hh - 1; k += 2) if (rnd(i, k, 9) > 0.4) X(g, x + i + 1 + (k % 3), y + h - 5 - hh + k, P.amber); }
       R(g, x, y + h - 5, w, 5, '#22202c'); HL(g, x + 6, y + h - 3, 26, P.neonRed); HL(g, x + 30, y + h - 3, 5, '#ffffff'); HL(g, x + 44, y + h - 2, 22, '#ffffff'); HL(g, x + 64, y + h - 2, 5, P.neonRed);
     } else {
-      R(g, x, y, w, h, '#0c0a16'); px.textC(g, 'STARLIGHT', x + w / 2, y + 6, P.neonAmber, { scale: 1, bold: true }); px.textC(g, 'PICTURES', x + w / 2, y + 14, '#f4efe6');
-      for (let i = 0; i < 9; i++) { const sx = x + 6 + i * 8, sy = y + 22 - Math.abs(4 - i); X(g, sx, sy, '#fff6c8'); X(g, sx - 1, sy, P.goldD); X(g, sx + 1, sy, P.goldD); X(g, sx, sy - 1, P.goldD); X(g, sx, sy + 1, P.goldD); }
+      R(g, x, y, w, h, '#0c0a16'); px.textC(g, 'STARLIGHT', x + w / 2, y + 3, P.neonAmber, { scale: 2 }); px.textC(g, 'PICTURES', x + w / 2, y + 16, '#f4efe6', { sp: 2 });
+      for (let i = 0; i < 9; i++) { const sx = x + 6 + i * 8, sy = y + 24 - (i % 2); X(g, sx, sy, '#fff6c8'); X(g, sx - 1, sy, P.goldD); X(g, sx + 1, sy, P.goldD); X(g, sx, sy - 1, P.goldD); X(g, sx, sy + 1, P.goldD); }
     }
   }
   D('cinema_screen', {
@@ -1176,10 +1187,10 @@
       const ty = cb - 19;
       if (k === 'hotdog') { R(g, 4, ty + 2, 9, 4, STEELD); R(g, 5, ty + 2, 7, 3, CHROME); R(g, 14, ty + 2, 9, 4, STEELD); R(g, 15, ty + 2, 7, 3, CHROME); R(g, 24, ty + 1, 2, 4, P.red); R(g, 26, ty + 1, 2, 4, P.yellow); R(g, 11, cb - 6, 9, 3, P.tan); HL(g, 12, cb - 5, 7, '#c8412a'); HL(g, 12, cb - 6, 7, sh(P.tan, 0.3)); }
       else if (k === 'pretzel') { R(g, 4, ty, 20, 6, '#16141d'); R(g, 5, ty + 1, 18, 4, '#f3e3b3'); for (let i = 0; i < 4; i++) { px.frame(g, 6 + i * 4, ty + 1, 4, 4, '#9a5a2a'); X(g, 7 + i * 4, ty + 2, '#fff6f0'); } glass(g, 5, ty + 1, 18, 4); px.frame(g, 12, cb - 7, 5, 5, '#f3e3b3'); X(g, 14, cb - 5, '#f3e3b3'); }
-      else if (k === 'kebab') { R(g, 5, ty - 5, 1, 11, STEEL); R(g, 3, ty - 3, 5, 7, '#8a4a2a'); R(g, 4, ty - 4, 3, 1, '#a86a3a'); VL(g, 3, ty - 3, 7, '#b8703a'); X(g, 6, ty, '#5a2c16'); X(g, 4, ty + 2, '#5a2c16'); R(g, 9, ty - 3, 2, 8, '#16141d'); VL(g, 9, ty - 2, 6, P.orange); R(g, 14, ty + 2, 6, 3, '#f3e3b3'); R(g, 22, ty + 2, 3, 3, P.leaf); R(g, 25, ty + 2, 3, 3, P.red); px.textC(g, 'KEBAB', 16, cb - 6, c2, { sp: 0 }); }
+      else if (k === 'kebab') { R(g, 5, ty - 5, 1, 11, STEEL); R(g, 3, ty - 3, 5, 7, '#8a4a2a'); R(g, 4, ty - 4, 3, 1, '#a86a3a'); VL(g, 3, ty - 3, 7, '#b8703a'); X(g, 6, ty, '#5a2c16'); X(g, 4, ty + 2, '#5a2c16'); R(g, 9, ty - 3, 2, 8, '#16141d'); VL(g, 9, ty - 2, 6, P.orange); R(g, 14, ty + 2, 6, 3, '#f3e3b3'); R(g, 22, ty + 2, 3, 3, P.leaf); R(g, 25, ty + 2, 3, 3, P.red); HL(g, 7, cb - 5, 18, P.tan); for (let i = 0; i < 5; i++) { const kc = ['#8a4a2a', P.leaf, '#8a4a2a', P.red, '#8a4a2a'][i]; R(g, 9 + i * 3, cb - 6, 2, 3, kc); X(g, 9 + i * 3, cb - 6, sh(kc, 0.4)); } }
       else if (k === 'taco') { for (let i = 0; i < 4; i++) { px.ellipse(g, 6 + i * 6, ty + 3.6, 2.6, 1.8, STEELD); px.ellipse(g, 6 + i * 6, ty + 3.2, 2, 1.2, [P.red, P.leaf, P.yellow, '#f6f2ea'][i]); } for (let x = 4; x < 27; x += 4) { X(g, x, cb - 6, c2); X(g, x + 1, cb - 5, c2); X(g, x + 2, cb - 4, c2); X(g, x + 3, cb - 5, c2); } }
       else if (k === 'boba') { for (let i = 0; i < 5; i++) { const cu = [P.rose, '#c6b8f0', P.mint, '#f3e3b3', P.sky][i]; R(g, 4 + i * 4, ty, 3, 5, cu); HL(g, 4 + i * 4, ty, 3, '#fffdf6'); X(g, 5 + i * 4, ty + 4, '#3a2418'); X(g, 5 + i * 4, ty - 2, P.magenta); X(g, 5 + i * 4, ty - 1, P.magenta); } R(g, 24, ty, 4, 5, STEEL); for (let x = 5; x < 27; x += 3) X(g, x, cb - 5 + (x % 2), '#3a2418'); }
-      else { R(g, 4, ty + 2, 8, 4, STEELD); R(g, 5, ty + 2, 6, 3, CHROME); R(g, 13, ty + 2, 8, 4, STEELD); R(g, 14, ty + 2, 6, 3, CHROME); for (let i = 0; i < 3; i++) { R(g, 23 + i * 2, ty + 1 - i, 2, 5 + i, '#d9a860'); } X(g, 15, cb - 7, P.pink); R(g, 14, cb - 6, 3, 2, P.pink); R(g, 14, cb - 4, 3, 1, '#d9a860'); X(g, 15, cb - 3, '#d9a860'); }
+      else { R(g, 4, ty + 2, 8, 4, STEELD); R(g, 5, ty + 2, 6, 3, CHROME); R(g, 13, ty + 2, 8, 4, STEELD); R(g, 14, ty + 2, 6, 3, CHROME); for (let i = 0; i < 2; i++) { const sx = 22 + i * 4, sc = [P.pink, P.mint][i]; R(g, sx, ty + 2, 3, 2, '#d9a860'); X(g, sx + 1, ty + 4, '#b8823a'); R(g, sx, ty, 3, 2, sc); X(g, sx + 1, ty - 1, sc); X(g, sx, ty, sh(sc, 0.5)); } X(g, 15, cb - 7, P.pink); R(g, 14, cb - 6, 3, 2, P.pink); R(g, 14, cb - 4, 3, 1, '#d9a860'); X(g, 15, cb - 3, '#d9a860'); }
       for (const wx of [8, 23]) { px.circle(g, wx, by - 3, 3.4, '#16141d'); px.circle(g, wx, by - 3, 2.2, '#3a3d4c'); px.circle(g, wx, by - 3, 1, STEEL); R(g, wx - 3, by, 7, 1, SH); }
       /* umbrella */
       outlined(g, W, H, sh(uc, -0.6), (t) => {
@@ -1235,15 +1246,15 @@
       gsh(g, 0, W, H);
     }
   });
-  const OIL = ['#e2b93a', '#c8312f', '#2b5aa8', '#22202c'];
+  const OIL = ['#e2b93a', '#c8312f', '#2b5aa8', '#4a4658'], OILV = ['gold', 'red', 'blue', 'black'];
   D('oil_display', {
-    w: 1, d: 1, rise: 14, label: 'Oil display', variants: ['gold', 'red', 'blue', 'black'],
+    w: 1, d: 1, rise: 14, label: 'Oil display', variants: OILV,
     draw(g, o, W, H) {
-      const c = o.c || OIL[vi(o, OIL)], by = H - 1;
+      const c = o.c || OIL[vi(o, OILV)], by = H - 1;
       const jug = (x, y) => { R(g, x, y, 4, 5, sh(c, -0.55)); R(g, x, y + 1, 3, 3, c); X(g, x, y + 1, sh(c, 0.4)); X(g, x + 1, y + 2, '#f6f2ea'); R(g, x + 1, y - 1, 2, 2, '#16141d'); X(g, x + 3, y + 1, '#16141d'); };
       R(g, 1, by - 4, 14, 4, '#0f0e14'); R(g, 2, by - 4, 12, 2, '#3a3d4c'); HL(g, 2, by - 4, 12, '#5a5e72');
       for (let i = 0; i < 3; i++) jug(2 + i * 4, by - 9); for (let i = 0; i < 2; i++) jug(4 + i * 4, by - 15); jug(6, by - 21);
-      R(g, 9, 2, 6, 6, P.red); X(g, 9, 2, 'rgba(0,0,0,0)'); px.text(g, '$', 11, 3, P.yellow); VL(g, 12, 8, 3, STEELD);
+      R(g, 9, 2, 6, 6, P.red); px.text(g, '$', 11, 3, P.yellow); VL(g, 12, 8, 3, STEELD);
       gsh(g, 1, 14, H);
     }
   });

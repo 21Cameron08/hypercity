@@ -38,7 +38,7 @@
     const hex = PAL.skin[i];
     return px.cache('skinmat' + i, () => ({ b: C(hex), d: C(px.mix(hex, '#5a2438', 0.24)), dd: C(px.mix(hex, '#3a1830', 0.45)), l: C(px.mix(hex, '#fff2e0', 0.3)), hex }));
   }
-  const EYE = C('#1e1626'), SOLE = C('#e9e4d8'), GOLD = C('#f0c040'), SILVER = C('#c9d0d8'), GUN = C('#22222c'), GUN2 = C('#4a4a58'), LENS = C('#16121f'), VISOR = C('#15131c'), STRING = C('#e8e4da'), MOUTH = C('#5a1c2a');
+  const EYE = C('#1e1626'), SOLE = C('#e9e4d8'), GOLD = C('#f0c040'), SILVER = C('#c9d0d8'), GUN = C('#22222c'), GUN2 = C('#4a4a58'), LENS = C('#16121f'), GLINT = C('#4a4868'), VISOR = C('#15131c'), STRING = C('#e8e4da'), MOUTH = C('#5a1c2a');
 
   /* ---------- software framebuffer ---------- */
   let B = null, BW = FW, BH = FH;
@@ -145,7 +145,7 @@
     }
     L.mS = skinMat(L.skin);
     const hh = PAL.hair[L.hc]; L.mH = M(hh);
-    L.stub = C(px.mix(PAL.skin[L.skin], hh, 0.5));
+    L.stub = C(px.mix(PAL.skin[L.skin], hh, 0.5)); L.shine = C(px.mix(PAL.skin[L.skin], '#fff6e8', 0.16));
     L.mT = M(L.top.c || '#e8e4da'); L.ts = L.top.s || 'tee'; L.tc2 = L.top.c2 ? C(L.top.c2) : 0;
     L.mO = L.outer ? M(L.outer.c || '#444') : null; L.os = L.outer ? L.outer.s || 'jacket' : null; L.oc2 = L.outer && L.outer.c2 ? C(L.outer.c2) : 0;
     L.mB = M(L.bot.c || '#3b5a8a'); L.bs = L.bot.s || 'jeans';
@@ -186,7 +186,7 @@
     },
     /* 5 bun */ (d, h) => {
       if (d === 0) { cropS(h); h(6, 9, 1); h(7, 8, 0); h(7, 7, 1, 3); }
-      else if (d === 1) { cropW(h); h(10, 12, 1); h(10, 13, 2); h(11, 12, 3); h(10, 10, 1, 3); }
+      else if (d === 1) { cropW(h); h(11, 12, 1); h(11, 12, 2); h(12, 12, 3, 2); h(11, 11, 1, 3); }
       else { cropN(h); h(6, 9, 1); h(7, 8, 0); h(7, 7, 1, 3); h(6, 9, 2, 2); }
     },
     /* 6 afro */ (d, h) => {
@@ -201,7 +201,7 @@
     },
     /* 8 mohawk */ (d, h) => {
       if (d === 0) { buzzS(h); for (let y = 0; y <= 4; y++) h(7, 8, y); h(7, 7, 0, 3); h(7, 7, 1, 3); }
-      else if (d === 1) { buzzW(h); h(7, 7, 0); h(9, 9, 0); h(5, 11, 1); h(5, 11, 2); h(5, 5, 0); h(11, 11, 0, 2); h(6, 6, 1, 3); h(8, 8, 1, 3); }
+      else if (d === 1) { buzzW(h); h(6, 8, 0); h(5, 10, 1); h(4, 11, 2); h(11, 12, 3); h(11, 11, 4); h(6, 7, 0, 3); h(5, 6, 1, 3); h(10, 10, 1, 2); h(11, 11, 2, 2); h(12, 12, 3, 2); }
       else { buzzN(h); for (let y = 0; y <= 7; y++) h(7, 8, y); h(7, 7, 0, 3); h(7, 7, 1, 3); }
     },
     /* 9 bob */ (d, h) => {
@@ -219,7 +219,7 @@
       else if (d === 1) { h(5, 10, 2); h(5, 11, 3); h(10, 11, 4); h(10, 12, 5); h(10, 12, 6); h(10, 11, 7); h(10, 11, 8); h(6, 9, 2, 3); }
       else { h(5, 10, 2); for (let y = 3; y <= 8; y++) h(4, 11, y); for (let y = 3; y <= 7; y++) { h(6, 6, y, 3); h(9, 9, y, 2); } }
     },
-    /* 12 bald */ (d, h) => { if (d === 0) { h(6, 6, 4, 5); h(7, 7, 3, 5); } else if (d === 1) h(6, 7, 3, 5); else { h(6, 6, 4, 5); h(7, 7, 3, 5); } },
+    /* 12 bald */ (d, h) => { if (d === 0) { h(6, 6, 4, 5); h(10, 10, 3, 6); h(11, 11, 4, 6); } else if (d === 1) { h(6, 6, 4, 5); h(10, 10, 3, 6); h(11, 11, 4, 6); h(10, 11, 5, 6); h(10, 11, 6, 6); h(11, 11, 7, 6); h(9, 9, 6, 6); } else { h(6, 6, 4, 5); h(10, 10, 3, 6); for (let y = 4; y <= 8; y++) h(11, 11, y, 6); h(5, 10, 8, 6); h(9, 10, 7, 6); } },
     /* 13 shaggy */ (d, h) => {
       if (d === 0) { h(6, 6, 1); h(8, 9, 1); h(4, 11, 2); h(3, 12, 3); h(3, 12, 4); h(3, 6, 5); h(8, 8, 5); h(10, 12, 5); h(3, 3, 6); h(5, 5, 6); h(12, 12, 6); h(3, 3, 7); h(12, 12, 7); h(3, 3, 8); h(12, 12, 8); h(5, 7, 3, 3); h(9, 9, 4, 2); }
       else if (d === 1) { h(6, 6, 1); h(9, 9, 1); h(4, 11, 2); h(4, 12, 3); h(4, 12, 4); h(4, 4, 5); h(6, 6, 5); for (let y = 5; y <= 8; y++) h(8, 12, y); h(9, 9, 9); h(11, 12, 9); h(6, 8, 3, 3); h(10, 10, 6, 2); }
@@ -246,7 +246,8 @@
       else { h(5, 10, 2); for (let y = 3; y <= 11; y++) { h(3, 12, y); for (let x = 4; x <= 12; x += 2) h(x, x, y, (y + x) % 3 ? 2 : 1); } h(3, 3, 12); h(5, 5, 12); h(8, 8, 12); h(10, 10, 12); h(12, 12, 12); h(6, 6, 2, 3); }
     }
   ];
-  const HATLINE = { cap: 4, beanie: 5, fedora: 4, bucket: 5, hardhat: 4, chef: 4, police: 4, helmet: 5 };
+  const EARS = { 0: 1, 2: 1, 8: 1, 11: 1, 12: 1, 14: 1, 15: 1 };
+  const HATLINE = { cap: 4, beanie: 5, fedora: 4, bucket: 5, hardhat: 4, chef: 5, police: 4, helmet: 5 };
 
   function drawHair(L, dir, hy) {
     HM.fill(0);
@@ -260,7 +261,7 @@
         if (x >= 8 && (x === FW - 1 || !HM[y * FW + x + 1])) t = 2;
         else if (dir === 3 && y > 6 + hy && (y === FH - 1 || !HM[(y + 1) * FW + x])) t = 2;
       }
-      P(x, y, t === 1 ? m.b : t === 2 ? m.d : t === 3 ? m.l : t === 4 ? L.stub : L.mS.l);
+      P(x, y, t === 1 ? m.b : t === 2 ? m.d : t === 3 ? m.l : t === 4 ? L.stub : t === 6 ? L.mS.d : L.shine);
     }
   }
 
@@ -289,7 +290,7 @@
         if (dir === 0) HL(3, 12, 5 + y, m.d); else if (dir === 1) HL(2, 11, 5 + y, m.d); else HL(4, 11, 5 + y, m.d);
         break;
       case 'chef':
-        HL(5, 10, 0 + y, m.b); HL(3, 12, 1 + y, m.b); HL(3, 12, 2 + y, m.b); R(4, 3 + y, 8, 2, m.b); HL(4, 11, 4 + y, m.d); P(6, 2 + y, m.d); P(9, 2 + y, m.d); P(12, 2 + y, m.d); P(11, 3 + y, m.d); HL(5, 8, 0 + y, m.l);
+        HL(4, 11, 0 + y, m.b); HL(3, 12, 1 + y, m.b); HL(3, 12, 2 + y, m.b); HL(4, 11, 3 + y, m.b); R(4, 4 + y, 8, 1, m.d); HL(5, 10, 3 + y, m.d); P(5, 2 + y, m.d); P(8, 2 + y, m.d); P(11, 2 + y, m.d); P(12, 1 + y, m.d); P(12, 2 + y, m.d); HL(5, 8, 0 + y, m.l); HL(4, 11, 4 + y, m.b); HL(4, 11, 5 + y, m.d);
         break;
       case 'police':
         HL(5, 10, 1 + y, m.b); HL(3, 12, 2 + y, m.b); HL(4, 11, 3 + y, m.b); HL(4, 11, 4 + y, m.dd); HL(5, 8, 1 + y, m.l); P(12, 2 + y, m.d);
@@ -313,18 +314,19 @@
   function headS(L, ps, y) {
     const s = L.mS; headSkin(L, y);
     VL(11, 5 + y, 8 + y, s.d); P(10, 9 + y, s.d); P(4, 8 + y, s.b);
-    if (L.u.ear || L.hair === 12 || L.hair === 2) { /* visible ears on shaved heads */ }
+    if (EARS[L.hair] && !(L.hat && (L.hat.s === 'beanie' || L.hat.s === 'helmet' || L.hat.s === 'bucket'))) { P(3, 7 + y, s.b); P(12, 7 + y, s.d); }
     /* face */
     if (ps.eyes === 'closed') { P(6, 7 + y, s.dd); P(9, 7 + y, s.dd); }
     else if (ps.eyes !== 'none') { P(6, 7 + y, EYE); P(9, 7 + y, EYE); }
     if (ps.mouth) HL(7, 8, 8 + y, MOUTH);
     if (L.beard === 1) { P(5, 8 + y, L.stub); P(10, 8 + y, L.stub); HL(5, 10, 9 + y, L.stub); }
-    else if (L.beard === 2) { HL(4, 5, 8 + y, L.mH.b); HL(10, 11, 8 + y, L.mH.d); HL(5, 10, 9 + y, L.mH.b); P(6, 8 + y, L.mH.b); P(9, 8 + y, L.mH.b); P(10, 9 + y, L.mH.d); if (ps.mouth) HL(7, 8, 8 + y, MOUTH); }
+    else if (L.beard === 2) { HL(4, 5, 8 + y, L.mH.b); HL(10, 11, 8 + y, L.mH.d); HL(5, 10, 9 + y, L.mH.b); P(10, 9 + y, L.mH.d); P(4, 7 + y, L.mH.b); P(11, 7 + y, L.mH.d); if (ps.mouth) HL(7, 8, 8 + y, MOUTH); }
     drawHair(L, 0, y);
     if (L.eyes && ps.eyes !== 'none') {
       const f = C(L.eyes.c || '#15131c');
-      if (L.eyes.s === 'shades') { HL(4, 11, 7 + y, f); HL(5, 6, 7 + y, LENS); HL(9, 10, 7 + y, LENS); }
-      else { P(4, 7 + y, f); P(5, 7 + y, f); P(7, 7 + y, f); P(8, 7 + y, f); P(10, 7 + y, f); P(11, 7 + y, f); }
+      const dark = px.lum(L.eyes.c || '#15131c') < 0.2, br = dark ? s.dd : f;
+      if (L.eyes.s === 'shades') { HL(5, 6, 7 + y, LENS); HL(9, 10, 7 + y, LENS); P(5, 7 + y, GLINT); P(9, 7 + y, GLINT); HL(7, 8, 7 + y, br); P(4, 7 + y, br); P(11, 7 + y, br); }
+      else { const fr = C(px.mix(s.hex, L.eyes.c || '#15131c', 0.7)); P(5, 7 + y, fr); P(10, 7 + y, fr); P(4, 7 + y, fr); P(11, 7 + y, fr); HL(7, 8, 7 + y, C(px.mix(s.hex, L.eyes.c || '#15131c', 0.4))); }
     }
     if (L.u.ear) P(12, 7 + y, GUN2);
     if (L.hat) drawHat(L, 0, y);
@@ -341,8 +343,9 @@
     else drawHair(L, 1, y);
     if (L.eyes) {
       const f = C(L.eyes.c || '#15131c');
-      if (L.eyes.s === 'shades') { HL(4 + o, 6 + o, 7 + y, LENS); HL(7 + o, 8 + o, 7 + y, f); }
-      else { P(4 + o, 7 + y, f); P(6 + o, 7 + y, f); HL(7 + o, 8 + o, 7 + y, f); }
+      const dark = px.lum(L.eyes.c || '#15131c') < 0.2, br = dark ? s.dd : f;
+      if (L.eyes.s === 'shades') { HL(4 + o, 5 + o, 7 + y, LENS); P(4 + o, 7 + y, GLINT); HL(6 + o, 7 + o, 7 + y, br); }
+      else { const fr = C(px.mix(s.hex, L.eyes.c || '#15131c', 0.7)); P(4 + o, 7 + y, fr); HL(6 + o, 8 + o, 7 + y, fr); }
     }
     if (L.hat && !o) drawHat(L, 1, y);
   }
@@ -632,8 +635,8 @@
     const ax = 8;
     const seg = (x, y, i, hand) => {
       if (hand || i >= sl) { P(x, y, s.b); P(x + 1, y, s.d); }
-      else if (L.bulk) { P(x - 1, y, m.d); P(x, y, m.b); P(x + 1, y, m.dd); }
-      else { P(x, y, m.d); P(x + 1, y, m.dd); }
+      else if (L.bulk) { P(x - 1, y, m.d); P(x, y, m.b); P(x + 1, y, m.d); }
+      else { P(x, y, i === 0 ? m.l : m.b); P(x + 1, y, m.d); P(x - 1, y, G(x - 1, y) === m.b ? m.d : G(x - 1, y)); }
     };
     const head = () => headW(L, ps, yb, hx);
     let headDone = false;
@@ -644,7 +647,7 @@
       case 'p0': seg(ax, ty + 1, 0); seg(ax + 1, ty + 2, 1); P(ax, ty + 3, sl > 2 ? m.d : s.b); P(ax - 1, ty + 3, sl > 3 ? m.d : s.b); R(ax - 2, ty + 2, 2, 2, s.b); P(ax - 2, ty + 3, s.d); break;
       case 'p1': seg(ax, ty + 1, 0); for (let i = 0; i < 5; i++) { P(ax - i, ty + 2, i < sl ? m.d : s.b); P(ax - i, ty + 3, i < sl ? m.dd : s.d); } R(1, ty + 1, 3, 3, s.b); HL(1, 3, ty + 3, s.d); P(3, ty + 1, s.l); break;
       case 'aim': seg(ax, ty + 1, 0); for (let i = 0; i < 4; i++) { P(ax - i, ty + 2, i < sl ? m.d : s.b); } P(ax, ty + 3, sl > 1 ? m.dd : s.d); P(4, ty + 2, s.b); P(4, ty + 3, s.d); HL(1, 3, ty + 1, GUN); P(1, ty + 1, GUN2); P(3, ty + 2, GUN); break;
-      case 'up': head(); headDone = true; seg(ax - 1, ty + 1, 0); P(ax - 2, ty, sl > 1 ? m.d : s.b); for (let i = 0; i < 4; i++) { P(ax - 3, ty - 1 - i, i + 2 < sl ? m.d : s.b); P(ax - 2, ty - 1 - i, i + 2 < sl ? m.dd : s.d); } R(ax - 3, ty - 6, 2, 2, s.b); break;
+      case 'up': { head(); headDone = true; const up = [[6, 0], [5, 0], [4, -1], [3, -1], [2, -2], [2, -3], [2, -4]]; for (let i = 0; i < up.length; i++) P(up[i][0], ty + up[i][1], i < sl + 1 ? (i & 1 ? m.d : m.b) : s.b); P(2, ty - 5, s.b); P(2, ty - 6, s.b); P(1, ty - 6, s.b); P(1, ty - 5, s.d); break; }
       case 'bars': seg(ax, ty + 1, 0); seg(ax - 1, ty + 2, 1); seg(ax - 2, ty + 3, 2); seg(ax - 3, ty + 3, 3); P(ax - 4, ty + 4, s.b); P(ax - 3, ty + 4, s.d); break;
       default: for (let i = 0; i < 4; i++) seg(ax, ty + 1 + i, i); seg(ax, ty + 5, 4, true);
     }
@@ -763,7 +766,7 @@
     if (!shades) {
       const eye = (x, wink) => {
         if (mood === 'happy' || wink) { HL(x, x + 1, 14, EYE); P(x - 1, 15, EYE); P(x + 2, 15, EYE); }
-        else if (mood === 'scared') { R(x - 1, 13, 4, 3, WHITE); R(x, 14, 2, 1, EYE); HL(x - 1, x + 2, 12, s.dd); }
+        else if (mood === 'scared') { R(x, 13, 2, 3, WHITE); P(x - 1, 14, WHITE); P(x + 2, 14, WHITE); P(x, 14, EYE); HL(x, x + 1, 12, s.dd); }
         else { R(x, 13, 2, 3, EYE); P(x - 1, 14, WHITE); P(x - 1, 15, WHITE); P(x, 13, WHITE); HL(x - 1, x + 2, 12, s.dd); if (mood === 'angry') { P(x - 1, 14, EYE); } }
       };
       eye(12, false); eye(18, mood === 'flirty');
@@ -804,7 +807,7 @@
     lux: ['#c8a06a', '#efe6d2', '#14131a', '#6e1f2e', '#1f3d36', '#2a2350', '#b88a2e', '#e6dcd0', '#3b2a22', '#f2f0ea', '#8a1f3c'],
     neon: ['#ff4fa3', '#3ff0ff', '#b6ff3d', '#b05cff', '#14131a', '#ffb52e', '#f4efe6', '#14131a'],
     work: ['#8a5a2e', '#566b5a', '#6b6f7a', '#3f5878', '#a2513d', '#4a4638', '#c8a030'],
-    beach: ['#f4efe6', '#8ed6b8', '#73b7e6', '#f0a0b4', '#f6d960', '#e8dcc0', '#4fd4e0', '#f2b48a'],
+    beach: ['#f4efe6', '#8ed6b8', '#73b7e6', '#f0a0b4', '#f6d960', '#e8f0f4', '#4fd4e0', '#5b8fd0', '#f08a6a'],
     world: ['#d1423f', '#e8b830', '#2f9c95', '#7a4fb8', '#e2803a', '#3f74c9', '#d43d8f', '#4f9a52', '#f4efe6', '#a2513d'],
     earth: ['#a2513d', '#7a6a58', '#566b5a', '#b8a078', '#6b4a34', '#8a8f7a', '#c9a070', '#4a5570'],
     denim: ['#3b5a8a', '#2f456e', '#5273a8', '#24304e', '#6a86b0', '#1f2638'],
@@ -891,7 +894,7 @@
     if (r.chance(hc)) L.hat = { s: w >= 4 ? 'fedora' : wpick(r, [['cap', 4], ['beanie', 3], ['bucket', 1.2], ['fedora', w === 3 ? 1 : 0.2]]), c: w >= 4 ? r.pick(CL.lux) : c() };
     else L.hat = null;
     const ec = [0, 0.06, 0.08, 0.2, 0.26, 0.38][w];
-    if (r.chance(ec)) { const shd = r.chance(w === 5 ? 0.65 : dist === 'waterfront' || dist === 'ent' ? 0.55 : 0.3); L.eyes = { s: shd ? 'shades' : 'specs', c: shd ? r.pick(['#15131c', '#15131c', '#3a2c24', '#b8922e']) : r.pick(['#15131c', '#5a3a26', '#8a8a90', '#8f2b3a']) }; }
+    if (r.chance(ec)) { const shd = r.chance(w === 5 ? 0.65 : dist === 'waterfront' || dist === 'ent' ? 0.55 : 0.3); L.eyes = { s: shd ? 'shades' : 'specs', c: shd ? r.pick(['#15131c', '#15131c', '#3a2c24', '#b8922e']) : r.pick(['#15131c', '#15131c', '#3a2c24', '#4a4a58']) }; }
     else L.eyes = null;
     const bc = [0, 0.3, 0.25, 0.3, 0.32, 0.2][w];
     if (r.chance(bc)) L.bag = { s: w <= 2 ? wpick(r, [['backpack', 5], ['tote', 1.5], ['messenger', 1.5]]) : wpick(r, [['tote', fem ? 4 : 1], ['messenger', 3], ['backpack', 1]]), c: w >= 4 ? r.pick(CL.leather.concat(CL.lux)) : r.pick(CL.bag) };

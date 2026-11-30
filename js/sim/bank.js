@@ -207,15 +207,15 @@
         HC.notify({ app: 'bank', title: 'Overdraft used', body: bankDef(p.bank).short + ' covered ' + desc + ' and charged ' + $(pr.odFee) + '.', kind: 'bad' });
       }
     }
-    if (left > 0) addArrears(left, desc);
+    if (left > 0) addArrears(left, desc, cat);
     return { ok: left <= 0, paid: r2(amount - left), shortfall: left };
   };
-  function addArrears(amt, desc) {
+  function addArrears(amt, desc, cat) {
     const b = BK(), fee = r2(Math.max(10, amt * 0.05));
     b.arrears.bal = r2(b.arrears.bal + amt + fee); b.arrears.items.unshift({ t: HC.time.min, desc, amt: r2(amt + fee) }); if (b.arrears.items.length > 12) b.arrears.items.length = 12;
     if (!b.arrears.since) b.arrears.since = HC.time.day;
     /* the unpaid charge is an expense the player still owes: log it so cash-flow tells the truth */
-    log('arrears', -r2(amt), desc + ' (unpaid — in arrears)', 'debt', -b.arrears.bal); log('arrears', -fee, 'Late fee', 'fees', -b.arrears.bal);
+    log('arrears', -r2(amt), desc + ' (unpaid — in arrears)', cat || 'debt', -b.arrears.bal); log('arrears', -fee, 'Late fee', 'fees', -b.arrears.bal);
     b.cr.late++; hit(14);
     HC.notify({ app: 'bank', title: 'Payment missed: ' + desc, body: $(amt, 'cents') + ' unpaid plus a ' + $(fee, 'cents') + ' late fee. Arrears accrue 36% APR and hurt your credit.', kind: 'bad' });
   }
@@ -341,7 +341,7 @@
   B.scoreBand = function (s) { s = s == null ? B.score() : s; return s >= 780 ? 'Exceptional' : s >= 720 ? 'Very good' : s >= 660 ? 'Good' : s >= 600 ? 'Fair' : s >= 540 ? 'Poor' : 'Very poor'; };
   B.scoreFactors = function () {
     const f = factorParts(), cr = BK().cr, out = [];
-    out.push({ label: 'Payment history', pct: f.pay, weight: 35, note: cr.late || cr.defaults ? cr.late + ' late, ' + cr.defaults + ' defaulted, ' + cr.onTime + ' on time' : cr.onTime ? cr.onTime + ' payments, all on time' : 'No repayment history yet' });
+    out.push({ label: 'Payment history', pct: f.pay, weight: 35, note: cr.late || cr.defaults ? cr.late + ' late, ' + cr.defaults + ' defaulted, ' + cr.onTime + ' on time' : cr.onTime ? cr.onTime + ' payment' + (cr.onTime > 1 ? 's' : '') + ', all on time' : 'No repayment history yet' });
     out.push({ label: 'Credit utilisation', pct: f.util, weight: 30, note: f.u == null ? 'No credit cards on file' : Math.round(f.u * 100) + '% of your limits in use' + (f.u > 0.3 ? ' — aim for under 30%' : '') });
     out.push({ label: 'Age of accounts', pct: f.age, weight: 15, note: cr.oldest == null ? 'No accounts yet' : 'Oldest account: ' + Math.floor(f.ageW) + ' weeks' });
     out.push({ label: 'Account mix', pct: f.mix, weight: 10, note: Math.round(f.mix * 4) + ' of 4 types (checking, savings, card, loan)' });
@@ -557,9 +557,11 @@
 
   /* ---------- bankruptcy ---------- */
   B.insolvent = function () { const n = B.netWorth(); return n.total < 0 && n.debt > 500; };
+  B.canFile = function () { const b = BK(); return B.insolvent() && !(b.cr.bkDay != null && HC.time.day - b.cr.bkDay < 224); };
   B.bankrupt = function () {
     if (!B.insolvent()) return { ok: false, reason: 'You are not insolvent' };
     const b = BK(); let wiped = 0, seized = 0;
+    if (b.cr.bkDay != null && HC.time.day - b.cr.bkDay < 224) return { ok: false, reason: 'The court will not hear another petition for ' + (224 - (HC.time.day - b.cr.bkDay)) + ' days' };
     /* non-exempt liquid assets go to creditors first */
     const keep = 500; let pool = Math.max(0, B.liquid() + B.savingsTotal() - keep);
     for (const c of b.cards) if (c.type === 'credit' && !c.closed) { if (c.bal > 0) { wiped += c.bal; post('card:' + c.id, c.bal, 'Discharged in bankruptcy', 'transfer'); } c.closed = true; }
@@ -734,8 +736,8 @@
         };
         body.appendChild(h('div.row.wrap', kinds.map((k) => h('button.btn.sm' + (B._lk === k ? '.pri' : ''), { onclick: () => { B._lk = k; draw(); } }, LOAN_LABEL[k]))));
         body.appendChild(h('div.grid2', [
-          h('div.col', { style: { gap: '4px' } }, [h('label.cap', { for: 'ln-amt' }, 'Amount (max ' + $(lp.max, 'short') + ')'), h('input.inp#ln-amt', { type: 'number', value: B._la, min: 100, step: 100, oninput: (e) => { B._la = Math.max(0, +e.target.value || 0); quote(); } })]),
-          h('div.col', { style: { gap: '4px' } }, [h('label.cap', { for: 'ln-wk' }, 'Term in weeks (max ' + lp.maxWeeks + ')'), h('input.inp#ln-wk', { type: 'number', value: B._lw, min: 4, max: lp.maxWeeks, step: 4, oninput: (e) => { B._lw = clamp(+e.target.value || 4, 4, lp.maxWeeks); quote(); } })])]));
+          h('div.col', { style: { gap: '4px' } }, [h('label.cap', { for: 'ln-amt' }, 'Amount (max ' + $(lp.max, 'short') + ')'), h('input#ln-amt.inp', { type: 'number', value: B._la, min: 100, step: 100, oninput: (e) => { B._la = Math.max(0, +e.target.value || 0); quote(); } })]),
+          h('div.col', { style: { gap: '4px' } }, [h('label.cap', { for: 'ln-wk' }, 'Term in weeks (max ' + lp.maxWeeks + ')'), h('input#ln-wk.inp', { type: 'number', value: B._lw, min: 4, max: lp.maxWeeks, step: 4, oninput: (e) => { B._lw = clamp(+e.target.value || 4, 4, lp.maxWeeks); quote(); } })])]));
         body.appendChild(h('div.xs.mut', 'Your score ' + B.score() + ' (' + B.scoreBand() + ') · income on file ' + $(B.income()) + '/wk · existing repayments ' + $(B.weeklyDebtService()) + '/wk' + (lp.ltv && B._lk !== 'business' ? ' · lends up to ' + Math.round(lp.ltv * 100) + '% of value' : '')));
         body.appendChild(res); quote();
         const lo = b.loans.filter((l) => l.bank === bankId);

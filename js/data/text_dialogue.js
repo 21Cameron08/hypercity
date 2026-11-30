@@ -135,7 +135,10 @@
     You smell like money. That's not a complaint.
     Sorry, I didn't realise we had royalty in {district}.
     Whatever you do for work, are they hiring?
-    You're overdressed for this block. I respect it.`;
+    You're overdressed for this block. I respect it.
+    Somebody's doing well. Don't tell me how, I'll get jealous.
+    Did the Heights spring a leak?
+    Careful round here in those. People notice.`;
   P['greet.shabby'] = L`
     Rough night? Rough week?
     Friend, there's a laundromat on the corner. No judgment.
@@ -148,7 +151,10 @@
     Keep a little distance, yeah? It's nothing personal. It's the smell.
     Hard times, huh. I've been there. Twice.
     The Tidewater people do free coffee on Sundays, you know.
-    That shirt has seen things.`;
+    That shirt has seen things.
+    You look like you lost a fight with a week.
+    There's a shelter kitchen two streets over. Good soup. No questions.
+    Whatever happened, I hope the other guy looks worse.`;
 
   /* ================= small talk by trait ================= */
   P['small.frugal'] = L`

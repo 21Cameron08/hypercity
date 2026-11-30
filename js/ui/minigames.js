@@ -35,7 +35,7 @@
     const timeBar = h('i'), scoreBar = h('i'), statusEl = h('div.xs.mut', def.help || ''), timeTxt = h('span.num.sm', '');
     const head = h('div.mg-head', [
       h('div.col.grow', { style: { gap: '4px' } }, [statusEl, h('div.row', [h('span.cap', 'Time'), h('div.bar.cy.grow', timeBar), timeTxt])]),
-      h('div.col', { style: { gap: '4px', width: '170px' } }, [h('span.cap', 'Performance'), h('div.bar.grow', scoreBar)])
+      h('div.col', { style: { gap: '4px', width: '170px' } }, [h('span.cap', 'Performance'), h('div.bar', scoreBar)])
     ]);
     const ctx = {
       el, cfg, level: HC.clamp(cfg.level | 0 || 1, 1, 5), rng: HC.RNG((Math.random() * 1e9) | 0), secs: cfg.secs, stats: {},

@@ -1,0 +1,97 @@
+/* HYPERCITY — phone apps for the city: Maps, Messages, People, VNN, Skies, Planner, Loop, Settings (prefix app-).
+   Tokens come from css/ui.css; each app gets its own header colour but shares the same bones. */
+.app-head { margin: -10px -10px 0; padding: 12px 12px 10px; display: flex; flex-direction: column; gap: 4px; flex: none; position: relative; overflow: hidden; }
+.app-head .ey { font: 500 10px/1.2 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .72); }
+.app-head .tt { font: 700 20px/1.1 var(--f-disp); letter-spacing: .02em; color: #fff; }
+.app-head .sb { font-size: 12px; color: rgba(255, 255, 255, .8); }
+.app-chips { display: flex; gap: 5px; overflow-x: auto; flex: none; padding-bottom: 2px; scrollbar-width: none; }
+.app-chips::-webkit-scrollbar { display: none; }
+.app-chip { flex: none; padding: 5px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg2); color: var(--mut); font: 600 11px var(--f-body); cursor: pointer; white-space: nowrap; transition: background .12s, color .12s, border-color .12s; }
+.app-chip:hover { color: var(--fg); border-color: #57507a; } .app-chip.on { background: var(--acc); border-color: var(--acc); color: #1d1405; }
+.app-chip:focus-visible, .app-btnico:focus-visible, .app-like:focus-visible { outline: 2px solid var(--acc2); outline-offset: 1px; }
+.app-av { width: 34px; height: 34px; border-radius: 50%; flex: none; display: grid; place-items: center; overflow: hidden; font: 700 12px var(--f-mono); color: #fff; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .22); }
+.app-av.sm { width: 26px; height: 26px; font-size: 10px; } .app-av.lg { width: 54px; height: 54px; font-size: 18px; } .app-av.sq { border-radius: 9px; }
+.app-av canvas { width: 100% !important; height: 100% !important; }
+.app-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--acc2); flex: none; }
+.app-btnico { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); background: rgba(21, 18, 31, .88); color: var(--fg); font: 700 14px/1 var(--f-mono); cursor: pointer; display: grid; place-items: center; padding: 0; }
+.app-btnico:hover { border-color: var(--acc); }
+
+/* ---------- Maps ---------- */
+.app-mapwrap { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #1b3a52; flex: none; line-height: 0; }
+.app-mapwrap canvas { display: block; width: 100%; cursor: grab; touch-action: none; } .app-mapwrap canvas.drag { cursor: grabbing; }
+.app-mapctl { position: absolute; right: 6px; top: 6px; display: flex; flex-direction: column; gap: 4px; }
+.app-maplegend { position: absolute; left: 6px; bottom: 6px; padding: 3px 7px; border-radius: 6px; background: rgba(13, 11, 22, .8); font: 500 10px/1.4 var(--f-mono); color: var(--mut); pointer-events: none; }
+.app-place { display: flex; gap: 10px; align-items: center; padding: 8px 4px; border-bottom: 1px solid #2a2540; cursor: pointer; min-width: 0; }
+.app-place:last-child { border-bottom: 0; } .app-place:hover { background: rgba(255, 255, 255, .03); }
+.app-place .sw { width: 10px; height: 30px; border-radius: 3px; flex: none; }
+.app-place .nm { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .app-place .sb { font-size: 11px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-sel { border-color: #2f9c95; background: linear-gradient(180deg, rgba(47, 156, 149, .16), rgba(47, 156, 149, .04)); }
+
+/* ---------- Messages ---------- */
+.app-thread { display: flex; gap: 10px; align-items: center; padding: 9px 4px; border-bottom: 1px solid #2a2540; cursor: pointer; min-width: 0; }
+.app-thread:last-child { border-bottom: 0; } .app-thread:hover { background: rgba(255, 255, 255, .03); }
+.app-thread .nm { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .app-thread .pv { font-size: 12px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-thread.un .nm { color: #fff; } .app-thread.un .pv { color: var(--fg); }
+.app-conv { display: flex; flex-direction: column; gap: 6px; flex: 1 0 auto; justify-content: flex-end; }
+.app-bub { max-width: 82%; padding: 7px 10px; border-radius: 14px 14px 14px 4px; background: var(--bg3); font-size: 13px; line-height: 1.35; align-self: flex-start; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.app-bub.me { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: #2f6fd0; color: #fff; }
+.app-stamp { align-self: center; font: 500 10px var(--f-mono); color: var(--dim); letter-spacing: .06em; margin: 4px 0 0; }
+.app-quick { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.app-quick button { padding: 6px 11px; border-radius: 99px; border: 1px solid #2f6fd0; background: transparent; color: #9cc4ff; font: 600 12px var(--f-body); cursor: pointer; } .app-quick button:hover { background: #2f6fd0; color: #fff; }
+.app-compose { display: flex; gap: 6px; flex: none; position: sticky; bottom: -10px; margin: 0 -10px -10px; padding: 8px 10px 10px; background: var(--bg); border-top: 1px solid var(--line); }
+.app-compose .inp { font-family: var(--f-body); border-radius: 99px; padding: 7px 12px; }
+
+/* ---------- People ---------- */
+.app-rel { height: 5px; border-radius: 3px; background: var(--ink); overflow: hidden; width: 64px; flex: none; } .app-rel i { display: block; height: 100%; background: var(--violet); }
+.app-note { font-size: 12px; color: var(--mut); padding: 4px 0 4px 10px; border-left: 2px solid var(--line); }
+
+/* ---------- VNN ---------- */
+.app-mast { margin: -10px -10px 0; padding: 10px 12px 8px; background: #f1ebdd; color: #17131f; flex: none; border-bottom: 3px double #17131f; }
+.app-mast .pp { font: 700 22px/1 var(--f-disp); letter-spacing: .01em; } .app-mast .ln { display: flex; justify-content: space-between; font: 500 10px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; margin-top: 5px; color: #4a4458; }
+.app-mast .live { background: #c0392f; color: #fff; padding: 1px 6px; border-radius: 3px; font-weight: 600; }
+.app-ticker { margin: 0 -10px; background: #c0392f; color: #fff; overflow: hidden; white-space: nowrap; flex: none; font: 600 11px/22px var(--f-mono); letter-spacing: .04em; }
+.app-ticker span { display: inline-block; padding-left: 100%; animation: app-marq 46s linear infinite; }
+@keyframes app-marq { to { transform: translateX(-100%); } }
+.app-art { padding: 10px 2px; border-bottom: 1px solid #2a2540; display: flex; flex-direction: column; gap: 4px; } .app-art:last-child { border-bottom: 0; }
+.app-art .hd { font: 600 15px/1.25 var(--f-body); text-wrap: balance; } .app-art.lead .hd { font: 700 19px/1.15 var(--f-disp); letter-spacing: .01em; }
+.app-art .bd { font-size: 12.5px; color: var(--mut); line-height: 1.45; }
+.app-art .mt { display: flex; gap: 8px; align-items: center; font: 500 10px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.app-tk { padding: 1px 6px; border-radius: 4px; background: #123c44; color: var(--acc2); font: 600 10px var(--f-mono); cursor: pointer; border: 0; } .app-tk:hover { background: var(--acc2); color: #06272b; }
+
+/* ---------- Skies ---------- */
+.app-sky { margin: -10px -10px 0; position: relative; flex: none; line-height: 0; }
+.app-sky canvas { width: 100%; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+.app-sky .ov { position: absolute; left: 12px; top: 10px; line-height: 1.1; text-shadow: 0 1px 0 rgba(0, 0, 0, .55), 0 0 12px rgba(0, 0, 0, .35); color: #fff; }
+.app-sky .tp { font: 700 40px/1 var(--f-disp); } .app-sky .cd { font: 600 14px var(--f-body); margin-top: 2px; } .app-sky .pl { font: 500 10px var(--f-mono); letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.app-fc { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr 1.1fr; align-items: center; gap: 4px; padding: 7px 2px; border-bottom: 1px solid #2a2540; font-size: 12px; } .app-fc:last-child { border-bottom: 0; }
+.app-fc .c { display: flex; flex-direction: column; align-items: center; gap: 2px; font: 500 9px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.app-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; } .app-stats > div { background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; min-width: 0; }
+.app-stats .v { font: 600 15px var(--f-mono); font-variant-numeric: tabular-nums; }
+
+/* ---------- Planner ---------- */
+.app-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; flex: none; }
+.app-day { border: 1px solid var(--line); background: var(--bg2); border-radius: 9px; padding: 6px 0 5px; display: flex; flex-direction: column; align-items: center; gap: 1px; cursor: pointer; color: var(--mut); font: inherit; min-width: 0; }
+.app-day .a { font: 500 9px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; } .app-day .n { font: 700 16px/1.1 var(--f-disp); color: var(--fg); } .app-day .d { height: 5px; display: flex; gap: 2px; }
+.app-day .d i { width: 4px; height: 4px; border-radius: 50%; display: block; } .app-day.today { border-color: #e2803a; } .app-day.on { background: #e2803a; border-color: #e2803a; color: #2a1505; } .app-day.on .n { color: #2a1505; }
+.app-ev { display: flex; gap: 9px; align-items: stretch; padding: 7px 2px; border-bottom: 1px solid #2a2540; min-width: 0; } .app-ev:last-child { border-bottom: 0; }
+.app-ev .bar { width: 3px; border-radius: 2px; flex: none; } .app-ev .tm { width: 54px; flex: none; font: 500 10px/1.5 var(--f-mono); color: var(--mut); text-align: right; }
+.app-ev .tt { font-weight: 600; font-size: 13px; } .app-ev .sb { font-size: 11.5px; color: var(--mut); } .app-ev.click { cursor: pointer; } .app-ev.click:hover { background: rgba(255, 255, 255, .03); }
+.app-dayhd { font: 600 11px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: #e2a36a; padding: 8px 2px 2px; }
+
+/* ---------- Loop ---------- */
+.app-prof { margin: -10px -10px 0; padding: 14px 12px 12px; background: linear-gradient(135deg, #7a1f5c 0%, #d43d8f 60%, #ff8a5c 120%); display: flex; gap: 12px; align-items: center; flex: none; color: #fff; }
+.app-prof .nm { font: 700 17px/1.1 var(--f-disp); } .app-prof .hd { font: 500 11px var(--f-mono); opacity: .85; } .app-prof .st { display: flex; gap: 14px; margin-top: 6px; font-size: 11px; } .app-prof .st b { font: 600 14px var(--f-mono); display: block; }
+.app-post { padding: 10px 2px; border-bottom: 1px solid #2a2540; display: flex; gap: 9px; min-width: 0; } .app-post:last-child { border-bottom: 0; }
+.app-post .who { display: flex; gap: 6px; align-items: baseline; min-width: 0; } .app-post .nm { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .app-post .hd { font: 500 11px var(--f-mono); color: var(--dim); white-space: nowrap; }
+.app-post .tx { font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; margin: 2px 0 5px; user-select: text; -webkit-user-select: text; }
+.app-post.promo { background: linear-gradient(90deg, rgba(255, 181, 46, .08), transparent); margin: 0 -10px; padding: 10px 12px; } .app-post.me .nm { color: #ff9ad0; }
+.app-like { border: 0; background: none; color: var(--mut); font: 600 11px var(--f-mono); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px; border-radius: 5px; } .app-like:hover { color: #ff7ab8; } .app-like.on { color: #ff4fa3; }
+.app-reply { font-size: 12px; color: var(--mut); padding: 3px 0 3px 8px; border-left: 2px solid #4a2a44; margin-top: 3px; } .app-reply b { color: #ff9ad0; font: 500 11px var(--f-mono); }
+
+/* ---------- Settings ---------- */
+.app-range { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 3px; background: var(--ink); margin: 6px 0; }
+.app-range::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--acc2); border: 2px solid #06272b; cursor: pointer; }
+.app-range::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--acc2); border: 2px solid #06272b; cursor: pointer; }
+.app-tl { display: grid; grid-template-columns: 44px 1fr; gap: 3px 10px; font-size: 12px; line-height: 1.45; } .app-tl b { font: 600 12px var(--f-mono); color: var(--acc); } .app-tl span { color: var(--mut); }
+.app-keys { display: grid; grid-template-columns: auto 1fr; gap: 5px 10px; font-size: 12px; align-items: center; }
+@media (prefers-reduced-motion: reduce) { .app-ticker span { animation: none; padding-left: 10px; } }

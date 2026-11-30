@@ -48,7 +48,15 @@
   T.pool = function (key) {
     if (Array.isArray(key)) return key;
     let p = D.dialogue && D.dialogue[key]; if (p) return p;
-    const i = key.indexOf('.'); if (i > 0) { const src = D[SRC[key.slice(0, i)]]; if (src && src[key.slice(i + 1)]) return src[key.slice(i + 1)]; }
+    const i = key.indexOf('.');
+    if (i > 0) {
+      const src = D[SRC[key.slice(0, i)]], rest = key.slice(i + 1);
+      if (src) {
+        if (Array.isArray(src[rest])) return src[rest];
+        let o = src; for (const part of rest.split('.')) o = o && o[part];   /* nested: flavor.billboards.kestrel */
+        if (Array.isArray(o)) return o;
+      }
+    }
     for (const s in SRC) { const src = D[SRC[s]]; if (src && Array.isArray(src[key])) return src[key]; }
     return [];
   };

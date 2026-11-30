@@ -77,14 +77,14 @@
     O.clear(host);
     if (q.ref) host.appendChild(h('div.mgo-ref', q.ref));
     host.appendChild(h('div.mgo-q', q.q));
-    const note = h('div.mgo-note', q.type === 'ord' ? 'Pick the lines in order. Backspace undoes.' : q.type === 'mat' ? 'Match each highlighted item.' : '');
+    const note = h('div.mgo-note', q.type === 'ord' ? 'Pick them in order. Backspace undoes the last pick.' : q.type === 'mat' ? 'Match each highlighted item.' : '');
     if (q.type === 'mc') {
       const order = O.sh(r, q.a.map((t, i) => i));
       const box = O.opts(K, order.map((i) => q.a[i]), (i, tile, tiles) => {
         const ok = order[i] === 0; tile.classList.add(ok ? 'ok' : 'no'); tiles[order.indexOf(0)].classList.add('ok');
         life.after(wait, () => done(ok ? 1 : 0));
       }, { cols: q.a.some((t) => String(t).length > 34) ? 1 : 2 });
-      host.appendChild(box);
+      box._answer = order.indexOf(0); box._kind = 'mc'; box.classList.add('mgo-ask'); host.appendChild(box);
     } else if (q.type === 'ord') {
       const order = O.sh(r, q.seq.map((t, i) => i)); if (order.every((v, i) => v === i) && order.length > 1) order.reverse();
       const picked = [];
@@ -96,6 +96,7 @@
           const full = good === order.length; life.after(wait + 150, () => done(full ? 1 : (good / order.length) * 0.5));
         }
       }, { cols: 1, multi: true });
+      box._answer = order.map((v, i) => i).sort((x, y) => order[x] - order[y]); box._kind = 'ord'; box.classList.add('mgo-ask');
       K.map.backspace = () => { const i = picked.pop(); if (i == null) return; const t = box.tiles[i]; t.classList.remove('on'); const s = t.querySelector('.mgo-seq'); if (s) s.remove(); };
       host.appendChild(box);
     } else {
@@ -106,7 +107,7 @@
         tile.classList.add('dis'); lefts[cur].classList.remove('on'); lefts[cur].classList.add(ok ? 'ok' : 'no'); lefts[cur].appendChild(h('span.xs.mut', ' → ' + q.pairs[rights[i]][1]));
         cur++; if (cur < n) lefts[cur].classList.add('on'); else { box.lock(); life.after(wait + 150, () => done(good === n ? 1 : (good / n) * 0.6)); }
       }, { cols: 1, multi: true });
-      lefts[0].classList.add('on');
+      lefts[0].classList.add('on'); box._answer = q.pairs.map((p, c) => rights.indexOf(c)); box._kind = 'mat'; box.classList.add('mgo-ask');
       host.appendChild(h('div.mgo-cols', [h('div.mgo-opts.c1.grow', lefts), h('div.grow', box)]));
     }
     host.appendChild(note);
@@ -120,7 +121,7 @@
     name: 'Reconciliation', help: 'Flag every line where the ledger and the bank statement disagree, then submit.',
     setup(ctx) {
       const r = ctx.rng, L = ctx.level, K = O.keys(ctx), life = O.life(ctx), el = ctx.el;
-      const R = O.rounds(ctx, Math.round(ctx.secs / (24 + L * 2)));
+      const R = O.rounds(ctx, Math.round(ctx.secs / (L >= 3 ? 13 + L : 19)));
       let phase = 0;
       const next = () => { const kinds = ['rec']; if (L >= 3) kinds.push('cat'); if (L >= 4) kinds.push('tax'); ({ rec, cat, tax })[kinds[phase++ % kinds.length]](); };
       function rec() {
@@ -234,7 +235,7 @@
     name: 'Bug Tickets', help: 'Read the failing test. Click the faulty line, then choose the fix.',
     setup(ctx) {
       const r = ctx.rng, L = ctx.level, K = O.keys(ctx), life = O.life(ctx), el = ctx.el;
-      const R = O.rounds(ctx, Math.round(ctx.secs / (19 + L)));
+      const R = O.rounds(ctx, Math.round(ctx.secs / (22 - 2 * L)));
       let n = 0; const bag = O.sh(r, BUGS.map((b, i) => i));
       const next = () => { const kinds = ['bug']; if (L >= 3) kinds.push('order'); if (L >= 4) kinds.push('trade'); ({ bug, order, trade })[kinds[n++ % kinds.length]](); };
       function bug() {
@@ -288,7 +289,7 @@
     name: 'Coverage Desk', help: 'Weigh growth, margin, debt, valuation against the sector, and the news. Strong on balance: BUY. Weak: SELL.',
     setup(ctx) {
       const r = ctx.rng, L = ctx.level, K = O.keys(ctx), life = O.life(ctx), el = ctx.el;
-      const R = O.rounds(ctx, Math.round(ctx.secs / (15 + (L >= 2 ? 5 : 0))));
+      const R = O.rounds(ctx, Math.round(ctx.secs / (L >= 2 ? 20 : 10)));
       function gen() {
         for (let t = 0; t < 60; t++) {
           const co = r.pick(O.corps()); let price = r.fr(8, 240);
@@ -364,7 +365,7 @@
     setup(ctx) {
       const r = ctx.rng, L = ctx.level, K = O.keys(ctx), life = O.life(ctx), el = ctx.el, P = O.loanPolicy(L);
       const bank = ((HC.data.banks || []).find((b) => b.id === ctx.cfg.bank) || (HC.data.banks || [])[0] || { name: 'First Verity National' }).name;
-      const R = O.rounds(ctx, Math.round(ctx.secs / (11 + L * 1.5)));
+      const R = O.rounds(ctx, Math.round(ctx.secs / (9 + L)));
       const acts = ['Approve · Prime 6.9%', 'Approve · Standard 9.9%', 'Approve · Subprime 14.9%', 'Decline']; if (P.fraud) acts.push('Refer to fraud desk');
       function gen() {
         const want = r.i(acts.length);
@@ -468,8 +469,8 @@
         O.clear(side); [h('b', cs.code + ' — ' + cs.name), h('div', cs.law), h('div.sep'),
           h('div', [h('b', 'You act for '), plaintiff ? 'the claimant, ' + cs.P : 'the defence, ' + cs.D, '.']),
           h('div.mut', plaintiff ? 'Useful exhibits prove an element IS met.' : 'Useful exhibits show an element is NOT met.'), h('div.sep'),
-          h('b', 'Objections'), h('ul', [h('li', 'Hearsay: repeating what someone else said out of court'), h('li', 'Leading: counsel feeding the answer to their own witness'), h('li', 'Relevance: nothing to do with any element')]),
-          L >= 2 ? h('div', [h('div.sep'), h('b', 'Firm rule on settlement'), h('div', 'Claimant’s win chance = 15% + 25% per element in the claimant’s favour.'), h('div', plaintiff ? 'Our trial value = chance × claim − our costs. Take any offer at or above it.' : 'Our exposure = chance × claim + our costs. Pay any demand at or below it.')]) : null
+          h('b', 'Objections'), h('div', 'Hearsay: second-hand talk. Leading: counsel feeds their own witness the answer. Relevance: unrelated to any element.'),
+          L >= 2 ? h('div', [h('div.sep'), h('b', 'Settlement rule'), h('div', 'Win chance = 15% + 25% per element met.'), h('div', plaintiff ? 'Trial value = chance x claim - costs. Accept offers at or above it.' : 'Exposure = chance x claim + costs. Pay demands at or below it.')]) : null
         ].forEach((n) => n && side.appendChild(n));
         let pts = 0; const wA = L >= 2 ? 0.4 : 0.6, wB = L >= 2 ? 0.3 : 0.4, wC = 0.3;
         const exhibits = () => {
@@ -538,8 +539,8 @@
     name: 'Verity General — Triage', help: 'Use the field card. Order up to two tests, diagnose, then treat.',
     setup(ctx) {
       const r = ctx.rng, L = ctx.level, K = O.keys(ctx), life = O.life(ctx), el = ctx.el, C = O.COND;
-      const R = O.rounds(ctx, Math.round(ctx.secs / (15 + L * 1.5)));
-      const side = h('div.mgo-side', [h('b', 'Field card'), h('div.mut', 'Signs · confirming test · treatment')].concat(C.map((c) => h('div', { style: { marginTop: '5px' } }, [h('b', c.n), ' ', h('span.mgo-pips', { style: { color: c.sev === 3 ? '#ff6464' : c.sev === 2 ? '#ffcf5a' : '#62d68c' } }, '●'.repeat(c.sev)), h('div', c.s.join(', ')), h('div.mut', c.test + ' → ' + c.tx)]))));
+      const R = O.rounds(ctx, Math.round(ctx.secs / (L >= 3 ? 12.5 : 15)));
+      const side = h('div.mgo-side.tight', [h('div.row.sb', [h('b', 'Field card'), h('span.mut', 'signs / test / treatment')])].concat(C.map((c) => h('div', { style: { marginTop: '3px' } }, [h('b', c.n), ' ', h('span.mgo-pips', { style: { color: c.sev === 3 ? '#ff6464' : c.sev === 2 ? '#ffcf5a' : '#62d68c' } }, '●'.repeat(c.sev)), h('div', c.s.join(', ')), h('div.mut', c.test + ' → ' + c.tx)]))));
       const main = h('div.mgo-main'); el.appendChild(h('div.mgo-cols', [side, main])); let n = 0;
       const next = () => { n++; if (L >= 3 && n % 3 === 0) prio(); else patient(); };
       function patient() {
@@ -613,7 +614,7 @@
         tasks = []; for (let i = 0; i < nt; i++) { const ty = i < 3 ? 'ADC'[i] : r.pick(['A', 'D', 'C']); let nmx; do { nmx = r.pick(TASKS[ty]); } while (tasks.some((t) => t.name === nmx)); tasks.push({ name: nmx, ty, diff: r.r(1, Math.min(5, 2 + Math.ceil(L / 2))), who: -1 }); }
         r.shuffle(tasks);
         let sel = 0, bud = r.r(82, 100), ran = false;
-        const fit = (m, t) => clamp(0.55 + 0.18 * (m.sk[t.ty] - t.diff), 0.1, 1);
+        const fit = (m, t) => clamp(0.7 + 0.15 * (m.sk[t.ty] - t.diff), 0.1, 1);
         const tcol = h('div.col.grow', { style: { gap: '5px' } }), mcol = h('div.grid2.grow', { style: { alignContent: 'start' } });
         function paint() {
           O.clear(tcol); O.clear(mcol);
@@ -621,7 +622,7 @@
           mem.forEach((m, i) => {
             const mine = tasks.filter((t) => t.who === i), st = tasks[sel];
             mcol.appendChild(h('div.mgo-mem' + (mine.length > m.cap ? '.over' : ''), { onclick: () => give(i) }, [
-              h('div.row.sb', [h('span', [h('span.kbd', 'ABCD'[i]), ' ', h('b', m.name)]), h('span.xs.mut', mine.length + '/' + m.cap + ' slots · mood ' + m.mood)]),
+              h('div.row', [h('span.kbd', 'ABCD'[i]), h('b.grow', m.name), h('span.num.xs' + (mine.length > m.cap ? '.neg' : '.mut'), mine.length + '/' + m.cap)]), h('div.xs.mut', 'takes ' + m.cap + ' task' + (m.cap > 1 ? 's' : '') + ', mood ' + m.mood),
               h('div.mgo-sk', ['A', 'D', 'C'].reduce((a, k) => a.concat([h('span', { style: { color: st && st.ty === k ? '#ffb52e' : null } }, k), h('div.bar' + (st && st.ty === k ? '' : '.cy'), h('i', { style: { width: m.sk[k] * 20 + '%' } }))]), [])),
               h('div.row.wrap', { style: { gap: '4px', minHeight: '20px' } }, mine.map((t) => h('span.mgo-chip.' + t.ty, { onclick: (e) => { e.stopPropagation(); if (ran) return; t.who = -1; sel = tasks.indexOf(t); paint(); } }, t.name.slice(0, 16) + ' ×')))
             ]));
@@ -697,26 +698,27 @@
       const nT = L <= 1 ? 1 : L <= 3 ? 2 : 3, maxO = 1 + Math.ceil(L / 2), gap = Math.max(3.2, 7 - L * 0.7);
       const R = O.rounds(ctx, Math.round((ctx.secs / gap) * 0.7));
       ctx.stats.commission = 0; ctx.stats.filled = 0; ctx.stats.expired = 0;
-      const T = O.sh(r, O.corps()).slice(0, nT).map((c) => ({ tk: c.tk, base: r.fr(12, 180), a1: 0.012, a2: 0.005, w1: 6.283 / r.fr(7, 10), w2: 6.283 / r.fr(2.6, 4), p1: r.fr(0, 6), p2: r.fr(0, 6), px: 0, hist: [], cv: null, pv: null }));
+      const T = O.sh(r, O.corps()).slice(0, nT).map((c) => ({ tk: c.tk, base: r.fr(12, 180), a1: 0.012, a2: 0.005, w1: 6.283 / r.fr(6, 9), w2: 6.283 / r.fr(2.6, 4), p1: r.fr(0, 6), p2: r.fr(0, 6), px: 0, hist: [], cv: null, pv: null }));
       const tapes = h('div.col', { style: { gap: '6px' } }), list = h('div.col', { style: { gap: '6px' } }), note = h('div.mgo-note');
-      T.forEach((t) => { t.cv = h('canvas', { width: 300, height: 44 }); t.pv = h('span.pxv', ''); tapes.appendChild(h('div.mgo-tape', [h('span.tk', t.tk), t.cv, t.pv])); });
+      T.forEach((t) => { t.cv = h('canvas', { width: 300, height: 36 }); t.pv = h('span.pxv', ''); tapes.appendChild(h('div.mgo-tape', [h('span.tk', t.tk), t.cv, t.pv])); });
       el.appendChild(tapes); el.appendChild(h('div.cap', 'Client orders')); el.appendChild(list); el.appendChild(note);
-      let time = 0, acc = 0, spawnIn = 0.4, orders = [], oid = 0;
+      let time = 0, acc = 1, spawnIn = 0.4, orders = [], oid = 0;
       const priceAt = (t) => t.base * (1 + t.a1 * Math.sin(t.w1 * time + t.p1) + t.a2 * Math.sin(t.w2 * time + t.p2));
+      for (time = 0; time < 15; time += 0.1) T.forEach((t) => t.hist.push(+priceAt(t).toFixed(2)));
+      const qual = (o) => { const span = o.t.base * (o.t.a1 + o.t.a2 * 0.5 - o.u * (o.t.a1 + o.t.a2)), edge = o.buy ? o.limit - o.t.px : o.t.px - o.limit; return Math.max(0.1, 0.6 + 0.4 * clamp(edge / span, 0, 1) - 0.15 * o.rej); };
       const canFill = (o) => (o.buy ? o.t.px <= o.limit : o.t.px >= o.limit);
       function spawn() {
-        const t = r.pick(T), buy = r.chance(0.5), u = r.fr(0.15, 0.7), amp = t.a1 + t.a2;
-        const o = { id: ++oid, t, buy, u, qty: r.r(1, 20) * 100, limit: +(t.base * (1 + (buy ? -1 : 1) * u * amp)).toFixed(2), ttl: r.fr(12, 17) - L * 0.6, age: 0, rej: 0, client: O.name(r) };
-        o.bar = h('i.ttl'); o.kb = h('span.kbd', '');
-        o.el = h('div.mgo-ord.' + (buy ? 'buy' : 'sell'), { onclick: () => exec(o) }, [o.kb, h('b.side', buy ? 'BUY' : 'SELL'), h('span.num', o.qty + ' ' + t.tk), h('span.grow.sm', (buy ? 'at ' : 'at ') + o.limit.toFixed(2) + (buy ? ' or lower' : ' or higher')), h('span.xs.mut', o.client), o.bar]);
+        const t = r.pick(T), buy = r.chance(0.5), u = r.fr(0.1, 0.55), amp = t.a1 + t.a2;
+        const o = { id: ++oid, t, buy, u, qty: r.r(1, 20) * 100, limit: +(t.base * (1 + (buy ? -1 : 1) * u * amp)).toFixed(2), ttl: r.fr(12.5, 16.5) - L * 0.4, age: 0, rej: 0, client: O.name(r) };
+        o.bar = h('i.ttl'); o.kb = h('span.kbd', ''); o.ed = h('span.num.xs', '');
+        o.el = h('div.mgo-ord.' + (buy ? 'buy' : 'sell'), { onclick: () => exec(o) }, [o.kb, h('b.side', buy ? 'BUY' : 'SELL'), h('span.num', o.qty + ' ' + t.tk), h('span.grow.sm', (buy ? 'at ' : 'at ') + o.limit.toFixed(2) + (buy ? ' or lower' : ' or higher')), o.ed, h('span.xs.mut', o.client), o.bar]);
         orders.push(o); list.appendChild(o.el); ctx.sfx('tick');
       }
       function drop(o) { orders = orders.filter((x) => x !== o); o.el.remove(); }
       function exec(o) {
         if (!o || !orders.includes(o)) return;
         if (!canFill(o)) { o.rej++; note.textContent = 'Rejected: ' + o.t.tk + ' at ' + o.t.px.toFixed(2) + ' is ' + (o.buy ? 'above' : 'below') + ' the client limit.'; note.className = 'mgo-note no'; ctx.flash('bad'); ctx.sfx('error'); return; }
-        const amp = o.t.a1 + o.t.a2, span = o.t.base * amp * (1 - o.u), edge = o.buy ? o.limit - o.t.px : o.t.px - o.limit;
-        const q = Math.max(0.1, 0.6 + 0.4 * clamp(edge / span, 0, 1) - 0.15 * o.rej), fee = Math.round(o.qty * o.t.px * 0.004);
+        const q = qual(o), fee = Math.round(o.qty * o.t.px * 0.004);
         ctx.stats.commission += fee; ctx.stats.filled++; R.add(q);
         note.textContent = 'Filled ' + o.qty + ' ' + o.t.tk + ' at ' + o.t.px.toFixed(2) + ' · execution ' + Math.round(q * 100) + ' · commission ' + $(fee); note.className = 'mgo-note ok'; ctx.sfx('cash'); drop(o);
       }
@@ -724,11 +726,11 @@
         time += dt; acc += dt; spawnIn -= dt;
         if (spawnIn <= 0 && orders.length < maxO && ctx.timeLeft > 6) { spawn(); spawnIn = gap * r.fr(0.8, 1.2); }
         orders.slice().forEach((o) => { o.age += dt; o.bar.style.width = Math.max(0, 1 - o.age / o.ttl) * 100 + '%'; if (o.age >= o.ttl) { ctx.stats.expired++; R.add(0); note.textContent = o.client + '’s order expired unfilled.'; note.className = 'mgo-note no'; drop(o); } });
-        const km = {}; orders.forEach((o, i) => { o.kb.textContent = i + 1; km[String(i + 1)] = () => exec(o); o.el.classList.toggle('live', canFill(o)); }); K.map = km;
+        const km = {}; orders.forEach((o, i) => { o.kb.textContent = i + 1; km[String(i + 1)] = () => exec(o); const live = canFill(o); o.el.classList.toggle('live', live); o.el._q = live ? qual(o) : 0; o.el._left = o.ttl - o.age; o.ed.textContent = live ? 'mark ' + Math.round(qual(o) * 100) : ''; o.ed.className = 'num xs ' + (live ? 'pos' : 'mut'); }); K.map = km;
         if (acc < 0.1) return; acc = 0;
         T.forEach((t) => {
           t.base *= 1 + r.fr(-0.0004, 0.0004); t.px = +priceAt(t).toFixed(2); t.hist.push(t.px); if (t.hist.length > 150) t.hist.shift();
-          t.pv.textContent = t.px.toFixed(2); const g = t.cv.getContext('2d'), W = 300, H = 44; g.clearRect(0, 0, W, H);
+          t.pv.textContent = t.px.toFixed(2); const g = t.cv.getContext('2d'), W = 300, H = 36; g.clearRect(0, 0, W, H);
           const lo = t.base * (1 - 0.02), hi = t.base * (1 + 0.02), y = (p) => Math.round(H - 2 - ((p - lo) / (hi - lo)) * (H - 4));
           orders.filter((o) => o.t === t).forEach((o) => { g.fillStyle = o.buy ? 'rgba(98,214,140,.55)' : 'rgba(255,100,100,.55)'; for (let x = 0; x < W; x += 6) g.fillRect(x, y(o.limit), 3, 1); });
           g.fillStyle = '#ffb52e'; t.hist.forEach((p, i) => g.fillRect(W - (t.hist.length - i) * 2, y(p), 2, 2));
@@ -746,7 +748,7 @@
     name: 'Dispatch Board', help: 'Click districts to route the vehicle. Pickups and drop-offs happen on arrival. Beat the planner’s time.',
     setup(ctx) {
       const r = ctx.rng, L = ctx.level, K = O.keys(ctx), life = O.life(ctx), el = ctx.el, taxi = ctx.cfg.mode === 'taxi';
-      const R = O.rounds(ctx, Math.round(ctx.secs / (17 + L * 3)));
+      const R = O.rounds(ctx, Math.round(ctx.secs / (11 + L * 1.5)));
       const D = HC.data.districts || {}, nm = NODES.map((n) => (D[n[0]] ? D[n[0]].name : n[0])), cap = ctx.cfg.capacity || (taxi && L <= 2 ? 1 : 2);
       const cv = h('canvas.mgo-map', { width: 430, height: 318 }), g = cv.getContext('2d'), side = h('div.mgo-main');
       el.appendChild(h('div.mgo-cols', [cv, side]));
@@ -792,7 +794,7 @@
         side.appendChild(h('div.kv', [h('span', 'Planner’s best'), h('span', S.par + ' min')]));
         side.appendChild(h('div.kv', [h('span', 'On board'), h('span', S.jobs.filter((j) => j.s === 1).length + ' / ' + cap)]));
         S.jobs.forEach((j, i) => side.appendChild(h('div.li', { style: { opacity: j.s === 2 ? 0.4 : 1 } }, [h('span.mgo-seq', { style: { background: JC[i] } }, 'ABCD'[i]), h('div.grow', [h('div.t.sm', j.who), h('div.s', nm[j.from] + ' → ' + nm[j.to])]), h('span.pill' + (j.s === 1 ? '.acc' : j.s === 2 ? '.good' : ''), ['waiting', 'aboard', 'done'][j.s])])));
-        side.appendChild(h('div.xs.mut', [h('span.kbd', '1-7'), ' drive to that district']));
+        side.appendChild(h('div.xs.mut', [h('span.kbd', '1-7'), ' drive there. Solid tag = pickup, outlined = drop-off.']));
       }
       function draw() {
         g.clearRect(0, 0, 430, 318); g.font = '10px monospace'; g.textAlign = 'center';
@@ -800,7 +802,7 @@
         NODES.forEach((n, i) => {
           const here = i === S.cur; g.fillStyle = here ? '#ffb52e' : '#29243b'; g.strokeStyle = here ? '#fff' : '#57507a'; g.lineWidth = 2; g.beginPath(); g.arc(n[1], n[2], 13, 0, 6.3); g.fill(); g.stroke();
           g.fillStyle = here ? '#1d1405' : '#efe8d8'; g.font = 'bold 12px monospace'; g.fillText(i + 1, n[1], n[2] + 4); g.font = '10px monospace'; g.fillStyle = '#9c95b3'; g.fillText(nm[i], n[1], n[2] + 27);
-          let k = 0; S.jobs.forEach((j, ji) => { if (j.s === 0 && j.from === i) { g.fillStyle = JC[ji]; g.fillRect(n[1] + 15 + k * 12, n[2] - 14, 10, 10); g.fillStyle = '#0a0912'; g.font = 'bold 9px monospace'; g.fillText('ABCD'[ji], n[1] + 20 + k * 12, n[2] - 6); k++; } if (j.s < 2 && j.to === i) { g.strokeStyle = JC[ji]; g.lineWidth = 2; g.strokeRect(n[1] - 25 - k * 0, n[2] - 14 + 0, 10, 10); g.fillStyle = JC[ji]; g.font = 'bold 9px monospace'; g.fillText('ABCD'[ji], n[1] - 20, n[2] - 6); } });
+          let k = 0, kd = 0; S.jobs.forEach((j, ji) => { if (j.s === 0 && j.from === i) { g.fillStyle = JC[ji]; g.fillRect(n[1] + 15 + k * 12, n[2] - 14, 10, 10); g.fillStyle = '#0a0912'; g.font = 'bold 9px monospace'; g.fillText('ABCD'[ji], n[1] + 20 + k * 12, n[2] - 6); k++; } if (j.s < 2 && j.to === i) { g.strokeStyle = JC[ji]; g.lineWidth = 2; g.strokeRect(n[1] - 25.5 - kd * 13, n[2] - 13.5, 10, 10); g.fillStyle = JC[ji]; g.font = 'bold 9px monospace'; g.fillText('ABCD'[ji], n[1] - 20.5 - kd * 13, n[2] - 5); kd++; } });
         });
       }
       cv.addEventListener('click', (e) => { const b = cv.getBoundingClientRect(), x = ((e.clientX - b.left) / b.width) * 430, y = ((e.clientY - b.top) / b.height) * 318; move(NODES.findIndex((n) => Math.hypot(n[1] - x, n[2] - y) < 24)); });
@@ -1060,6 +1062,230 @@
       };
       ctx.status(SUBJ[subj] + ': ' + nQ + ' questions. You need ' + Math.round(pass * 100) + '% to pass.');
       step();
+    }
+  });
+})();
+
+(function () {
+  'use strict';
+  const HC = window.HC, h = HC.h, MG = HC.minigames, O = MG._office, clamp = HC.clamp;
+
+  /* ====================================================================== 11. INTERVIEW
+     cfg: { level, secs, job:'Barista', employer, family?, traits:['friendly','punctual'], charisma:0..100, prestige:0..100 }
+     stats: impression (0..1, = score), mood (0..100), hired (bool vs a bar that rises with level), answers:[quality 0..3]
+     Each question is [prompt, best, decent, weak, poor].  {job} and {emp} are substituted. */
+  const Q_GEN = [
+    ['Tell me about yourself.', 'I’m reliable, I learn fast, and I want to get properly good at being a {job}.', 'I’m a hard worker and I need a steady job.', 'Not much to tell, really.', 'Mostly I need money by Friday.'],
+    ['Why {emp}?', 'I’ve watched how you run this place. I’d be proud to be part of it, and I think I’d fit.', 'It’s close to home and the hours suit me.', 'You were hiring.', 'The last three places said no.'],
+    ['What is your biggest weakness?', 'I take on too much at once. I write a list every morning now, and it’s working.', 'I can be quiet until I know people.', 'I work too hard.', 'Mornings. And being told what to do.'],
+    ['Tell me about a mistake you made.', 'I got something wrong, owned up straight away, fixed it, and changed how I double-check.', 'I was late once and stayed back to make up the time.', 'I can’t think of one.', 'My old boss made plenty. Want to hear those?'],
+    ['Where do you see yourself in a year?', 'Still here, trusted with more, maybe training the next new starter.', 'Hopefully earning a bit more.', 'Hard to say. Wherever.', 'Somewhere better than this, honestly.'],
+    ['How do you handle a bad day?', 'I keep it off the floor, do the job properly, and deal with it after the shift.', 'I go quiet and push through.', 'Everyone gets them.', 'People learn to stay out of my way.'],
+    ['When could you start?', 'Tomorrow. I can cover weekends too while you’re short.', 'Next week works.', 'Depends what the hours are like.', 'After my holiday. And I can’t do Mondays.'],
+    ['A colleague isn’t pulling their weight. What do you do?', 'Ask them quietly if something’s up; if it carries on, raise it with you.', 'Cover for them and get on with it.', 'Not my problem.', 'Tell everyone except them.'],
+    ['Any questions for me?', 'What does a great first month look like in this job?', 'What are the usual shifts?', 'No, I think that covers it.', 'How soon can I take time off?'],
+    ['Why did you leave your last job?', 'I’d learned what I could there and wanted more responsibility.', 'The place closed down.', 'It just didn’t work out.', 'My manager was an idiot.']
+  ];
+  const Q_FAM = {
+    service: [
+      ['A customer says their order is wrong, and they are angry.', 'Apologise, fix it fast, and check they’re happy before they leave.', 'Fetch the manager.', 'Explain what they actually ordered.', 'Tell them to read the menu next time.'],
+      ['Lunch rush. The queue is out the door.', 'Stay calm, keep the line moving, and call for help before it backs up.', 'Work as fast as I can.', 'Wait for it to pass.', 'Take my break. It’s the law.'],
+      ['A regular is a few cents short.', 'Follow your policy; if there isn’t one, I’d ask you rather than guess.', 'Cover it from my own pocket.', 'Let it slide. Who counts?', 'Send them away, loudly.'],
+      ['You drop a full tray in front of everyone.', 'Make it safe, clean up, replace the orders, and smile about it.', 'Clean it up quickly.', 'Hope nobody saw.', 'Blame the tray.'],
+      ['How do you feel about closing shifts and weekends?', 'Fine by me. That’s when you need people most.', 'I can do some.', 'I’d rather not.', 'Weekends are for me.']
+    ],
+    trade: [
+      ['You are not sure a repair is safe to sign off.', 'I don’t sign it. I re-check and ask someone senior.', 'Test it again myself.', 'It’s probably fine.', 'Sign it. They can come back if it breaks.'],
+      ['You spot a hazard nobody else has noticed.', 'Make it safe, tag it, and report it right away.', 'Mention it at the end of the shift.', 'Step around it.', 'Not my area.'],
+      ['The job is running late and the customer is waiting.', 'Give them the honest time, and don’t cut corners to hit it.', 'Work through my break.', 'Avoid the customer.', 'Skip the checks.'],
+      ['A tool goes missing from your bench.', 'Stop and find it, then report it. A lost tool can end up inside a job.', 'Borrow someone else’s.', 'Buy another one sometime.', 'Someone probably stole it.'],
+      ['How do you learn a machine you have never used?', 'Read the manual, watch someone who knows it, then try it supervised.', 'Ask a colleague.', 'Press things and see.', 'I already know all machines.']
+    ],
+    office: [
+      ['Two deadlines land on the same day.', 'Tell you early, agree which matters most, and deliver that first.', 'Work late and do both.', 'Do the easier one.', 'Miss one and explain afterwards.'],
+      ['You find an error in work you shipped last week.', 'Flag it immediately, with a fix and a list of who it affects.', 'Fix it quietly.', 'Wait to see if anyone notices.', 'It was probably someone else’s.'],
+      ['A reviewer tears your work apart.', 'Ask questions, take what’s right, and thank them.', 'Make the changes.', 'Defend every line.', 'Stop sending them my work.'],
+      ['How do you keep track of your work?', 'A written list, priorities each morning, notes anyone could pick up.', 'A to-do app.', 'It’s all in my head.', 'My manager reminds me.'],
+      ['You don’t understand the task you were given.', 'Ask now, repeat it back, then start.', 'Read around it and have a go.', 'Guess.', 'Wait until someone asks where it is.']
+    ],
+    finance: [
+      ['A client wants everything in one hot stock.', 'Explain the risk plainly, put it in writing, and offer a spread.', 'Suggest they sleep on it.', 'It’s their money.', 'Buy some myself first.'],
+      ['You notice a figure that flatters the firm more than it should.', 'Correct it and tell compliance.', 'Ask my manager what to do.', 'Round it sensibly.', 'Leave it. Good news is good news.'],
+      ['The market drops 6% before lunch.', 'Follow the plan, call clients before they call me, no panic trades.', 'Watch closely.', 'Sell everything.', 'Turn the screens off.'],
+      ['A friend asks what your clients are buying.', 'I don’t discuss clients. Ever.', 'Give a vague hint.', 'Tell them. They’re trustworthy.', 'Tell them and go halves.'],
+      ['How do you check your own numbers?', 'Rebuild the total a second way, then have someone else look.', 'Read them twice.', 'The spreadsheet does that.', 'I don’t make errors.']
+    ],
+    medical: [
+      ['A patient refuses the treatment you recommend.', 'Explain again, listen to why, respect the decision, and record it.', 'Ask a senior to persuade them.', 'Insist.', 'Do it anyway, for their own good.'],
+      ['You realise you gave the wrong dose.', 'Report it at once, monitor the patient, and tell them.', 'Monitor them closely.', 'Wait and see before saying anything.', 'Change the chart.'],
+      ['Twelve hours in and the waiting room is still full.', 'Triage by urgency, ask for cover, keep the hand-overs clean.', 'Keep going as fast as I can.', 'Skip the paperwork.', 'Leave when my shift ends, whatever.'],
+      ['A relative demands details about a patient.', 'Only with the patient’s consent.', 'Give a general update.', 'Tell them. They’re family.', 'Read them the chart.'],
+      ['You are unsure of a diagnosis.', 'Order the confirming test and ask a colleague.', 'Look it up.', 'Go with my first guess.', 'Prescribe a bit of everything.']
+    ],
+    legal: [
+      ['A client asks you to hide a document.', 'Refuse, and explain what the rules require.', 'Say I’d rather not.', 'Lose it under other papers.', 'Ask what it’s worth to them.'],
+      ['The evidence turns against your client mid-case.', 'Tell them honestly and revise the strategy. Maybe settle.', 'Work harder on the argument.', 'Hope the other side misses it.', 'Bill more hours.'],
+      ['Opposing counsel gets rude and personal.', 'Stay courteous and keep to the facts.', 'Ignore them.', 'Give as good as I get.', 'Take it outside.'],
+      ['You could win on a technicality that feels unfair.', 'If it’s lawful and serves my client, use it, and explain the risks to them.', 'Ask a partner.', 'I never use technicalities.', 'Invent a few more.'],
+      ['How do you prepare for a hearing?', 'Know the statute, the exhibits, and the other side’s best argument.', 'Read the file twice.', 'Skim it on the Metro.', 'I improvise best.']
+    ],
+    management: [
+      ['Your team misses its target.', 'Own it upward, find the cause with the team, and fix the plan.', 'Push harder next month.', 'Explain it was the market.', 'Name who’s to blame.'],
+      ['Two good employees cannot stand each other.', 'Hear each in private, agree ground rules, follow up.', 'Put them on different shifts.', 'Tell them to grow up.', 'Fire the one I like less.'],
+      ['You must cut 10% from your budget.', 'Protect what earns and what keeps people; cut the rest and say why.', 'Trim everything equally.', 'Cut training first.', 'Hide the overspend.'],
+      ['How do you give bad feedback?', 'Privately, specifically, soon, and with a way forward.', 'In the annual review.', 'By email.', 'In front of the team, so it sticks.'],
+      ['Your boss proposes something you think is a mistake.', 'Say so with evidence, in private, then commit to the decision.', 'Do it and keep notes.', 'Agree, then do it my way.', 'Complain to the team.']
+    ],
+    security: [
+      ['Someone shoves you at the door.', 'Step back, stay calm, call it in, and use only what policy allows.', 'Hold my ground.', 'Shove back.', 'Finish it.'],
+      ['A friend wants in without ID.', 'Same rules for everyone. No.', 'Tell them to come back with it.', 'Just this once.', 'Wave them and their mates through.'],
+      ['3 AM. Nothing has happened for hours.', 'Walk the patrol on time and log it.', 'Check the cameras now and then.', 'Rest my eyes.', 'Watch the match on my phone.'],
+      ['You find a door propped open that should be locked.', 'Secure it, check the area, log it and report it.', 'Close it.', 'Assume staff did it.', 'Leave it. Fresh air.'],
+      ['What matters most in an incident report?', 'Times, facts, and only what I saw myself. No guesses.', 'Getting it done before I leave.', 'Keeping it short.', 'Making us look good.']
+    ],
+    driving: [
+      ['You are 20 minutes behind on your drops.', 'Call dispatch, drive legally, and re-order the stops.', 'Skip my break.', 'Speed a little.', 'Run the ambers.'],
+      ['You clip a parked car and nobody sees.', 'Stop, leave my details, and report it to you.', 'Report it at the end of the day.', 'Check my own bumper.', 'Keep driving.'],
+      ['A passenger is rude for the whole ride.', 'Stay polite, drive safely, finish the fare.', 'Say nothing at all.', 'Take the long way.', 'Put them out on the flyover.'],
+      ['The brakes feel soft this morning.', 'I don’t take it out. Report it and get another vehicle.', 'Drive carefully and report it later.', 'Pump them a few times.', 'It’s done that for weeks.'],
+      ['How do you plan a day of drops?', 'Group by district, heavy items first, check the promised times.', 'Follow the list top to bottom.', 'Nearest first, always.', 'Wing it.']
+    ],
+    sales: [
+      ['A customer says it is too expensive.', 'Ask what they need it for, then show what fits their budget.', 'Offer a discount.', 'Tell them quality costs.', 'Suggest they try Pennywise.'],
+      ['A customer wants something that will not suit them.', 'Tell them honestly and show what will. They’ll come back.', 'Sell it. They asked.', 'Add the extended warranty.', 'Sell them two.'],
+      ['Month end, and you are short of target.', 'Call everyone who said "not yet", and push nobody into a bad buy.', 'Work more hours.', 'Discount everything.', 'Log sales I expect next month.'],
+      ['How do you open with a new customer?', 'A greeting and a question about them. Then I listen.', 'Offer help.', 'Lead with our best deal.', 'Follow them until they buy.'],
+      ['A customer returns something clearly used.', 'Follow the returns policy politely and offer what I can.', 'Get the manager.', 'Refuse flat out.', 'Accuse them of fraud.']
+    ]
+  };
+  const TRAITS = {
+    friendly: 'I know regulars by name by their second visit. People come back for that.', punctual: 'I’m ten minutes early as a rule, and I’ve never missed a shift without warning.',
+    careful: 'I check my work twice, and I would rather ask than guess.', fast: 'I set up before the rush so I’m never catching up.', honest: 'If I get it wrong, you’ll hear it from me first.',
+    creative: 'Give me a tired display and an hour, and I’ll show you.', calm: 'When it gets loud I get quieter. Someone has to.', leader: 'I make sure the newest person knows what to do before I start my own work.',
+    team: 'I notice who is drowning and pick up the slack without being asked.', detail: 'I’m the one who spots the wrong date on the invoice.', discreet: 'What I see at work stays at work.', strong: 'I can lift all day, and I do it the safe way.'
+  };
+  const FAM_RE = [['medical', /doctor|nurse|medic|clinic|surgeon|pharm/], ['legal', /law|legal|attorney|paralegal|counsel/], ['finance', /analyst|bank|broker|teller|invest|trader|financ/], ['management', /manager|executive|director|supervisor|lead|chief|head/], ['security', /security|guard|bouncer|door/], ['driving', /driver|taxi|truck|courier|deliver|cyclist|chauffeur/], ['sales', /sales|retail|agent|realtor|dealer|clerk/], ['trade', /mechanic|electric|construct|warehouse|janitor|factory|welder|plumb|labou?r|attendant/], ['office', /account|developer|engineer|programmer|admin|clerk|office|assistant|data/], ['service', /./]];
+  O.jobFamily = function (job) { job = String(job || '').toLowerCase(); for (const f of FAM_RE) if (f[1].test(job)) return f[0]; return 'service'; };
+  MG.def('interview', {
+    name: 'Interview', help: 'Pick the answer this employer wants to hear. First impressions and charm buy you a little slack.',
+    setup(ctx) {
+      const r = ctx.rng, L = ctx.level, K = O.keys(ctx), life = O.life(ctx), el = ctx.el, cfg = ctx.cfg;
+      const job = cfg.job || 'team member', emp = cfg.employer || 'us', fam = Q_FAM[cfg.family] ? cfg.family : O.jobFamily(job);
+      const cha = clamp(cfg.charisma || 0, 0, 100), pre = clamp(cfg.prestige || 0, 0, 100), traits = (cfg.traits || []).map((t) => String(t).toLowerCase());
+      const nQ = clamp(cfg.questions || (L <= 2 ? 3 : L <= 4 ? 4 : 5), 3, Math.max(3, Math.floor(ctx.secs / 6)));
+      const gen = O.sh(r, Q_GEN), famq = O.sh(r, Q_FAM[fam]), qs = [gen[0]];
+      if (traits.length) { const t = r.pick(traits), best = TRAITS[t] || 'Ask anyone I’ve worked with. Then watch my first week.', other = TRAITS[r.pick(Object.keys(TRAITS).filter((k) => k !== t))]; qs.push(['We need people who are ' + t + '. Convince me.', best, 'I’d say I’m pretty ' + t + ', yes.', other, 'Is that in the job description?']); }
+      let fi = 0; while (qs.length < nQ - 1) qs.push(famq[fi++ % famq.length]); if (qs.length < nQ) qs.push(nQ >= 4 ? gen[1] : famq[fi % famq.length]);
+      const boss = O.name(r), bar = 0.5 + 0.05 * L;
+      let mood = 40 + cha * 0.1 + pre * 0.1, i = 0; const answers = [];
+      const face = h('canvas.mgo-face', { width: 16, height: 16 }), fg = face.getContext('2d'), skin = r.pick(['#f6d3b4', '#e9b98f', '#d09a6c', '#a9714a', '#7c4f33']), hair = r.pick(['#1c1714', '#3d2a1e', '#6b4526', '#8a8a90', '#b43a2c']), tie = r.pick(['#3f74c9', '#d1423f', '#4f9a52', '#7a4fb8']);
+      const drawFace = () => {
+        const P = (x, y, w, hh, c) => { fg.fillStyle = c; fg.fillRect(x, y, w, hh); };
+        fg.clearRect(0, 0, 16, 16); P(0, 0, 16, 16, '#29243b'); P(3, 12, 10, 4, '#2a2440'); P(7, 12, 2, 4, '#f4efe6'); P(7, 13, 2, 3, tie); P(4, 3, 8, 9, skin); P(3, 5, 1, 4, skin); P(12, 5, 1, 4, skin); P(4, 2, 8, 2, hair); P(3, 3, 2, 3, hair); P(11, 3, 2, 2, hair);
+        P(5, 6, 2, 2, '#16121f'); P(9, 6, 2, 2, '#16121f'); P(5, 6, 1, 1, '#fff'); P(9, 6, 1, 1, '#fff');
+        if (mood >= 70) { P(6, 9, 1, 1, '#8f2b3a'); P(7, 10, 2, 1, '#8f2b3a'); P(9, 9, 1, 1, '#8f2b3a'); }
+        else if (mood >= 45) P(6, 10, 4, 1, '#8f2b3a');
+        else { P(6, 10, 1, 1, '#8f2b3a'); P(7, 9, 2, 1, '#8f2b3a'); P(9, 10, 1, 1, '#8f2b3a'); P(5, 5, 2, 1, hair); P(9, 5, 2, 1, hair); }
+      };
+      const moodBar = h('i'), moodTxt = h('span.xs.mut', ''), host = h('div.col.grow');
+      const paint = () => { drawFace(); moodBar.style.width = clamp(mood, 0, 100) + '%'; moodTxt.textContent = mood >= 80 ? 'Leaning in' : mood >= 60 ? 'Nodding along' : mood >= 40 ? 'Polite' : mood >= 20 ? 'Checking the clock' : 'Arms folded'; };
+      const publish = () => { ctx.setScore((clamp(mood, 0, 100) / 100) * (answers.length / nQ)); ctx.stats.impression = +ctx.score.toFixed(3); ctx.stats.mood = Math.round(mood); ctx.stats.answers = answers.slice(); ctx.stats.hired = ctx.score >= bar; ctx.stats.family = fam; };
+      el.appendChild(h('div.mgo-cols', [h('div.col', { style: { width: '150px', flex: 'none', gap: '6px' } }, [face, h('b.sm', boss), h('div.xs.mut', 'Hiring for ' + emp), h('div.cap', 'Mood'), h('div.bar.good', moodBar), moodTxt, pre >= 50 ? h('div.xs.acc', 'Noticed the outfit.') : null]), host]));
+      function step() {
+        K.set({});
+        if (i >= nQ) {
+          const line = mood >= 80 ? '"When can you start?"' : mood >= 60 ? '"We’ll be in touch. Good news, I think."' : mood >= 40 ? '"Thanks for coming in. We have other people to see."' : '"I don’t think this is the right fit."';
+          O.clear(host); host.appendChild(h('div.mgo-paper', [h('div.cap', boss + ' closes the folder'), h('div.mgo-q', { style: { color: '#1d1826' } }, line)])); ctx.status('Interview over.'); life.after(1500, () => ctx.finish()); return;
+        }
+        const q = qs[i], sub = (t) => t.replace('{job}', job.toLowerCase()).replace('{emp}', emp), order = O.sh(r, [1, 2, 3, 4]);
+        ctx.status('Question ' + (i + 1) + ' of ' + nQ + ' · interviewing for ' + job + ' at ' + emp);
+        O.clear(host); host.appendChild(h('div.mgo-paper', [h('div.cap', boss + ' asks'), h('div.mgo-q', { style: { color: '#1d1826' } }, sub(q[0]))]));
+        const box = O.opts(K, order.map((k) => sub(q[k])), (j, tile, tiles) => {
+          const ql = 4 - order[j]; let d = [-50, -15, 30, 55][ql] / nQ; if (d < 0) d *= 1 - cha / 200; else d *= 1 + pre / 500;
+          mood = clamp(mood + d, 0, 100); answers.push(ql); tile.classList.add(ql >= 2 ? 'ok' : 'no'); if (ql < 3) tiles[order.indexOf(1)].classList.add('ok');
+          ctx.flash(ql >= 2 ? 'good' : 'bad'); ctx.sfx(ql >= 2 ? 'good' : 'error'); i++; paint(); publish(); life.after(ql >= 3 ? 500 : 900, step);
+        }, { cols: 1 });
+        box._answer = order.indexOf(1); box._worst = order.indexOf(4); box._decent = order.indexOf(2); box.classList.add('mgo-ask'); host.appendChild(box);
+      }
+      paint(); publish(); step();
+    }
+  });
+
+  /* ====================================================================== 12. FREELANCE (gig work at a home computer)
+     cfg: { level, secs, gig?: 'colour'|'entry'|'triage'|'proof' (skip the picker) }
+     stats: gig, mult (the gig's base rate), payout (= mult x (0.5 + score)) — multiply your base gig fee by payout. */
+  const GIGS = {
+    colour: { n: 'Logo colour match', d: 'A client lost their brand file. Mix their exact colour from a swatch.', m: 1.2 },
+    entry: { n: 'Invoice data entry', d: 'Key in scanned invoices exactly as printed.', m: 1.0 },
+    triage: { n: 'Bug triage', d: 'Sort an overnight pile of bug reports by severity.', m: 0.9 },
+    proof: { n: 'Proofreading', d: 'Find the typos in copy before it goes to print.', m: 1.3 }
+  };
+  const BUGREP = [[0, 'App closes itself when you tap Pay.'], [0, 'Saving a draft deletes the previous draft.'], [0, 'Customers are charged twice on checkout.'], [0, 'Anyone can open another user’s statements by editing the link.'], [0, 'Login fails for every account since the update.'], [0, 'Exported payroll file has other companies’ staff in it.'],
+    [1, 'Search returns nothing; no other way to find an order.'], [1, 'Password reset email never arrives.'], [1, 'Map shows the wrong district for every address.'], [1, 'Cannot upload a profile photo at all.'], [1, 'Delivery tracker is stuck on "preparing" for all orders.'], [1, 'Calendar invites are sent an hour late.'],
+    [2, 'Footer says "Port Vertiy".'], [2, 'Button is two pixels off-centre on small screens.'], [2, 'Dark mode uses a slightly different grey in Settings.'], [2, 'Sort arrow points the wrong way; sorting itself works.'], [2, 'Export button fails, but copy-and-paste works fine.'], [2, 'Tooltip text is cut off on very long names.']];
+  const COPY = ['Drip Theory opens its ninth cafe on Lumen Street this Friday with free filter coffee until noon.', 'The Verity Metro will run extra trains after the harbour fireworks on Saturday evening.', 'Kessler’s Pawn has served Old Saltgate for three generations and still writes every ticket by hand.', 'Residents of Aurelia Heights have asked the council to trim the hedges along Summit Road before winter.', 'FreshWay Markets promises lower prices on bread, eggs and oranges through the end of the season.', 'Longhaul Logistics is hiring forty warehouse workers for its new depot beside the Rustwater canal.', 'Tickets for the Starlight Pictures premiere sold out within minutes of going online this morning.', 'The Tradewinds night market returns with noodle carts, paper lanterns and a brass band from the docks.', 'Brightgrid warns customers that storm repairs may leave several blocks without power until Thursday.', 'A restored Duquesne Marauder fetched a record price at the Crown Exchange charity auction.'];
+  MG.def('freelance', {
+    name: 'Gigs Online', help: 'Pick a gig, then do it well. Harder gigs pay a higher rate.',
+    setup(ctx) {
+      const r = ctx.rng, L = ctx.level, K = O.keys(ctx), life = O.life(ctx), el = ctx.el; let R = null, mult = 1;
+      ctx.stats.payout = 0; ctx.stats.gig = null;
+      ctx.onEnd(() => { ctx.stats.payout = ctx.stats.gig ? +(mult * (0.5 + ctx.score)).toFixed(2) : 0; });
+      const begin = (k, m) => { mult = m; ctx.stats.gig = k; ctx.stats.mult = m; const per = { colour: 9 + L, entry: 8 + L * 1.4, triage: 4.2, proof: 17 + L * 2 }[k]; R = O.rounds(ctx, Math.round((ctx.timeLeft - 1) / per)); ({ colour, entry, triage, proof })[k](); };
+      function picker() {
+        ctx.status('Three listings on GigHarbor. Choose one.'); K.set({}); O.clear(el);
+        const ks = O.sh(r, Object.keys(GIGS)).slice(0, 3), ms = ks.map((k) => +(GIGS[k].m + r.pick([-0.1, 0, 0.1])).toFixed(1));
+        const box = O.opts(K, ks.map((k, i) => h('div', [h('b', GIGS[k].n), '  ', h('span.pill.acc', 'rate x' + ms[i].toFixed(1)), h('div.xs.mut', r.pick(O.BIZ) + ' · ' + GIGS[k].d)])), (i) => { ctx.sfx('click'); begin(ks[i], ms[i]); }, { cols: 1 });
+        box._gigs = ks; el.appendChild(h('div.cap', 'GigHarbor · open listings')); el.appendChild(box);
+      }
+      function colour() {
+        const steps = L <= 2 ? 4 : L <= 4 ? 6 : 8, v = (n) => Math.round((n / (steps - 1)) * 255), css = (c) => 'rgb(' + v(c[0]) + ',' + v(c[1]) + ',' + v(c[2]) + ')';
+        const tgt = [r.i(steps), r.i(steps), r.i(steps)], cur = [r.i(steps), r.i(steps), r.i(steps)]; if (cur.join() === tgt.join()) cur[0] = (cur[0] + 1) % steps; let sent = false;
+        ctx.status('Match the client’s swatch. Each slider has ' + steps + ' steps.'); O.clear(el);
+        const a = h('div.mgo-sw', { style: { background: css(tgt) } }, 'client swatch'), b = h('div.mgo-sw', 'your mix'), note = h('div.mgo-note');
+        const sl = ['Red', 'Green', 'Blue'].map((n, i) => { const inp = h('input', { type: 'range', min: 0, max: steps - 1, step: 1, value: cur[i], id: 'mgo-c' + i, style: { flex: '1', accentColor: ['#ff6464', '#62d68c', '#5cb8ff'][i] }, oninput: () => { cur[i] = +inp.value; paint(); } }); return inp; });
+        const paint = () => { b.style.background = css(cur); sl.forEach((s, i) => { s.value = cur[i]; }); };
+        const adj = (i, d) => { if (sent) return; cur[i] = clamp(cur[i] + d, 0, steps - 1); ctx.sfx('tick'); paint(); };
+        const submit = () => { if (sent) return; sent = true; const off = tgt.reduce((s, t, i) => s + Math.abs(t - cur[i]), 0); note.textContent = off === 0 ? 'Exact match. Client approved.' : 'Off by ' + off + ' step' + (off > 1 ? 's' : '') + '.'; note.className = 'mgo-note ' + (off === 0 ? 'ok' : 'no'); R.add(Math.max(0, 1 - off * 0.3)); life.after(off === 0 ? 450 : 900, colour); };
+        K.set({ q: () => adj(0, 1), a: () => adj(0, -1), w: () => adj(1, 1), s: () => adj(1, -1), e: () => adj(2, 1), d: () => adj(2, -1), enter: submit });
+        el.appendChild(h('div.row', [a, b]));
+        ['Red', 'Green', 'Blue'].forEach((n, i) => el.appendChild(h('div.row', [h('span.sm', { style: { width: '50px' } }, n), h('span.kbd', 'ASD'[i]), sl[i], h('span.kbd', 'QWE'[i])])));
+        el.appendChild(h('div.row.sb', [note, h('button.btn.pri.sm', { onclick: submit }, ['Send proof ', h('span.kbd', 'Enter')])]));
+        el._answer = tgt; el._set = (t) => { for (let i = 0; i < 3; i++) cur[i] = t[i]; paint(); }; paint();
+      }
+      function entry() {
+        const amt = (r.r(20, 9000) + r.r(0, 99) / 100).toFixed(2), parts = ['INV-' + r.r(10000, 99999), r.pick(O.LAST).toUpperCase(), amt];
+        if (L >= 3) parts.push(r.r(1, 28) + '/' + r.r(1, 4)); if (L >= 5) parts.splice(1, 0, 'PO' + r.r(100, 999));
+        const want = parts.join(' '); let sent = false; ctx.status('Type the line exactly as scanned, then Enter.'); O.clear(el);
+        const inp = h('input.inp', { type: 'text', id: 'mgo-entry', autocomplete: 'off', spellcheck: false, placeholder: 'type here' }), note = h('div.mgo-note');
+        const submit = () => {
+          if (sent) return; sent = true; const got = inp.value.trim().toUpperCase().replace(/\s+/g, ' ');
+          let same = 0; const n = Math.max(got.length, want.length); for (let i = 0; i < n; i++) if (got[i] === want[i]) same++;
+          const ok = got === want; note.textContent = ok ? 'Record saved.' : 'Mismatch. Expected ' + want; note.className = 'mgo-note ' + (ok ? 'ok' : 'no'); R.add(ok ? 1 : got.length ? (same / n) * 0.5 : 0); life.after(ok ? 300 : 1000, entry);
+        };
+        K.set({ enter: submit }); inp.addEventListener('input', () => ctx.sfx('type'));
+        el.appendChild(h('div.mgo-paper', [h('div.cap', 'Scan ' + r.r(100, 999)), h('div.mgo-big', { style: { letterSpacing: '.06em', color: '#1d1826' } }, want)])); el.appendChild(inp);
+        el.appendChild(h('div.row.sb', [note, h('button.btn.pri.sm', { onclick: submit }, ['Save ', h('span.kbd', 'Enter')])])); el._answer = want; setTimeout(() => inp.focus(), 20);
+      }
+      function triage() {
+        const b = r.pick(BUGREP); ctx.status('Critical: crashes, lost data, money, security. High: broken with no workaround. Low: cosmetic or has a workaround.'); K.set({}); O.clear(el);
+        el.appendChild(h('div.mgo-paper', [h('div.cap', 'Report #' + r.r(1000, 9999) + ' · ' + r.pick(['PingPay', 'VeriCell app', 'Metro tickets', 'Drip Theory rewards', 'GigHarbor', 'FreshWay online'])), h('div.mgo-q', { style: { color: '#1d1826' } }, b[1])]));
+        const box = O.opts(K, ['Critical', 'High', 'Low'], (i, tile, tiles) => { const ok = i === b[0]; tile.classList.add(ok ? 'ok' : 'no'); tiles[b[0]].classList.add('ok'); R.add(ok ? 1 : Math.abs(i - b[0]) === 1 ? 0.3 : 0); life.after(ok ? 250 : 700, triage); }, { cols: 3, keys: ['c', 'h', 'l'] });
+        box._answer = b[0]; box.classList.add('mgo-ask'); el.appendChild(box);
+      }
+      function proof() {
+        const words = (r.pick(COPY) + ' ' + r.pick(COPY)).split(' '), k = 2 + Math.ceil(L / 2), cand = O.sh(r, words.map((w, i) => i).filter((i) => /^[a-z]{5,}[.,]?$/.test(words[i]))).slice(0, k), bad = new Set(cand);
+        cand.forEach((i) => { const w = words[i], j = r.r(1, w.replace(/[.,]$/, '').length - 2), t = r.i(3); let nw = t === 0 ? w.slice(0, j) + w[j + 1] + w[j] + w.slice(j + 2) : t === 1 ? w.slice(0, j) + w.slice(j + 1) : w.slice(0, j) + w[j] + w.slice(j); if (nw === w) nw = w.slice(0, j) + w.slice(j + 1); words[i] = nw; });
+        const flags = new Set(); let cur = 0, sent = false; ctx.status('There are ' + bad.size + ' typos. Flag each one, then send.'); O.clear(el);
+        const spans = words.map((w, i) => h('span.mgo-word', { onclick: () => { cur = i; tog(i); } }, w)), paper = h('div.mgo-paper', { style: { fontSize: '14px', lineHeight: '1.9' } });
+        spans.forEach((s) => { paper.appendChild(s); paper.appendChild(document.createTextNode(' ')); });
+        const paint = () => spans.forEach((s, i) => { s.classList.toggle('flag', flags.has(i)); s.style.outline = i === cur && !sent ? '1px solid #3f74c9' : ''; });
+        const tog = (i) => { if (sent) return; flags.has(i) ? flags.delete(i) : flags.add(i); ctx.sfx('click'); paint(); };
+        const submit = () => { if (sent) return; sent = true; let hit = 0, wrong = 0; flags.forEach((i) => (bad.has(i) ? hit++ : wrong++)); spans.forEach((s, i) => { s.classList.remove('flag'); if (bad.has(i)) s.classList.add('ok'); else if (flags.has(i)) s.classList.add('no'); }); paint(); R.add(Math.max(0, hit - 0.5 * wrong) / bad.size); life.after(1000, proof); };
+        K.set({ arrowright: () => { cur = Math.min(words.length - 1, cur + 1); paint(); }, arrowleft: () => { cur = Math.max(0, cur - 1); paint(); }, ' ': () => tog(cur), enter: submit });
+        el.appendChild(paper); el.appendChild(h('div.row.sb', [h('span.xs.mut', [h('span.kbd', '← →'), ' move  ', h('span.kbd', 'Space'), ' flag  ', h('span.kbd', 'Enter'), ' send']), h('button.btn.pri.sm', { onclick: submit }, 'Send corrections')]));
+        el._answer = Array.from(bad); el._spans = spans; paint();
+      }
+      if (GIGS[ctx.cfg.gig]) begin(ctx.cfg.gig, GIGS[ctx.cfg.gig].m); else picker();
     }
   });
 })();

@@ -131,8 +131,8 @@
   }
   function indexNow() { const st = S(); let t = 0; for (const tk of TKS) t += st.co[tk].p * CO[tk].shares; return t / st.idx.div; }
   function dailyFundamentals(day) {
-    const st = S();
-    for (const tk of TKS) { const c = CO[tk], s = st.co[tk]; s.run = Math.max(0.02, s.run * (1 + (s.g + c.ds * (demand(c.dk) - 1) * 0.8) / 112 + gauss() * 0.004)); s.sent = clamp(s.sent * 0.94 + gauss() * 0.03, -1, 1); }
+    const st = S(), infl = HC.state.econ ? HC.state.econ.infl : 0.025;
+    for (const tk of TKS) { const c = CO[tk], s = st.co[tk]; s.run = Math.max(0.02, s.run * (1 + (s.g + 0.005 + infl - 0.025 + c.ds * (demand(c.dk) - 1) * 0.8) / TD + gauss() * 0.004)); s.sent = clamp(s.sent * 0.94 + gauss() * 0.03, -1, 1); }
     /* market mood + regime */
     const mk = st.mk, e = HC.state.econ, ph = e ? e.phase : 'expansion', conf = e ? e.conf : 0.62;
     const bias = { normal: 0, bull: 0.3, correction: -0.3, crash: -0.7, rebound: -0.1 }[mk.regime];
@@ -140,7 +140,7 @@
     if (mk.regime !== 'normal') { if (--mk.rd <= 0) setRegime(mk.regime === 'crash' ? 'rebound' : 'normal', day); }
     else {
       const u = HC.rng.f();
-      const pc = { expansion: 0.001, peak: 0.004, recession: 0.006, recovery: 0.001 }[ph], pk = { expansion: 0.01, peak: 0.035, recession: 0.04, recovery: 0.012 }[ph], pb = ph === 'expansion' || ph === 'recovery' ? 0.02 : 0.005;
+      const pc = { expansion: 0.0004, peak: 0.002, recession: 0.002, recovery: 0.0004 }[ph], pk = { expansion: 0.01, peak: 0.035, recession: 0.04, recovery: 0.012 }[ph], pb = ph === 'expansion' || ph === 'recovery' ? 0.02 : 0.005;
       if (u < pc) setRegime('crash', day); else if (u < pc + pk) setRegime('correction', day); else if (u < pc + pk + pb) setRegime('bull', day);
     }
   }
@@ -231,7 +231,7 @@
     for (const tk of TKS) { const s = st.co[tk]; s.prev = s.p; s.hist.push(r2(s.p)); if (s.hist.length > HCAP) s.hist.shift(); }
     const ix = st.idx, chg = ix.p / ix.prev - 1; ix.prev = ix.p; ix.hist.push(r2(ix.p)); if (ix.hist.length > HCAP) ix.hist.shift();
     st.closedDay = day;
-    if (Math.abs(chg) > 0.022) {
+    if (Math.abs(chg) > 0.03) {
       const mv = M.movers(1), lead = chg > 0 ? mv.up[0] : mv.down[0];
       HC.news.post({ cat: 'markets', tk: 'VSE', head: 'VSE ' + (chg > 0 ? 'jumps ' : 'drops ') + (Math.abs(chg) * 100).toFixed(1) + '% at the close', body: 'The composite finished at ' + ix.p.toFixed(0) + '. ' + (lead ? CO[lead.tk].name + ' led the ' + (chg > 0 ? 'gainers' : 'losers') + ', ' + HC.pct(lead.chgPct) + '.' : '') });
     }
@@ -243,7 +243,7 @@
     if (mod === OPEN) openSession(day);
     else if ((mod - OPEN) % 5 === 0) { tick(day); if (mod === CLOSE) closeSession(day); }
   });
-  HC.bus.on('econPhase', (ph) => { if (!HC.state || !HC.state.market) return; const mk = S().mk; if (ph === 'recession' && mk.regime !== 'crash') { if (HC.rng.f() < 0.45) setRegime('crash', HC.time.day); else setRegime('correction', HC.time.day); } else if (ph === 'recovery' && mk.regime === 'normal' && HC.rng.f() < 0.5) setRegime('bull', HC.time.day); });
+  HC.bus.on('econPhase', (ph) => { if (!HC.state || !HC.state.market) return; const mk = S().mk; if (ph === 'recession' && mk.regime !== 'crash') { if (HC.rng.f() < 0.25) setRegime('crash', HC.time.day); else setRegime('correction', HC.time.day); } else if (ph === 'recovery' && mk.regime === 'normal' && HC.rng.f() < 0.5) setRegime('bull', HC.time.day); });
   HC.bus.on('econRate', (r, prev) => { if (HC.state && HC.state.market) S().mk.pend += clamp((prev - r) * 4, -0.03, 0.03); });
 
   /* ---------- quotes ---------- */
@@ -394,8 +394,8 @@
       const e = M.equity();
       body.appendChild(h('div.card', [h('div.kv', [h('span', 'Account'), h('span', a.no)]), h('div.kv', [h('span', 'Cash'), h('span', $(e.cash, 'cents'))]), h('div.kv', [h('span', 'Holdings'), h('span', $(e.positions, 'cents'))]), h('div.kv', [h('span', 'Free to withdraw'), h('span', $(M.buyingPower(), 'cents'))])]));
       const srcs = HC.bank && HC.bank.options ? HC.bank.options(0).filter((x) => x.kind !== 'credit') : [{ id: 'cash', label: 'Cash', sub: '', avail: HC.state.player.cash }];
-      body.appendChild(h('div.cap', 'Pay in'));
-      body.appendChild(h('div.col', { style: { gap: '6px' } }, srcs.map((x) => h('div.card.click.row.sb', { onclick: () => HC.ui.amount('Pay in from ' + x.label, { max: x.avail }, (n) => { const r = M.deposit(n, x.id); HC.ui.toast(r.ok ? 'Paid in ' + $(n, 'cents') : r.reason, r.ok ? 'money' : 'bad'); draw(); }) }, [h('div', [h('div', { style: { fontWeight: 600 } }, x.label), h('div.xs.mut', x.sub)]), h('span.num', $(x.avail, 'cents'))]))));
+      body.appendChild(h('div.cap', 'Pay in')); if (!srcs.some((x) => x.avail > 0)) body.appendChild(h('div.sm.mut', 'You have no cash or bank balance to pay in right now.'));
+      body.appendChild(h('div.col', { style: { gap: '6px' } }, srcs.filter((x) => x.avail > 0).map((x) => h('div.card.click.row.sb', { onclick: () => HC.ui.amount('Pay in from ' + x.label, { max: x.avail }, (n) => { const r = M.deposit(n, x.id); HC.ui.toast(r.ok ? 'Paid in ' + $(n, 'cents') : r.reason, r.ok ? 'money' : 'bad'); draw(); }) }, [h('div', [h('div', { style: { fontWeight: 600 } }, x.label), h('div.xs.mut', x.sub)]), h('span.num', $(x.avail, 'cents'))]))));
       body.appendChild(h('div.cap', 'Pay out'));
       body.appendChild(h('div.row.wrap', srcs.map((x) => h('button.btn.sm', { disabled: !(M.buyingPower() > 0), onclick: () => HC.ui.amount('Pay out to ' + x.label, { max: M.buyingPower() }, (n) => { const r = M.withdraw(n, x.id); HC.ui.toast(r.ok ? 'Paid out ' + $(n, 'cents') : r.reason, r.ok ? 'money' : 'bad'); draw(); }) }, 'To ' + x.label))));
     };

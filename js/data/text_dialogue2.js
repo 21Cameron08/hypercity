@@ -79,7 +79,9 @@
     You're a few years late with that one.
     I'm with someone. Tell me that line, though, I'll use it on them.
     Wrong tree, friend. Lovely barking.
-    Ring's at the jeweller's, but it exists.`;
+    Ring's at the jeweller's, but it exists.
+    I'm married. Happily, most Tuesdays.
+    Save it for someone single. They exist, I'm told.`;
   P['react.gift.love'] = L`
     {gift}? For me? How did you know?
     Oh, this is perfect. This is actually perfect.
@@ -308,7 +310,9 @@
     Oh, {place}. Walk towards the towers and stop when it gets expensive.
     Check your Maps app. That's what it's for. But: {street}.
     {district}. Mind yourself over there after dark.
-    I think it's on {street}? Don't quote me. I've lived here twenty years.`;
+    I think it's on {street}? Don't quote me. I've lived here twenty years.
+    {place}? Wrong side of town. Metro to {district}, then walk toward the smell of food.
+    {street}. Past the bus shelter, before the building with the scaffolding. There's always scaffolding.`;
 
   /* ================= relationships ================= */
   P['date.accept'] = L`
@@ -385,7 +389,9 @@
     I'm going to cry on {district} pavement and I don't care. Yes.
     Took you long enough. Yes.
     Yes. A thousand times. Well. Once. But loudly.
-    My mother's going to faint. Yes!`;
+    My mother's going to faint. Yes!
+    Yes. Obviously yes. Now feed me, I'm shaking.
+    Yes! Put it on, put it on. Wrong hand. Other one. Yes!`;
   P['proposal.no'] = L`
     Oh, {player}. No. Not yet. I'm sorry.
     I love you. I'm just not there. Please get up.
@@ -394,7 +400,9 @@
     Ask me again when things are steadier. Really.
     That's a beautiful ring and a terrible moment.
     No. And I hate that it's no.
-    I need more time than a pavement gives me.`;
+    I need more time than a pavement gives me.
+    Oh no. Oh, {player}. I can't. Not like this.
+    I love that you asked. I can't say what you want me to.`;
 
   /* ================= vendor barks ================= */
   P['bark.vendor.hotdog'] = L`
@@ -404,7 +412,8 @@
     Mustard, onions, the works. You look like a works person.
     Two for one if you stop looking at me like that.
     Dogs! Lunch for people with eight minutes!
-    Fresh off the grill. Fresh-ish. Hot, anyway.`;
+    Fresh off the grill. Fresh-ish. Hot, anyway.
+    Dog and a drink, {price}! Cheaper than a sit-down and twice as honest.`;
   P['bark.vendor.pretzel'] = L`
     Pretzels! Warm, salty, bigger than your problems!
     Pretzel? Fresh twisted this morning. By hand. This hand.
@@ -412,7 +421,8 @@
     Salt or cinnamon. Choose with your heart.
     Get a pretzel, feed a pigeon, feel like a mayor.
     Warm your hands on one. Then eat the evidence.
-    Pretzels! The only honest knot in {city}!`;
+    Pretzels! The only honest knot in {city}!
+    Big as your head, soft as your heart! Pretzels!`;
   P['bark.vendor.kebab'] = L`
     Kebab! Cut fresh, wrapped tight, {price}!
     You want chilli? Real chilli or polite chilli?
@@ -420,7 +430,8 @@
     Lamb, chicken, falafel. All good. Don't make me choose for you.
     Late night? I'm your man. I'm everybody's man at 2 AM.
     Extra sauce, no charge. Extra napkins, you'll need.
-    Come, come. You look hungry and I look talented.`;
+    Come, come. You look hungry and I look talented.
+    Fresh bread, hot meat, cold garlic sauce. That's the whole secret.`;
   P['bark.vendor.taco'] = L`
     Tacos! Three for {price}! Four if you say something nice.
     Al pastor's fresh off the spit. Pineapple's not optional.
@@ -428,7 +439,8 @@
     Tacos, tacos! The line moves fast, don't be shy.
     My abuela's recipe. She'd hate what I charge.
     Corn tortillas, made this morning. Taste the difference.
-    Lime's on the side. Use it. Trust me.`;
+    Lime's on the side. Use it. Trust me.
+    Last tray of carnitas! When it's gone, I go home!`;
   P['bark.vendor.boba'] = L`
     Boba! Brown sugar, taro, mango. Pick your personality.
     Fresh pearls every hour! Chewy, not rubbery. There's a difference.
@@ -436,7 +448,8 @@
     Fifty percent sugar's the grown-up choice. Hundred's the fun one.
     Try the salted cream top. You'll be back tomorrow.
     Big straw, big day. What can I get you?
-    Stamp card? Ten cups and the eleventh loves you back.`;
+    Stamp card? Ten cups and the eleventh loves you back.
+    Lychee's back! Don't ask where it went. It's back.`;
   P['bark.vendor.icecream'] = L`
     Ice cream! Before it melts or I eat it!
     Two scoops, {price}! Sea-salt caramel's the local.
@@ -444,7 +457,8 @@
     Cold treats for hot heads! Step up!
     Pistachio's real pistachio. I shell them. I suffer.
     Sprinkles are free. Joy's included.
-    Boardwalk special: one scoop, one napkin, one gull to fight.`;
+    Boardwalk special: one scoop, one napkin, one gull to fight.
+    Double scoop for a single price if the gulls don't get it first!`;
   P['bark.vendor.news'] = L`
     Ledger! Get your Ledger! Markets, murders and the crossword!
     Read all about it! Somebody rich did something stupid!
@@ -452,7 +466,8 @@
     Paper, friend? It's like your phone but it doesn't watch you back.
     Scratch cards, gum, the Ledger. Three food groups.
     Late edition's in. Front page is a scandal. Page two's worse.
-    Take a paper. Know what your landlord knows.`;
+    Take a paper. Know what your landlord knows.
+    Ledger! Find out what your rent's doing before your landlord tells you!`;
   P['bark.vendor.flowers'] = L`
     Flowers! Apologies in every colour!
     Fresh cut this morning. Somebody's waiting for these.
@@ -460,7 +475,8 @@
     A bunch for {price}. Cheaper than whatever you did.
     Take some home. A flat with flowers is a home with hope.
     Peonies are in! One week only, like everything good.
-    You look like someone with someone to surprise.`;
+    You look like someone with someone to surprise.
+    Sunflowers! Cheer up a kitchen for {price}!`;
   P['bark.vendor.market'] = L`
     Good price, good price! For you, even better!
     Fresh today! Tomorrow, less fresh. Buy today!

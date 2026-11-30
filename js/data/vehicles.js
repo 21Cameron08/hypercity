@@ -23,18 +23,18 @@
   /* body presets: t = profile type. L = side-on length px, W = collision width px (footprint depth side-on / width end-on).
      hood/roof/belt/trunk = heights px. hl hood length, ws windscreen run, rl roof length, rw rear-window run. */
   const B = {
-    hatch:   { t: 'hatch',  L: 26, W: 13, hood: 6, roof: 10,  hl: 6,  ws: 3, rl: 11, rw: 3, tum: 1, gloss: 1 },
-    sedan:   { t: 'sedan',  L: 30, W: 13, hood: 6, roof: 10,  hl: 8,  ws: 3, rl: 9,  rw: 4, tum: 1, gloss: 1 },
-    wagon:   { t: 'wagon',  L: 31, W: 13, hood: 6, roof: 10,  hl: 8,  ws: 3, rl: 15, rw: 2, tum: 1, gloss: 1 },
-    coupe:   { t: 'coupe',  L: 30, W: 14, hood: 6, roof: 9,  hl: 11, ws: 4, rl: 5,  rw: 6, tum: 2, gloss: 2 },
-    saloon:  { t: 'sedan',  L: 34, W: 14, hood: 7, roof: 11, hl: 11, ws: 3, rl: 10, rw: 4, tum: 1, gloss: 2, chromeBelt: 1 },
-    suv:     { t: 'suv',    L: 31, W: 14, hood: 8, roof: 13, hl: 8,  ws: 3, rl: 16, rw: 2, tum: 1, gloss: 1, big: 1 },
-    pickup:  { t: 'pickup', L: 33, W: 14, hood: 8, roof: 12, hl: 8,  ws: 3, rl: 7, tum: 1, gloss: 1, big: 1 },
-    van:     { t: 'van',    L: 32, W: 14, hood: 7, roof: 14, belt: 8, hl: 3, ws: 3, tum: 0, gloss: 0, big: 1 },
-    wedge:   { t: 'wedge',  L: 32, W: 15, hood: 5, roof: 8,  belt: 6, hl: 10, ws: 5, rl: 4, tum: 2, gloss: 2, low: 1, bodyBump: 1 },
-    classic: { t: 'classic', L: 34, W: 14, hood: 7, roof: 10, hl: 13, ws: 2, rl: 6, rw: 3, tum: 1, gloss: 2, chrome: 1, chromeBelt: 1 },
-    bus:     { t: 'bus',    L: 44, W: 15, hood: 7, roof: 16, belt: 7, tum: 0, gloss: 0, big: 1 },
-    truck:   { t: 'truck',  L: 42, W: 15, hood: 8, roof: 13, belt: 8, box: 17, hl: 4, ws: 2, rl: 5, tum: 0, gloss: 0, big: 1 },
+    hatch:   { t: 'hatch',  L: 26, W: 13, hood: 6, roof: 11,  hl: 6,  ws: 3, rl: 11, rw: 3, tum: 1, gloss: 1 },
+    sedan:   { t: 'sedan',  L: 30, W: 13, hood: 6, roof: 11,  hl: 8,  ws: 3, rl: 9,  rw: 4, tum: 1, gloss: 1 },
+    wagon:   { t: 'wagon',  L: 31, W: 13, hood: 6, roof: 11,  hl: 8,  ws: 3, rl: 15, rw: 2, tum: 1, gloss: 1 },
+    coupe:   { t: 'coupe',  L: 30, W: 14, hood: 6, roof: 10, hl: 11, ws: 3, rl: 7,  rw: 5, tum: 1, gloss: 2 },
+    saloon:  { t: 'sedan',  L: 34, W: 14, hood: 7, roof: 12, hl: 11, ws: 3, rl: 10, rw: 4, tum: 1, gloss: 2, chromeBelt: 1 },
+    suv:     { t: 'suv',    L: 31, W: 14, hood: 8, roof: 14, hl: 8,  ws: 3, rl: 16, rw: 2, tum: 1, gloss: 1, big: 1 },
+    pickup:  { t: 'pickup', L: 33, W: 14, hood: 8, roof: 13, hl: 8,  ws: 3, rl: 7, tum: 1, gloss: 1, big: 1 },
+    van:     { t: 'van',    L: 32, W: 14, hood: 7, roof: 15, belt: 8, hl: 3, ws: 3, tum: 0, gloss: 0, big: 1 },
+    wedge:   { t: 'wedge',  L: 32, W: 15, T: 6, hood: 5, roof: 8,  belt: 5, hl: 10, ws: 5, rl: 4, tum: 2, gloss: 2, low: 1, bodyBump: 1 },
+    classic: { t: 'classic', L: 34, W: 14, hood: 7, roof: 11, hl: 13, ws: 2, rl: 6, rw: 3, tum: 1, gloss: 2, chrome: 1, chromeBelt: 1 },
+    bus:     { t: 'bus',    L: 44, W: 15, hood: 7, roof: 17, belt: 7, tum: 0, gloss: 0, big: 1 },
+    truck:   { t: 'truck',  L: 44, W: 15, hood: 8, roof: 14, belt: 8, box: 18, hl: 3, ws: 2, rl: 4, tum: 0, gloss: 0, big: 1 },
     bicycle: { t: 'bicycle', L: 16, W: 6 },
     scooter: { t: 'scooter', L: 18, W: 7 },
     moto:    { t: 'moto',   L: 22, W: 7 }
@@ -96,11 +96,11 @@
   add('u_finch98', '\'98 Kestrel Finch', 'Kestrel', 'used', 1998, 1800, 172, 62, 0.5, 1, ['beige', 'maroon', 'teal', 'primer'], 5,
     'Three owners, two colours, one working window. Runs on habit.', body('hatch', { L: 25, gloss: 0, boxy: 1 }));
   add('u_pico03', '\'03 Hoshi Pico', 'Hoshi', 'used', 2003, 2600, 180, 70, 0.56, 2, ['silver', 'sky', 'white', 'red'], 6,
-    'Four hundred thousand kilometres and counting. It will outlive you.', body('hatch', { L: 24, roof: 11, gloss: 0 }));
+    'Four hundred thousand kilometres and counting. It will outlive you.', body('hatch', { L: 24, roof: 12, gloss: 0 }));
   add('u_merlin05', '\'05 Kestrel Merlin Estate', 'Kestrel', 'used', 2005, 3200, 186, 68, 0.52, 3, ['green', 'navy', 'beige', 'grey'], 5,
     'Ex family wagon. Smells faintly of dog and crayons.', body('wagon', { gloss: 0, rack: 1 }));
   add('u_mule01', '\'01 Brusk Mule', 'Brusk', 'used', 2001, 3900, 178, 66, 0.44, 3, ['white', 'red', 'brown', 'primer'], 4,
-    'Single-cab work truck. The bed has hauled everything and shows it.', body('pickup', { L: 31, rl: 5, gloss: 0, boxy: 1 }));
+    'Single-cab work truck. The bed has hauled everything and shows it.', body('pickup', { L: 31, rl: 6, gloss: 0, boxy: 1 }));
   add('u_caravel02', '\'02 Brusk Caravel', 'Brusk', 'used', 2002, 4500, 170, 58, 0.4, 2, ['white', 'grey', 'beige'], 3,
     'Retired plumber\'s van. Ladder rack included, plumber not.', body('van', { rack: 1, win: 0 }));
   add('u_lumen07', '\'07 Hoshi Lumen', 'Hoshi', 'used', 2007, 5400, 196, 78, 0.6, 4, ['silver', 'blue', 'black', 'white'], 6,
@@ -112,13 +112,13 @@
   add('k_finch', 'Kestrel Finch', 'Kestrel', 'economy', 2031, 14900, 208, 100, 0.66, 8, ['white', 'red', 'sky', 'silver', 'yellow'], 9,
     'The cheapest new car in Port Verity. Honest, light, and louder than you expect above ninety.', body('hatch', { L: 25 }));
   add('h_pico', 'Hoshi Pico', 'Hoshi', 'economy', 2031, 15800, 212, 104, 0.72, 9, ['mint', 'white', 'orange', 'grey', 'pink'], 9,
-    'Tiny outside, clever inside. Parks in spaces other cars only read about.', body('hatch', { L: 24, roof: 11, hl: 5, rl: 11 }));
+    'Tiny outside, clever inside. Parks in spaces other cars only read about.', body('hatch', { L: 24, roof: 12, hl: 5, rl: 11 }));
   add('k_sparrow', 'Kestrel Sparrow', 'Kestrel', 'economy', 2031, 17400, 216, 108, 0.68, 10, ['blue', 'silver', 'black', 'red'], 8,
     'A Finch with a boot and ideas above its station.', body('sedan', { L: 28, hl: 7, rl: 9, rw: 3 }));
   add('h_lumen', 'Hoshi Lumen', 'Hoshi', 'economy', 2031, 18900, 220, 112, 0.74, 12, ['silver', 'navy', 'white', 'crimson', 'teal'], 8,
     'The car your accountant recommends. Nothing ever goes wrong with it.', body('hatch', { L: 27, hl: 7, rl: 11, rw: 3 }));
   add('v_spark', 'Volta Spark', 'Volta', 'economy', 2031, 23500, 224, 150, 0.76, 16, ['lime', 'white', 'sky', 'black'], 5,
-    'City electric with a turning circle like a shopping trolley. Charges overnight.', body('hatch', { L: 25, roof: 11, hl: 5, ws: 4, rl: 11, ev: 1, roofC: '#24232d' }), { electric: true, fuelCap: 40, econ: 0.16 });
+    'City electric with a turning circle like a shopping trolley. Charges overnight.', body('hatch', { L: 25, roof: 12, hl: 5, ws: 4, rl: 11, ev: 1, roofC: '#24232d' }), { electric: true, fuelCap: 40, econ: 0.16 });
 
   /* ---------------- Sedans & family ---------------- */
   add('k_merlin', 'Kestrel Merlin', 'Kestrel', 'sedan', 2031, 27900, 240, 122, 0.7, 20, ['silver', 'black', 'white', 'navy', 'crimson'], 10,
@@ -134,31 +134,31 @@
 
   /* ---------------- Pickups ---------------- */
   add('h_tanuki', 'Hoshi Tanuki', 'Hoshi', 'pickup', 2031, 32500, 222, 108, 0.62, 16, ['orange', 'white', 'grey', 'olive'], 4,
-    'Compact pickup that fits a parking garage. Beloved by gardeners and surfers.', body('pickup', { L: 30, hood: 7, roof: 11, rl: 7 }));
+    'Compact pickup that fits a parking garage. Beloved by gardeners and surfers.', body('pickup', { L: 30, hood: 7, roof: 12, rl: 7 }));
   add('b_hauler', 'Brusk Hauler', 'Brusk', 'pickup', 2031, 36000, 228, 112, 0.55, 20, ['red', 'white', 'black', 'blue', 'silver'], 7,
     'The truck Rustwater is built on. Half the city\'s contractors are making payments on one.', body('pickup', {}));
   add('b_longhorn', 'Brusk Hauler HD Longhorn', 'Brusk', 'pickup', 2031, 58000, 232, 120, 0.5, 30, ['black', 'maroon', 'white', 'gunmetal'], 3,
-    'Crew cab, dual rear wheels, chrome everything. Tows a house if asked nicely.', body('pickup', { L: 34, W: 15, hood: 9, roof: 13, rl: 10, chrome: 1, dually: 1, gloss: 2 }));
+    'Crew cab, dual rear wheels, chrome everything. Tows a house if asked nicely.', body('pickup', { L: 34, W: 15, hood: 9, roof: 14, rl: 10, chrome: 1, dually: 1, gloss: 2 }));
 
   /* ---------------- SUVs ---------------- */
   add('k_osprey', 'Kestrel Osprey', 'Kestrel', 'suv', 2031, 38500, 232, 114, 0.62, 24, ['silver', 'white', 'navy', 'green', 'black'], 8,
-    'School run on weekdays, garden centre at weekends. Seven seats, forty cupholders.', body('suv', { L: 30, hood: 7, roof: 12 }));
+    'School run on weekdays, garden centre at weekends. Seven seats, forty cupholders.', body('suv', { L: 30, hood: 7, roof: 13 }));
   add('b_boulder', 'Brusk Boulder', 'Brusk', 'suv', 2031, 62000, 236, 118, 0.56, 36, ['olive', 'black', 'white', 'orange'], 4,
     'Body-on-frame, locking diffs, a spare wheel on the back door. Has never seen mud.', body('suv', { boxy: 1, rack: 1, spare: 1 }));
   add('v_summit', 'Volta Summit', 'Volta', 'suv', 2031, 84000, 256, 180, 0.7, 48, ['pearl', 'midnight', 'gunmetal', 'teal'], 3,
-    'Three-row electric with a panoramic roof and the acceleration of a dropped piano.', body('suv', { L: 32, hood: 7, roof: 12, ws: 4, gloss: 2, ev: 1, glassRoof: 1 }), { electric: true, fuelCap: 100, econ: 0.26 });
+    'Three-row electric with a panoramic roof and the acceleration of a dropped piano.', body('suv', { L: 32, hood: 7, roof: 13, ws: 4, gloss: 2, ev: 1, glassRoof: 1 }), { electric: true, fuelCap: 100, econ: 0.26 });
   add('a_highmoor', 'Aldermoor Highmoor', 'Aldermoor', 'suv', 2031, 94000, 250, 140, 0.64, 56, ['british', 'black', 'champagne', 'burgundy'], 2,
     'A country estate on wheels. The tailgate folds into a picnic bench.', body('suv', { L: 33, W: 15, gloss: 2, chrome: 1, chromeBelt: 1, roofC: '#24232d' }));
 
   /* ---------------- Sports ---------------- */
   add('h_kaze', 'Hoshi Kaze', 'Hoshi', 'sports', 2031, 55000, 300, 200, 0.9, 42, ['red', 'white', 'blue', 'yellow', 'gunmetal'], 3,
-    'Small, light roadster with a manual box. More fun at sixty than most cars at double.', body('coupe', { L: 27, hl: 10, ws: 3, rl: 4, rw: 4, soft: 1 }));
+    'Small, light roadster with a manual box. More fun at sixty than most cars at double.', body('coupe', { L: 27, hl: 10, ws: 3, rl: 5, rw: 4, soft: 1 }));
   add('k_goshawk', 'Kestrel Goshawk GT', 'Kestrel', 'sports', 2031, 68000, 318, 225, 0.74, 46, ['orange', 'black', 'blue', 'crimson', 'lime'], 3,
-    'Five litres of V8 and a long bonnet to keep it in. Rustwater\'s idea of a sports car.', body('coupe', { L: 32, hl: 13, rl: 5, rw: 6, stripe: '#24232d', scoop: 1 }));
+    'Five litres of V8 and a long bonnet to keep it in. Rustwater\'s idea of a sports car.', body('coupe', { L: 32, hl: 13, rl: 6, rw: 6, stripe: '#24232d', scoop: 1 }));
   add('v_pulse', 'Volta Pulse', 'Volta', 'sports', 2031, 98000, 332, 280, 0.88, 55, ['azzurro', 'white', 'black', 'lime'], 2,
     'Electric coupe that launches hard enough to rearrange your breakfast.', body('coupe', { L: 30, hl: 9, ws: 5, rl: 5, rw: 7, ev: 1, glassRoof: 1 }), { electric: true, fuelCap: 80, econ: 0.24 });
   add('a_swift', 'Aldermoor Swift', 'Aldermoor', 'sports', 2031, 128000, 338, 240, 0.86, 64, ['british', 'silver', 'midnight', 'burgundy'], 1.5,
-    'A gentleman\'s express. Twelve cylinders, two seats, room for exactly one weekend bag.', body('coupe', { L: 32, hl: 13, rl: 5, rw: 6, chromeBelt: 1, chrome: 1 }));
+    'A gentleman\'s express. Twelve cylinders, two seats, room for exactly one weekend bag.', body('coupe', { L: 32, hl: 13, rl: 6, rw: 6, chromeBelt: 1, chrome: 1 }));
   add('val_piccola', 'Valenti Piccola', 'Valenti', 'sports', 2031, 158000, 352, 265, 0.92, 72, ['rosso', 'giallo', 'white', 'azzurro'], 1,
     'The "small" Valenti. Mid-engined, shrill, and the cheapest way into the owners\' club.', body('wedge', { L: 29, W: 14, hl: 9, ws: 4, rl: 4 }));
 
@@ -168,13 +168,13 @@
   add('v_meridian', 'Volta Meridian', 'Volta', 'luxury', 2031, 142000, 290, 230, 0.78, 70, ['pearl', 'midnight', 'gunmetal'], 1.5,
     'Flagship electric limousine. The rear seats recline further than your first apartment allowed.', body('saloon', { hl: 9, ws: 5, rl: 10, rw: 6, chromeBelt: 0, ev: 1, glassRoof: 1 }), { electric: true, fuelCap: 110, econ: 0.24 });
   add('b_citadel', 'Brusk Citadel', 'Brusk', 'luxury', 2031, 210000, 246, 130, 0.52, 74, ['black', 'gunmetal', 'white'], 1,
-    'Armoured luxury SUV. Run-flat tyres, tinted glass, and a waiting list of people who will not say why.', body('suv', { L: 34, W: 15, hood: 9, roof: 14, boxy: 1, gloss: 2, tint: 1, chrome: 1 }), { seats: 7, armor: 60 });
+    'Armoured luxury SUV. Run-flat tyres, tinted glass, and a waiting list of people who will not say why.', body('suv', { L: 34, W: 15, hood: 9, roof: 15, boxy: 1, gloss: 2, tint: 1, chrome: 1 }), { seats: 7, armor: 60 });
   add('a_sovereign', 'Aldermoor Sovereign LWB', 'Aldermoor', 'luxury', 2031, 265000, 276, 160, 0.64, 84, ['black', 'midnight', 'burgundy', 'champagne'], 0.8,
     'Long wheelbase, two-tone paint, a starlight headliner. You sit in the back of this one.', body('saloon', { L: 36, hl: 11, rl: 12, rw: 4, roofC: '#b9c0c9', hoodOrn: 1, chrome: 1 }));
   add('a_ghostlight', 'Aldermoor Ghostlight', 'Aldermoor', 'luxury', 2031, 385000, 318, 215, 0.8, 90, ['silver', 'british', 'midnight', 'pearl'], 0.4,
-    'Coachbuilt grand tourer. Each one takes six months and at least one argument about leather.', body('coupe', { L: 34, hl: 15, ws: 3, rl: 5, rw: 7, chromeBelt: 1, chrome: 1, hoodOrn: 1 }), { seats: 4 });
+    'Coachbuilt grand tourer. Each one takes six months and at least one argument about leather.', body('coupe', { L: 34, hl: 15, ws: 3, rl: 6, rw: 7, chromeBelt: 1, chrome: 1, hoodOrn: 1 }), { seats: 4 });
   add('a_balmoral', 'Aldermoor Balmoral Limousine', 'Aldermoor', 'luxury', 2030, 420000, 250, 120, 0.45, 92, ['black', 'pearl'], 0.3,
-    'Six doors and a partition. Hired for weddings, owned by people who are never late because nothing starts without them.', body('saloon', { L: 42, hl: 11, rl: 20, rw: 4, hoodOrn: 1, chrome: 1, limo: 1, tint: 1 }), { seats: 8 });
+    'Six doors and a partition. Hired for weddings, owned by people who are never late because nothing starts without them.', body('saloon', { L: 40, hl: 11, rl: 18, rw: 4, hoodOrn: 1, chrome: 1, limo: 1, tint: 1 }), { seats: 8 });
 
   /* ---------------- Supercars ---------------- */
   add('val_furia', 'Valenti Furia', 'Valenti', 'super', 2031, 295000, 400, 290, 0.93, 86, ['rosso', 'giallo', 'black', 'white', 'azzurro'], 0.6,
@@ -188,7 +188,7 @@
   add('val_imperatore', 'Valenti Imperatore', 'Valenti', 'super', 2031, 2400000, 436, 300, 0.95, 98, ['rosso', 'black', 'gold'], 0.06,
     'Hybrid V12 hypercar. Valenti chooses the buyers; the buyers say thank you.', body('wedge', { L: 34, W: 15, hl: 11, ws: 5, rl: 4, spoiler: 2, vents: 1, stripe: '#e9e6dc', rim: '#c9a13a' }));
   add('val_fulmine', 'Valenti Fulmine "Uno di Nove"', 'Valenti', 'super', 2031, 3200000, 440, 300, 0.97, 100, ['viola', 'rosso', 'white'], 0.02,
-    'One of nine. Open cockpit, no windscreen, no excuses. Eight are in vaults. One is for sale.', body('wedge', { L: 33, hl: 12, ws: 2, rl: 3, roof: 7, open: 1, vents: 1, stripe: '#f0c21e', rim: '#24232d' }));
+    'One of nine. Open cockpit, no windscreen, no excuses. Eight are in vaults. One is for sale.', body('wedge', { L: 33, hl: 12, ws: 2, rl: 4, open: 1, vents: 1, stripe: '#f0c21e', rim: '#24232d' }));
 
   /* ---------------- Classics & collectibles ---------------- */
   add('c_kaze74', '\'74 Hoshi Kaze Mk1', 'Hoshi', 'classic', 1974, 60000, 250, 130, 0.78, 58, ['orange', 'white', 'yellow', 'green'], 0.3,
@@ -196,17 +196,17 @@
   add('c_goshawk69', '\'69 Kestrel Goshawk R/T', 'Kestrel', 'classic', 1969, 74000, 285, 190, 0.55, 62, ['orange', 'black', 'purple', 'lime'], 0.3,
     'Big-block muscle with a shaker hood. Goes in a straight line like a thrown brick.', body('classic', { L: 33, hl: 13, ws: 3, rl: 6, rw: 6, stripe: '#24232d', scoop: 1, fast: 1 }));
   add('c_riviera63', '\'63 Duquesne Riviera Convertible', 'Duquesne', 'classic', 1963, 96000, 240, 105, 0.48, 66, ['sky', 'cream', 'red', 'mint'], 0.25,
-    'Top down on The Strand at sunset. This is what the brochure promised your grandparents.', body('classic', { open: 1, rl: 6, fins: 1, white: 1 }));
+    'Top down on The Strand at sunset. This is what the brochure promised your grandparents.', body('classic', { open: 1, rl: 9, fins: 1, white: 1 }));
   add('c_marauder67', '\'67 Duquesne Marauder', 'Duquesne', 'classic', 1967, 185000, 300, 200, 0.58, 76, ['black', 'crimson', 'british', 'gold'], 0.15,
     'The last great Duquesne before the receivers came. Seven litres, hidden headlamps.', body('classic', { L: 34, hl: 14, ws: 3, rl: 6, rw: 6, fast: 1, scoop: 1 }));
   add('c_starliner59', '\'59 Duquesne Starliner', 'Duquesne', 'classic', 1959, 420000, 232, 95, 0.4, 84, ['pink', 'sky', 'cream', 'mint', 'red'], 0.1,
-    'Tail fins you could land a plane on and enough chrome to blind a district.', body('classic', { L: 37, hl: 13, rl: 7, rw: 3, fins: 2, roofC: '#e9e6dc', white: 1 }));
+    'Tail fins you could land a plane on and enough chrome to blind a district.', body('classic', { L: 36, hl: 13, rl: 7, rw: 3, fins: 2, roofC: '#e9e6dc', white: 1 }));
   add('c_silverdawn55', '\'55 Aldermoor Silver Dawn', 'Aldermoor', 'classic', 1955, 1200000, 226, 90, 0.42, 92, ['silver', 'champagne', 'british'], 0.04,
     'Hand-formed aluminium over an ash frame. Every surviving car has a name and a biography.', body('classic', { L: 35, hl: 14, rl: 6, rw: 4, hoodOrn: 1, roofC: '#24232d', pontoon: 1 }));
   add('c_strale71', '\'71 Valenti Strale', 'Valenti', 'classic', 1971, 2900000, 372, 230, 0.8, 97, ['rosso', 'giallo', 'azzurro'], 0.02,
     'The wedge that started it all. Thirty-one built; auction houses keep a list of who has them.', body('wedge', { L: 31, W: 14, hl: 11, ws: 4, rl: 4, gloss: 2, louvres: 1, rim: '#c9a13a', bodyBump: 0, chrome: 1 }), { seats: 2 });
   add('c_phaeton38', '\'38 Duquesne Imperial Phaeton', 'Duquesne', 'classic', 1938, 8500000, 205, 70, 0.34, 100, ['burgundy', 'midnight', 'cream'], 0.01,
-    'Coachbuilt for a shipping baron who never collected it. The most valuable automobile in Port Verity.', body('classic', { L: 38, hl: 17, ws: 2, rl: 6, rw: 3, hood: 8, roof: 11, hoodOrn: 1, open: 1, pontoon: 1, spare: 1, white: 1 }));
+    'Coachbuilt for a shipping baron who never collected it. The most valuable automobile in Port Verity.', body('classic', { L: 36, hl: 16, ws: 2, rl: 8, rw: 3, hood: 8, roof: 12, hoodOrn: 1, open: 1, prewar: 1, pontoon: 1, spare: 1, white: 1 }));
 
   /* ---------------- Service & commercial (service:true) ---------------- */
   const svc = (o) => Object.assign({ service: true }, o || {});
@@ -215,17 +215,17 @@
   add('s_police', 'Kestrel Merlin Interceptor', 'Kestrel', 'police', 2031, 52000, 330, 240, 0.84, 10, ['white'], 1.5,
     'Verity Police Department pursuit sedan. Faster than it looks, and it looks like trouble.', body('sedan', { bar: 'police', livery: [{ t: 'VPD', c: '#22305a' }], twoTone: '#22305a', push: 1 }), svc());
   add('s_police_suv', 'Kestrel Osprey Patrol', 'Kestrel', 'police', 2031, 61000, 290, 190, 0.68, 10, ['white'], 0.6,
-    'VPD supervisor unit. Carries the cones, the coffee and the bad news.', body('suv', { L: 30, hood: 7, roof: 12, bar: 'police', livery: [{ t: 'VPD', c: '#22305a' }], twoTone: '#22305a' }), svc());
+    'VPD supervisor unit. Carries the cones, the coffee and the bad news.', body('suv', { L: 30, hood: 7, roof: 13, bar: 'police', livery: [{ t: 'VPD', c: '#22305a' }], twoTone: '#22305a' }), svc());
   add('s_ambulance', 'Brusk Caravel Ambulance', 'Brusk', 'ambulance', 2030, 98000, 262, 150, 0.56, 8, ['white'], 0.5,
     'Meridia Health emergency unit. If you can hear it, move over.', body('van', { L: 34, bar: 'amb', boxed: 1, boxC: '#f2efe9', band: '#d1423f', cross: 1, win: 0 }), svc());
   add('s_van', 'Brusk Caravel Cargo', 'Brusk', 'van', 2031, 34000, 212, 96, 0.5, 6, ['white', 'silver', 'navy'], 5,
     'The delivery van. A sliding door, a bulkhead and ten cubic metres of somebody else\'s parcels.', body('van', { win: 0, livery: [{ t: 'LHAL', c: '#ffb52e', bg: '#27365f' }, { t: 'FRSH', c: '#ffffff', bg: '#3d7a4c' }, { t: 'BARON', c: '#f0c21e', bg: '#c23a34' }, { t: 'DRIP', c: '#efe8d8', bg: '#74523a' }, { t: 'PING', c: '#ffffff', bg: '#7a4fd0' }, null] }), svc());
   add('s_truck', 'Brusk Dray 7.5t', 'Brusk', 'truck', 2030, 72000, 196, 70, 0.38, 5, ['white', 'red', 'blue'], 3,
-    'Box truck with a tail lift. Needs a commercial licence and a wide turning berth.', body('truck', { livery: [{ t: 'LONGHAUL', c: '#ffb52e', bg: '#27365f' }, { t: 'FRESHWAY', c: '#ffffff', bg: '#3d7a4c' }, { t: 'PENNYWISE', c: '#f0c21e', bg: '#6b45a8' }, { t: 'IRONWORKS', c: '#e9e6dc', bg: '#454a57' }, null] }), svc());
+    'Box truck with a tail lift. Needs a commercial licence and a wide turning berth.', body('truck', { livery: [{ t: 'LONGHAUL', c: '#ffb52e', bg: '#27365f' }, { t: 'FRESHWAY', c: '#ffffff', bg: '#3d7a4c' }, { t: 'PENNY', c: '#f0c21e', bg: '#6b45a8' }, { t: 'IRNW', c: '#e9e6dc', bg: '#454a57' }, null] }), svc());
   add('s_bus', 'Brusk Metroliner', 'Brusk', 'bus', 2029, 310000, 188, 60, 0.34, 6, ['teal'], 2.5,
     'Verity Metro city bus. Kneels at the kerb, sighs at every stop.', body('bus', { band: '#e8dcba', dest: 1 }), svc());
   add('s_garbage', 'Brusk Scavenger', 'Brusk', 'garbage', 2028, 185000, 170, 55, 0.3, 2, ['green'], 0.8,
-    'City sanitation packer. Works Old Saltgate at 5 AM whether you are asleep or not.', body('truck', { L: 40, hopper: 1, boxC: '#3d7a4c', livery: [{ t: 'CITY', c: '#e9e6dc' }] }), svc());
+    'City sanitation packer. Works Old Saltgate at 5 AM whether you are asleep or not.', body('truck', { L: 42, hopper: 1, boxC: '#3d7a4c', livery: [{ t: 'CITY', c: '#e9e6dc' }] }), svc());
 
   /* ---------------- class metadata ----------------
      insure: weekly premium as a fraction of vehicle value · upkeep: weekly maintenance as a fraction of value

@@ -37,7 +37,7 @@
       A(0, hood - 1, bm); A(1, hood, 'p'); A(hl, hood, 'g'); A(hl + ws, roof, 'r'); rs = hl + ws; re = rs + rl; cabEnd = re + 1;
       A(re, roof, 'w'); A(re + 1, belt, 'b'); A(L - 1, belt, 'p');
     } else if (t === 'wedge') {
-      A(0, 2, b.chrome ? 'c' : 'k'); A(1, 3, 'n'); A(hl, hood, 'g'); rs = hl + ws; re = rs + rl; cabEnd = re;
+      A(0, 2, b.chrome ? 'c' : 'k'); A(1, 2, 'n'); A(hl, hood, 'g'); rs = hl + ws; re = rs + rl; cabEnd = re;
       if (b.open) { A(rs, belt, 'o'); A(re, belt + 1, 'e'); }
       else { A(rs, roof, 'r'); A(re, roof - 1, 'e'); }
       A(L - 3, belt, 'p'); A(L - 1, belt - 1, b.chrome ? 'c' : 'k');
@@ -61,7 +61,7 @@
     const ext = (b.bar || b.sign || b.rack || b.scoop === 2 ? 2 : 0) + (b.spoiler === 2 ? 1 : 0);
     const big = !!b.big;
     const wf = b.wf != null ? b.wf : Math.round(L * 0.19) + (t === 'classic' ? 1 : 0), wr = b.wr != null ? b.wr : L - Math.round(L * 0.2) - (t === 'bus' ? 3 : 0);
-    const lenN = Math.max(t === 'bus' || t === 'truck' ? 30 : 21, Math.round(L * 0.82));
+    const lenN = Math.max(t === 'bus' || t === 'truck' ? 30 : 22, Math.round(L * 0.82));
     return (b._p = { N, zmax, ext, belt, rs, re, cabEnd, wf, wr, lenN, tum: b.tum == null ? 1 : b.tum, big });
   }
   function sample(P, s) {
@@ -121,15 +121,18 @@
   }
 
   /* ------------------------------------------------------------------ side-on (drawn facing WEST: nose at x=0) */
-  function drawSide(model, colour, o, dl) {
+  function drawSide(model, colour, o, dl, east) {
     const b = model.body, P = profile(b), C = mats(colour, b, o), mods = o.mods || {};
-    const L = b.L, T = b.W - 6, ext = P.ext, belt = P.belt, tum = P.tum;
+    const L = b.L, T = b.T || Math.max(5, b.W - 8), ext = P.ext, belt = P.belt, tum = P.tum;
     const Wd = L + 2, H = P.zmax + T + 3 + ext, yb = H - 3;
     const row = (z) => yb - z;
     const img = px.mk(Wd, H), g = img.g, glow = px.mk(Wd, H), gg = glow.g;
     const R = HC.RNG(HC.strHash(model.id) + 11);
-    const bp = Math.round(P.rs + (P.re - P.rs) * (b.t === 'coupe' || b.t === 'wedge' ? 0.99 : 0.48));   // B-pillar column
-    const pillars = new Set([bp]);
+    const roofLen = Math.min(P.re, L) - P.rs, noB = b.t === 'coupe' || b.t === 'wedge' || roofLen < 8;
+    const bp = Math.round(P.rs + roofLen * (noB ? 0.99 : 0.48));   // B-pillar column
+    const pillars = new Set(noB ? [] : [bp]);
+    const texts = [];
+    let paneX = 0;
     if (b.t === 'wagon' || b.t === 'suv') pillars.add(Math.round(P.rs + (P.re - P.rs) * 0.8));
     if (b.limo) { pillars.add(Math.round(P.rs + (P.re - P.rs) * 0.3)); pillars.add(Math.round(P.rs + (P.re - P.rs) * 0.66)); }
     if (b.t === 'bus') { pillars.clear(); for (let x = 7; x < L - 2; x += 5) pillars.add(x); }
@@ -152,8 +155,8 @@
           if (m === 'k') c = y === y0 ? C.bump : C.bumpL;
           else if (m === 'c') c = y === y1 ? C.chromeH : y === y0 ? C.chromeD : C.chrome;
           else if (m === 'b') c = y === y0 ? C.m : y === y1 ? C.l : y === y0 + 1 ? '#17151e' : (x + y) % 3 === 0 ? '#34313d' : '#292631';
-          else if (m === 'o') c = y === y0 ? C.m : y === y1 ? C.l : y === y0 + 1 ? '#17151e' : ((x - P.rs) % 4 < 2 && (y - y0) % 4 !== 1 ? C.seat : '#2a2230');
-          else if (m === 'e') c = (b.louvres ? x % 2 === 0 : x % 3 === 0) && y > y0 + 1 && y < y1 - 1 ? C.d2 : (y === y0 ? C.m : C.l);
+          else if (m === 'o') c = y === y0 ? C.m : y === y1 ? C.l : y === y0 + 1 ? '#17151e' : '#2a2230';
+          else if (m === 'e') { const k = x - P.re; c = y === y0 ? C.m : C.l; if (y > y0 && y < y1) { if (b.louvres ? k % 2 === 0 : k < 4 && !b.open) c = b.louvres ? C.d2 : (k === 1 && y === y0 + 1 ? C.gl : C.gd); else if (!b.louvres && (k === 5 || k === 7)) c = C.d2; } if (C.stripe && (y === mid - 1 || y === mid + 1) && c !== C.gd && c !== C.gl) c = C.stripe; }
           else {
             c = y === y0 ? (two ? two[2] : C.m) : (two ? two[3] : C.l);
             if (C.gloss >= 2 && y === y0 + 2 && !two) c = C.h;
@@ -175,7 +178,7 @@
         for (let y = y0; y <= y1; y++) {
           let c;
           if (m === 'x') c = y === y0 ? C.box[2] : (b.hopper && x % 4 === 0 ? C.box[2] : C.box[3]);
-          else if (slant) c = (x + y) % 5 === 0 ? C.gl : y === y0 ? C.gd : C.g;
+          else if (slant) c = y === y0 ? C.gd : (x + y) % 4 === 0 ? C.gl : C.g;
           else if (m === 's') c = y === y0 ? C.soft[0] : (y - y0) % 3 === 1 ? C.soft[2] : C.soft[1];
           else {
             c = y === y0 ? C.roof[2] : C.roofL;
@@ -196,12 +199,13 @@
             const panel = (b.t === 'van' && x >= P.cabEnd) || (b.t === 'van' && b.boxed);
             if (y === y1 + 1) c = m === 's' ? C.soft[0] : (b.roofC ? C.roof[1] : C.d);
             else if (panel && !(b.win && x < P.cabEnd + 1 + b.win * 6 && (x - P.cabEnd) % 6 !== 0)) c = (y === y1 + 2 && C.gloss) ? C.l : C.m;
-            else if (pillars.has(x) || x === P.rs || (x >= P.re - 1 && b.t !== 'bus')) c = m === 's' ? C.soft[1] : (b.roofC ? C.roof[2] : C.m);
+            else if (pillars.has(x) || (x >= P.re - 1 && b.t !== 'bus')) c = m === 's' ? C.soft[1] : (b.roofC ? C.roof[2] : C.m);
             else if (m === 's') c = (y > row(bz) - 2) ? C.gd : C.soft[1];
-            else c = (x - y + 60) % 6 === 0 ? C.gl : (x - y + 60) % 6 === 1 ? C.g : C.gd;
+            else { const gy = y - (y1 + 2); c = paneX + gy === 1 ? C.gl : gy === 0 ? C.g : C.gd; }
           }
           px.pix(g, X, y, c);
         }
+        if (m === 'r' || m === 's') paneX = pillars.has(x) ? 0 : paneX + 1;
         for (let i = 0; i < bz; i++) px.pix(g, X, row(bz) + 1 + i, m === 'x' && b.t === 'truck' ? (i >= bz - 3 ? DARK : C.box[1]) : sideCol(x, i, bz));
       }
     }
@@ -215,14 +219,14 @@
       px.pix(g, s1 + 3, row(belt) + 2, C.gloss >= 2 || b.chrome ? C.chrome : C.d2);
       if (b.t !== 'coupe' && b.t !== 'pickup' && s2 + 3 < P.cabEnd) px.pix(g, s2 + 3, row(belt) + 2, C.gloss >= 2 || b.chrome ? C.chrome : C.d2);
     } else if (b.t === 'wedge') {
-      for (let y = row(belt) + 1; y <= yb - 1; y++) px.pix(g, P.rs + 2 + ((y - row(belt)) >> 1), y, C.d);
+      for (let y = row(belt) + 2; y <= yb - 2; y++) px.pix(g, P.rs + 3, y, C.d);
       if (b.vents) { px.rect(g, P.wr - 5, row(belt) + 2, 2, 2, C.d2); px.pix(g, P.wr - 6, row(belt) + 3, C.d2); }
     }
     if (b.t === 'bus') {   // doors + band + route board
       for (const dx of [4, 22]) { px.rect(g, dx, row(b.roof) + 3, 4, b.roof - 4, C.gd); px.vline(g, dx + 2, row(b.roof) + 3, b.roof - 4, C.d); px.frame(g, dx - 1, row(b.roof) + 2, 6, b.roof - 2, C.d); }
       px.rect(g, 1, row(belt) + 1, L, 1, b.band || C.l); px.rect(g, 2, row(belt) + 2, L - 2, 1, b.band || C.l);
-      px.rect(g, 9, row(b.roof) + 2, 9, 1, DARK); px.rect(gg, 10, row(b.roof) + 2, 7, 1, '#ffb52e');
-      px.text(g, 'METRO', 26, row(belt) + 3 > yb - 6 ? yb - 6 : row(belt) + 3, C.d2);
+      px.rect(g, 10, row(b.roof) + 2, 9, 1, DARK); px.rect(g, 11, row(b.roof) + 2, 7, 1, '#ffb52e'); px.rect(gg, 11, row(b.roof) + 2, 7, 1, '#ffb52e');
+      px.rect(g, 12, row(belt) + 4, 12, 1, C.l);
     }
     // livery on panels / doors
     if (liv) {
@@ -230,25 +234,35 @@
       if (b.t === 'truck') {
         const x0 = P.cabEnd + 2, wB = L - x0 - (b.hopper ? 6 : 0), ty = row(b.box) + 4;
         if (liv.bg) px.rect(g, x0 + 1, ty - 1, wB - 1, 7, liv.bg);
-        px.text(g, liv.t, x0 + 1 + Math.max(0, ((wB - tw) >> 1)), ty, liv.c);
+        texts.push([liv.t, x0 + 1 + Math.max(0, ((wB - tw) >> 1)), ty, liv.c]);
       } else if (b.t === 'van') {
         const x0 = P.cabEnd + 2, wB = L - x0, ty = row(b.roof) + 3;
         if (liv.bg) px.rect(g, x0, ty - 1, wB, 7, liv.bg);
-        px.text(g, liv.t, x0 + Math.max(0, (wB - tw) >> 1), ty, liv.c);
+        texts.push([liv.t, x0 + Math.max(0, (wB - tw) >> 1), ty, liv.c]);
       } else {
         const x0 = P.wf + 4, wB = P.wr - 3 - x0;
-        px.text(g, liv.t, x0 + Math.max(0, (wB - tw) >> 1) + 1, yb - 5, C.two ? C.two[2] : liv.c);
+        texts.push([liv.t, x0 + Math.max(0, (wB - tw) >> 1) + 1, yb - 5, C.two ? C.two[2] : liv.c]);
       }
     }
     if (b.checker) for (let x = 2; x < L; x++) px.pix(g, x, row(belt) + 3, x % 2 ? '#24232d' : '#f2efe9');
-    if (b.band && b.t === 'van') { px.rect(g, 1, row(belt) + 1, L, 1, b.band); px.rect(g, P.cabEnd + 1, row(belt) - 1, L - P.cabEnd, 1, b.band); }
-    if (b.cross) { const cx = P.cabEnd + ((L - P.cabEnd) >> 1), cy = row(b.roof) + 3; px.rect(g, cx, cy, 1, 5, '#d1423f'); px.rect(g, cx - 2, cy + 2, 5, 1, '#d1423f'); }
+    if (b.band && b.t === 'van') { px.rect(g, 1, row(belt) + 1, L, 2, b.band); px.rect(g, 1, row(belt) + 1, L, 1, px.shade(b.band, 0.25)); }
+    if (b.cross) { const cx = P.cabEnd + ((L - P.cabEnd) >> 1), cy = row(b.roof + 1) + 2; px.rect(g, cx, cy, 2, 6, '#d1423f'); px.rect(g, cx - 2, cy + 2, 6, 2, '#d1423f'); }
     // mirror
     if (b.t !== 'bus') px.pix(g, P.rs - (b.t === 'wedge' ? 2 : 1), row(belt), C.d2);
     // hood furniture
     if (b.scoop) { const hy = row(b.hood) - (T >> 1); px.rect(g, b.hl - 5, hy - 1, 3, 2, C.d2); px.pix(g, b.hl - 5, hy - 1, DARK); }
     if (b.hoodOrn) { px.pix(g, 2, row(b.hood) - (T >> 1), C.chromeH); px.pix(g, 2, row(b.hood) - (T >> 1) - 1, C.chrome); }
     if (b.pontoon) { for (const wx of [P.wf, P.wr]) { px.rect(g, wx - 2, yb - 4, 7, 1, C.l); px.pix(g, wx - 3, yb - 3, C.l); px.pix(g, wx + 5, yb - 3, C.l); } px.rect(g, P.wf + 5, yb - 1, P.wr - P.wf - 7, 1, C.chromeD); }
+    // open cockpit: seat backs stand proud of the door tops
+    if (b.open) {
+      const sy = row(belt) - T + 1, last = Math.min(P.re, L) - 2;
+      for (let sx = P.rs + 1; sx <= last; sx += 5) { px.rect(g, sx + 1, sy, 2, T - 2, C.seat); px.rect(g, sx + 1, sy, 2, 1, px.shade(C.seat, 0.3)); px.rect(g, sx + 3, sy + 1, 1, T - 3, px.shade(C.seat, -0.35)); px.rect(g, sx + 1, sy + ((T - 2) >> 1), 2, 1, px.shade(C.seat, -0.3)); }
+      px.pix(g, P.rs + 2, sy + 2, '#16121f'); px.pix(g, P.rs + 2, sy + 3, '#55525f');
+    }
+    if (b.prewar) {
+      for (let x = 5; x < b.hl - 2; x += 2) px.rect(g, x + 1, row(b.hood) + 2, 1, 3, C.d);
+      px.rect(g, 1, row(b.hood) + 1, 2, b.hood - 2, C.chrome); px.rect(g, 1, row(b.hood) + 1, 1, b.hood - 2, C.chromeH); px.rect(g, 3, row(b.hood) - 1, 2, 2, C.chromeH); px.pix(g, 3, row(b.hood) - 1, LAMP);
+    }
     // roof furniture
     const roofY = row(b.roof) - T + 1 + tum, rmid = (P.rs + Math.min(P.re, L)) >> 1;
     if (b.rack && b.t !== 'pickup') { for (const rx of [P.rs + 2, Math.min(P.re, L - 2) - 2]) px.rect(g, rx + 1, roofY - 1, 1, T - tum * 2 + 1, '#2a2832'); px.rect(g, P.rs + 2, roofY - 1, Math.min(P.re, L - 2) - P.rs - 3, 1, '#454352'); if (b.t === 'van') px.rect(g, P.rs + 4, roofY - 2, L - P.rs - 9, 1, '#b08a4a'); }
@@ -268,7 +282,7 @@
     }
     // wheels
     const white = b.white;
-    for (const wx of [P.wf, P.wr].concat(b.dually ? [P.wr - 5] : [], b.t === 'truck' || b.t === 'bus' ? [P.wr - 6] : [])) {
+    for (const wx of [P.wf, P.wr].concat(b.dually ? [P.wr - 5] : [], b.t === 'truck' ? [P.wr - 6] : [])) {
       const cx = wx + 1; g.fillStyle = C.d2;
       if (P.big) { px.rect(g, cx - 2, yb - 4, 6, 1, C.d2); px.rect(g, cx - 3, yb - 3, 1, 3, C.d2); px.rect(g, cx + 4, yb - 3, 1, 3, C.d2); }
       else { px.rect(g, cx - 2, yb - 3, 5, 1, C.d2); px.rect(g, cx - 3, yb - 2, 1, 2, C.d2); px.rect(g, cx + 3, yb - 2, 1, 2, C.d2); }
@@ -278,9 +292,10 @@
     g.fillStyle = 'rgba(10,8,16,0.55)'; g.fillRect(P.wf + 4 + (P.big ? 1 : 0), yb + 1, P.wr - P.wf - 6 - (P.big ? 1 : 0), 1);
     // lamps
     const hy = row(Math.min(zf, belt)) + 1 + (zf > belt + 3 ? 0 : 0), ty = row(Math.min(zr, belt)) + 1;
-    const hY = b.t === 'bus' ? yb - 3 : b.t === 'wedge' ? row(zf) + 1 : hy;
+    const hY = b.t === 'bus' ? yb - 3 : b.t === 'wedge' ? row(3) : hy;
     const tY = b.t === 'bus' || (b.t === 'van') || (b.t === 'truck') ? yb - 3 : ty;
-    if (!deadLamp) { px.rect(g, 1, hY, b.ev ? 1 : 2, b.ev ? 1 : 2 > zf - 1 ? 1 : 2, LAMP); px.rect(gg, 1, hY, 2, 1, '#fff6d0'); if (b.ev) { px.rect(g, 1, hY, 3, 1, '#dff6ff'); px.rect(gg, 1, hY, 3, 1, '#dff6ff'); } }
+    const hx = b.t === 'wedge' ? 2 : 1;
+    if (!deadLamp) { px.rect(g, hx, hY, 2, b.ev || b.t === 'wedge' || zf < 4 ? 1 : 2, LAMP); px.rect(gg, hx, hY, 2, 1, '#fff6d0'); if (b.ev) { px.rect(g, hx, hY, 3, 1, '#dff6ff'); px.rect(gg, hx, hY, 3, 1, '#dff6ff'); } }
     else px.rect(g, 1, hY, 2, 1, '#3a3640');
     px.rect(g, L - (b.fins ? 0 : 0), tY, 1, 2, TAIL); px.pix(g, L - 1, tY, b.t === 'wedge' || b.ev ? TAIL : px.shade(TAIL, -0.2));
     px.rect(gg, L, tY, 1, 2, '#ff3b30'); if (b.t === 'wedge' || b.ev) { px.rect(g, L - 2, tY, 2, 1, TAIL); px.rect(gg, L - 2, tY, 3, 1, '#ff3b30'); }
@@ -289,10 +304,15 @@
     if (!b.ev && b.t !== 'bus' && model.cls !== 'bicycle') px.pix(g, L - 1, yb, b.chrome || C.gloss >= 2 ? C.chrome : '#55525f');
     // underglow
     if (mods.underglow) { px.rect(g, P.wf + 4, yb + 1, P.wr - P.wf - 6, 1, mods.underglow); px.rect(gg, P.wf + 3, yb + 1, P.wr - P.wf - 4, 1, mods.underglow); px.rect(gg, 2, yb + 2, L - 2, 1, px.rgba(mods.underglow, 0.6)); }
-    damage(img, model.id + 's', dl, row(belt) - 2, dl >= 2 ? [P.rs + 3, row(belt) + 1, Math.max(3, bp - P.rs - 2), Math.max(1, belt - 2)] : null);
+    damage(img, model.id + 's', dl, row(belt) - 2, dl >= 2 ? [P.rs + 3, row(belt) + 1, Math.min(6, Math.max(3, bp - P.rs - 2)), Math.max(1, belt - 2)] : null);
     if (dl >= 3) { px.line(g, b.hl + 1, row(belt) - 2, b.hl + 3, row(b.roof) - T + 3, '#e8f0f8'); px.line(g, b.hl + 2, row(belt) - 3, b.hl + 4, row(belt) - 5, '#e8f0f8'); }
-    const out = px.outline(img, C.out, false);
-    return { img: out, glow, fw: L, fh: b.W, lights: { head: [[1, hY]], tail: [[L, tY]] }, seat: { x: (Wd >> 1), y: H - 3 } };
+    /* text is drawn after the optional mirror so liveries always read left-to-right */
+    let fin = img, fglow = glow;
+    if (east) { fin = px.flipX(img); fglow = px.flipX(glow); fin.g.setTransform(1, 0, 0, 1, 0, 0); }
+    for (const t of texts) px.text(fin.g, t[0], east ? Wd - t[1] - px.textW(t[0]) : t[1], t[2], t[3]);
+    const out = px.outline(fin, C.out, false);
+    const mx = (x) => (east ? Wd - 1 - x : x);
+    return { img: out, glow: fglow, fw: L, fh: b.W, lights: { head: [[mx(hx), hY]], tail: [[mx(L), tY]] }, seat: { x: (Wd >> 1), y: H - 3 } };
   }
 
   /* ------------------------------------------------------------------ end-on (dir 0 front / dir 3 rear toward camera) */
@@ -417,6 +437,7 @@
       }
     }
     /* --- details --- */
+    if (b.t === 'wedge' && front) { const il = iOf(2.5), yl = Y(il, 3); if (!deadLamp) { px.rect(g, 2, yl, 3, 1, LAMP); px.rect(gg, 2, yl, 3, 1, '#fff6d0'); } px.rect(g, BW - 3, yl, 3, 1, LAMP); px.rect(gg, BW - 3, yl, 3, 1, '#fff6d0'); lampY = yl; }
     // mirrors
     if (b.t !== 'bus') { const im = iOf(P.rs - 1), ym = Y(im, belt); px.pix(g, 0, ym, C.d); px.pix(g, BW + 1, ym, C.d2); }
     // roof furniture
@@ -628,8 +649,8 @@
     const key = model.id + '|' + colour + '|' + dir + '|' + dl + '|' + mk + '|' + (animated ? (o.frame | 0) & 1 : 0) + '|' + (o.livery | 0);
     let r = cache.get(key); if (r) return r;
     const two = TWO[b.t];
-    if (dir === 1) r = two ? drawBikeSide(model, colour, o, dl) : drawSide(model, colour, o, dl);
-    else if (dir === 2) r = mirror(art.vehicle(modelId, colour, 1, o));
+    if (dir === 1) r = two ? drawBikeSide(model, colour, o, dl) : drawSide(model, colour, o, dl, false);
+    else if (dir === 2) r = two ? mirror(art.vehicle(modelId, colour, 1, o)) : drawSide(model, colour, o, dl, true);
     else r = two ? drawBikeEnd(model, colour, o, dir, dl) : drawEnd(model, colour, o, dir, dl);
     r.w = r.img.width; r.h = r.img.height; r.model = model.id; r.dir = dir;
     cache.set(key, r); return r;

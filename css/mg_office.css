@@ -1,7 +1,7 @@
 /* HYPERCITY — office / professional minigames (js/ui/mg_office.js). All classes prefixed mgo-. */
 .mgo-cols { display: flex; gap: 12px; align-items: stretch; flex: 1; min-height: 0; }
 .mgo-cols > * { min-width: 0; }
-.mgo-side { width: 236px; flex: none; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font-size: 11.5px; line-height: 1.4; overflow-y: auto; max-height: 376px; box-sizing: border-box; }
+.mgo-side { width: 236px; flex: none; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font-size: 11.5px; line-height: 1.4; overflow-y: auto; max-height: 388px; box-sizing: border-box; }
 .mgo-side b { color: var(--acc); font-weight: 600; }
 .mgo-side ul { margin: 4px 0; padding-left: 15px; } .mgo-side li { margin: 2px 0; }
 .mgo-main { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
@@ -42,7 +42,7 @@
 .mgo-task { display: flex; align-items: center; gap: 8px; }
 .mgo-task.done { opacity: .35; }
 .mgo-tape { background: #0a0912; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; display: flex; align-items: center; gap: 10px; }
-.mgo-tape canvas { flex: 1; height: 44px; width: 100%; min-width: 0; image-rendering: pixelated; }
+.mgo-tape canvas { flex: 1; height: 36px; width: 100%; min-width: 0; image-rendering: pixelated; }
 .mgo-tape .tk { font: 600 13px var(--f-mono); width: 46px; } .mgo-tape .pxv { font: 600 16px var(--f-mono); width: 70px; text-align: right; font-variant-numeric: tabular-nums; }
 .mgo-ord { display: flex; align-items: center; gap: 10px; background: var(--bg2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; cursor: pointer; position: relative; overflow: hidden; animation: mgoIn .2s; }
 .mgo-ord:hover { border-color: var(--acc); } .mgo-ord.live { border-color: var(--good); box-shadow: 0 0 0 1px var(--good) inset; }
@@ -58,3 +58,11 @@
 .mgo-pt:hover { border-color: var(--acc); } .mgo-pt.ok { border-color: var(--good); background: #173d2a; } .mgo-pt.no { border-color: var(--bad); background: #47202a; }
 .mgo-vit { display: flex; gap: 12px; font: 600 12px var(--f-mono); } .mgo-vit .hot { color: var(--bad); }
 .mgo-seq { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 9px; background: var(--acc); color: #1d1405; font: 700 11px var(--f-mono); flex: none; }
+
+/* shell fix: the performance bar sits in a column, where .grow would collapse it to zero height */
+.mg-head .col > .bar.grow { flex: none; }
+.mgo-paper .kv > :first-child { color: #6b6152; }
+.mgo-side.tight { width: 262px; font-size: 10.5px; line-height: 1.25; padding: 5px 8px; }
+.mgo-opt .grow { overflow-wrap: anywhere; }
+.mgo-opts.c4 .mgo-opt, .mgo-opts.c5 .mgo-opt { font-size: 11.5px; padding: 6px 7px; gap: 6px; }
+.mgo-tape { padding: 4px 8px; }

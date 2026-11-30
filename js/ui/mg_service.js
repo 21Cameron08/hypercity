@@ -13,7 +13,7 @@
   /* points-based scorer. s.den(n) sets the denominator (tasks resolved / target). */
   function scorer(ctx, target) {
     let pts = 0, den = target || 1;
-    const upd = () => ctx.setScore(Math.max(0, pts) / Math.max(den, 1e-6));
+    const upd = () => { ctx.raw = pts; ctx.setScore(Math.max(0, pts) / Math.max(den, 1e-6)); };
     const s = {
       get pts() { return pts; },
       den(v) { den = v; upd(); },
@@ -143,7 +143,7 @@
         for (let i = 0; i < active.i; i++) { const g = book.ing[active.steps[i]]; tray.appendChild(ic(g[1], g[2] || '#f4efe6', g[3], 2)); }
         tickets.forEach((t) => { t.stepEls.forEach((e, i) => { e.classList.toggle('done', i < t.i); e.classList.toggle('next', i === t.i); }); t.el.classList.toggle('ready', t.i >= t.steps.length); });
       }
-      function den() { S.den(Math.max(1, served + expired)); }
+      function den() { S.den(Math.max(3, served + expired)); }
       function spoil(t, why) { mistakes++; t.i = 0; t.cook = null; t.gauge.hidden = true; S.miss(0.34); den(); pop(ctx.el, why || 'Spoiled!', 'bad'); t.el.classList.remove('shake'); void t.el.offsetWidth; t.el.classList.add('shake'); drawTray(); }
       function advance(t) { t.i++; ctx.sfx('click'); drawTray(); }
       function press(k) {
@@ -206,7 +206,7 @@
     name: 'Register', help: 'Scan the basket, handle the awkward items, take payment and count the change.',
     setup(ctx) {
       const L = ctx.level, r = ctx.rng, store = GOODS[ctx.cfg.store] ? ctx.cfg.store : 'grocery', goods = GOODS[store];
-      const S = scorer(ctx, ctx.secs * (1.0 - 0.06 * L));
+      const S = scorer(ctx, ctx.secs * lv(ctx, [1.6, 1.35, 1.1, 1.07, 1.05]));
       const normal = goods.filter((g) => g[4] === 'n'), special = goods.filter((g) => g[4] !== 'n');
       const plu = {}; goods.filter((g) => g[4] === 'p').forEach((g) => { let c; do { c = L >= 3 ? r.r(100, 999) : r.r(11, 99); } while (Object.values(plu).includes(c)); plu[g[0]] = String(c); });
       const year = 2031; let cust = null, phase = 'idle', entry = '', given = 0, done = 0, lock = 0;
@@ -227,7 +227,7 @@
         cust.items.forEach((it, i) => { belt.appendChild(h('button.mgs-item' + (it.scanned ? '.done' : '') + (it.gone ? '.gone' : '') + (it === cur() ? '.cur' : ''), { 'data-i': i, 'data-kind': it.g[4], onclick: () => { if (it === cur()) scan(); } }, [ic(it.g[1], it.g[2], null, 3), h('div.xs', it.g[0])])); });
         cust.items.filter((it) => it.scanned).forEach((it) => receipt.appendChild(h('div.kv.xs', [h('span', it.g[0]), h('span', fmt(it.g[3]))])));
         receipt.appendChild(h('div.kv', [h('b', 'TOTAL'), h('b', fmt(cust.total))]));
-        if (phase === 'scan') side.appendChild(h('div.row', [h('button.btn.pri', { onclick: scan }, ['Scan ', kbd('Space')]), h('span.xs.mut', 'Produce needs a PLU · alcohol needs ID' + (store === 'retail' ? ' · tagged goods need detagging' : ''))]));
+        if (phase === 'scan') side.appendChild(h('div.row', [h('button.btn.pri', { onclick: scan }, ['Scan ', kbd('Space')]), h('span.xs.mut', store === 'retail' ? 'Tagged goods need detagging before they scan' : 'Loose goods need a PLU · age-restricted items need ID')]));
         if (phase === 'plu') side.appendChild(h('div.row.wrap', [h('b', 'PLU for ' + cur().g[0] + ':'), h('span.mgs-entry.num', { id: 'mgs-entry' }, entry || '_'), ...'1234567890'.split('').map((d) => h('button.btn.sm', { 'data-d': d, onclick: () => digit(d) }, d)), h('button.btn.sm.ghost', { onclick: () => { entry = ''; draw(); } }, 'Clear')]));
         if (phase === 'tag') side.appendChild(h('div.row', [h('b', cur().g[0] + ' has a security tag.'), h('button.btn.pri', { 'data-act': 'detag', onclick: () => act('x') }, ['Detag ', kbd('X')])]));
         if (phase === 'age') side.appendChild(h('div.row.wrap', [h('div.mgs-id', [h('div.cap', 'Port Verity ID'), h('div.num', { 'data-born': cust.born }, 'Born ' + cust.born)]), h('div.xs.mut', L <= 2 ? '21+ means born ' + (year - 21) + ' or earlier.' : '21+ only. This year is ' + year + '.'), h('button.btn.good', { 'data-act': 'sell', onclick: () => act('y') }, ['Sell ', kbd('Y')]), h('button.btn.bad', { 'data-act': 'refuse', onclick: () => act('n') }, ['Refuse ', kbd('N')])]));
@@ -309,7 +309,7 @@
       const say = (t, text, col) => flashT.push({ x: t.x, y: t.y - 44, text, col, a: 1.2 });
       function seat() {
         const free = tables.filter((t) => t.st === 'empty' && t.t <= 0); if (!free.length) return;
-        const t = pick(r, free); t.st = 'order'; t.max = t.pat = 16 - L; t.sat = 0;
+        const t = pick(r, free); t.st = 'order'; t.max = t.pat = 17 - L; t.sat = 0;
         t.guests = []; const k = r.r(2, 4); for (let i = 0; i < k; i++) t.guests.push(pick(r, [P.red, P.blue, P.green, P.purple, P.orange, P.teal, P.pink, P.amber]));
         ctx.sfx('tick');
       }
@@ -338,20 +338,20 @@
         if (t) { w.tx = t.x; w.ty = t.y + 32; } else if (y < 70) { w.tx = clamp(x, 250, 466); w.ty = 74; } else { w.tx = x; w.ty = y; }
       });
       ctx.onTick((dt) => {
-        seatT -= dt; if (seatT <= 0) { seat(); seatT = (6.8 - L * 0.75) * r.fr(0.7, 1.25); }
+        seatT -= dt; if (seatT <= 0) { seat(); seatT = (7.0 - L * 0.6) * r.fr(0.75, 1.25); }
         let dx = (held.r ? 1 : 0) - (held.l ? 1 : 0), dy = (held.d ? 1 : 0) - (held.u ? 1 : 0);
         if (!dx && !dy && w.tx != null) { const ex = w.tx - w.x, ey = w.ty - w.y, d = Math.hypot(ex, ey); if (d < 4) w.tx = null; else { dx = ex / d; dy = ey / d; } }
         if (dx || dy) { const m = Math.hypot(dx, dy), sp = 215; w.x = clamp(w.x + dx / m * sp * dt, 14, W - 14); w.y = clamp(w.y + dy / m * sp * dt, 66, H - 10); w.step += dt * 9; if (dx) w.face = dx > 0 ? 1 : -1; }
         for (const t of tables) {
           if (t.st === 'empty') { t.t -= dt; continue; }
-          if (t.st === 'eat') { t.t -= dt; if (t.t <= 0) { t.st = 'pay'; t.max = t.pat = 13 - L * 0.9; } continue; }
+          if (t.st === 'eat') { t.t -= dt; if (t.t <= 0) { t.st = 'pay'; t.max = t.pat = 14 - L * 0.8; } continue; }
           if (t.st === 'cook') { t.t -= dt; if (t.t <= 0) { t.st = 'food'; pass.push(t.id); ctx.sfx('tick'); } }
           t.pat -= dt; if (t.pat <= 0) leave(t);
         }
         interact(); draw(dt);
       });
       function draw(dt) {
-        for (let y = 0; y < H; y += 24) for (let x = 0; x < W; x += 48) px.rect(g, x + ((y / 24) % 2) * 24 - 24, y, 48, 24, ((x / 48 + y / 24) & 1) ? '#4a3226' : '#523a2c');
+        px.rect(g, 0, 0, W, H, '#4a3226'); for (let y = 0, k = 0; y < H; y += 24, k++) { px.rect(g, 0, y, W, 1, '#3d2a20'); for (let x = (k % 2) * 36 - 36, j = 0; x < W; x += 72, j++) { px.rect(g, x, y + 1, 1, 23, '#3d2a20'); if ((j + k) % 3 === 0) px.rect(g, x + 1, y + 1, 71, 23, '#523a2c'); } }
         px.rect(g, 0, 0, W, 58, '#2a2440'); px.rect(g, 228, 18, 260, 40, '#6d7a8c'); px.rect(g, 228, 52, 260, 6, '#465063'); px.rect(g, 228, 18, 260, 3, '#b8c4d0');
         px.text(g, 'KITCHEN PASS', 312, 6, P.neonAmber, { scale: 2 });
         pass.forEach((id, i) => { const x = 262 + i * 40; px.ellipse(g, x, 38, 14, 8, '#f4efe6'); px.ellipse(g, x, 37, 8, 4, P.orange); px.text(g, String(id), x - 3, 24, '#16121f', { scale: 2, bold: true }); });
@@ -438,7 +438,7 @@
     setup(ctx) {
       const L = ctx.level, r = ctx.rng, seen = {};
       const pool = GOODS.grocery.concat(GOODS.discount).filter((g) => (seen[g[0]] ? false : (seen[g[0]] = true)));
-      const dims = lv(ctx, [[2, 4], [2, 5], [3, 5], [3, 6], [4, 6]]), S = scorer(ctx, ctx.secs * lv(ctx, [1.15, 1.1, 1.05, 1.0, 0.95]));
+      const dims = lv(ctx, [[2, 4], [2, 5], [3, 5], [3, 6], [4, 6]]), S = scorer(ctx, ctx.secs * lv(ctx, [1.4, 1.3, 1.15, 1.05, 0.95]));
       let bay = [], cart = [], cur = { r: 0, c: 0 }, lock = 0, aisle = r.r(3, 9), bays = 0;
       const shelf = h('div.mgs-shelf', { style: { gridTemplateColumns: 'repeat(' + dims[1] + ', 1fr)' } }), hand = h('div.mgs-hand'), title = h('span.cap', '');
       const bin = h('button.btn.sm', { 'data-act': 'toss', onclick: toss }, ['Back stock ', kbd('B')]);
@@ -493,9 +493,9 @@
     grime(g, c) { px.speckle(g, 1, 2, 10, 9, c, 0.5, 7); px.speckle(g, 3, 4, 6, 5, px.shade(c, -0.4), 0.5, 3); },
     mop(g) { px.line(g, 10, 1, 5, 8, '#a67444'); px.rect(g, 1, 8, 8, 3, '#e3d9c6'); px.rect(g, 2, 9, 1, 2, '#9a968f'); px.rect(g, 5, 9, 1, 2, '#9a968f'); },
     spray(g, c) { px.rect(g, 4, 5, 5, 6, c); px.rect(g, 5, 2, 3, 3, '#2a2440'); px.rect(g, 8, 2, 2, 1, '#2a2440'); px.rect(g, 5, 7, 3, 2, '#f4efe6'); },
-    sack(g) { px.rrect(g, 2, 4, 8, 7, '#2a2440', 2); px.rect(g, 5, 2, 2, 2, '#2a2440'); px.pix(g, 4, 6, '#57507a'); }
+    sack(g, c) { px.rrect(g, 2, 4, 8, 7, c, 2); px.rect(g, 5, 2, 2, 2, c); px.rect(g, 4, 4, 4, 1, px.shade(c, -0.4)); px.pix(g, 4, 6, px.shade(c, 0.4)); }
   });
-  const TOOLS = [['Mop', 'mop', '#e3d9c6', 'spills'], ['Bag', 'sack', '#2a2440', 'litter'], ['Spray', 'spray', '#3fb6c2', 'grime']];
+  const TOOLS = [['Mop', 'mop', '#e3d9c6', 'spills'], ['Bag', 'sack', '#8d8a84', 'litter'], ['Spray', 'spray', '#3fb6c2', 'grime']];
   const MESS = [['puddle', '#4a94bf'], ['trash', '#e3d9c6'], ['grime', '#6b4a34']];
   MG.def('clean', {
     name: 'Rounds', help: 'Walk the floor and clear every mess with the right tool before someone complains.',
@@ -634,7 +634,7 @@
       const cv = h('canvas.mgs-cv', { width: C * CS, height: R * CS, style: { width: C * CS + 'px', height: R * CS + 'px', alignSelf: 'center' } }); const g = cv.getContext('2d');
       ctx.el.appendChild(h('div.xs.mut', ['Click to rotate (right-click: other way) · ', kbd('←↑→↓'), ' move · ', kbd('Space'), ' rotate · ', kbd('Q'), ' back']));
       ctx.el.appendChild(cv);
-      const target = ctx.secs / (N * 0.85 + 2);
+      const target = ctx.secs / (N * 0.6 + 2);
       let mask, src, leaves, powered, open, cur = 0, solved = 0, init = 0, hold = 0;
       const rot = (m) => ((m << 1) & 15) | (m >> 3);
       function gen() {
@@ -663,7 +663,7 @@
       const isSolved = () => leaves.every((i) => powered[i]) && !open.some((o) => o);
       function upd() {
         const now = leaves.filter((i) => powered[i]).length, prog = clamp((now - init) / Math.max(1, leaves.length - init), 0, 1);
-        ctx.setScore((solved + 0.6 * (hold > 0 ? 0 : prog)) / target);
+        ctx.raw = solved + 0.6 * (hold > 0 ? 0 : prog); ctx.setScore(ctx.raw / target);
       }
       function turn(i, back) {
         if (hold > 0) return; mask[i] = rot(mask[i]); if (back) { mask[i] = rot(rot(mask[i])); }
@@ -712,7 +712,7 @@
       const hint = h('div.xs.mut');
       ctx.el.appendChild(cv);
       ctx.el.appendChild(h('div.row', [h('button.btn.sm', { 'data-k': 'arrowleft', onclick: () => key('arrowleft') }, '◀'), h('button.btn.sm.pri', { 'data-k': ' ', onclick: () => key(' ') }, ['Strike ', kbd('Space')]), h('button.btn.sm', { 'data-k': 'arrowright', onclick: () => key('arrowright') }, '▶'), hint]));
-      const S = scorer(ctx, ctx.secs * lv(ctx, [0.72, 0.76, 0.8, 0.84, 0.88]));
+      const S = scorer(ctx, ctx.secs * lv(ctx, [1.0, 1.05, 1.1, 1.18, 1.25]));
       let phase = 'drop', ph = r.fr(0, 6), floor = 0, combo = 0, best = 0, seq = [], si = 0, riv = 0, rivN = 0, m = 0, mdir = 1, zc = 0.5, off = 0, msg = null, shake = 0;
       const A = 170, zoneHW = 0.115 - 0.012 * L;
       const note = (text, col) => { msg = { text, col, a: 0.8 }; };
@@ -807,7 +807,8 @@
       }
       function flag(i) {
         if (lock > 0) return; const f = feeds[i]; if (!f) return;
-        if (f.inc && !f.inc.flagged) { f.inc.flagged = true; hits++; f.tag = ['FLAGGED', '#62d68c']; f.tagT = 1.1; f.inc.fig.st = 'caught'; f.inc.fig.t = 1.4; ctx.flash('good'); ctx.sfx('good'); }
+        if (f.inc && f.inc.flagged) return;
+        if (f.inc) { f.inc.flagged = true; hits++; f.tag = ['FLAGGED', '#62d68c']; f.tagT = 1.1; f.inc.fig.st = 'caught'; f.inc.fig.t = 1.4; ctx.flash('good'); ctx.sfx('good'); }
         else { falseA++; f.tag = ['FALSE ALARM', '#ff6464']; f.tagT = 0.9; lock = 0.45; ctx.flash('bad'); ctx.sfx('error'); }
         score();
       }
@@ -836,7 +837,7 @@
         px.rect(g, x - 3 + (leg ? 1 : 0), y - 10, 3, 10, col); px.rect(g, x + 1 - (leg ? 1 : 0), y - 10, 3, 10, col);
         px.rect(g, x - 4, y - 24, 9, 14, col); if (q.staff) px.rect(g, x - 4, y - 20, 9, 4, '#16121f');
         px.circle(g, x + look, y - 29, 4, col);
-        if (!q.staff && (q.st !== 'steal')) { px.frame(g, x + 6, y - 14, 8, 7, col); px.rect(g, x + 5, y - 17, 1, 4, col); }       /* basket */
+        if (!q.staff) { px.frame(g, x + 6, y - 14, 8, 7, col); px.rect(g, x + 5, y - 17, 1, 4, col); }       /* basket */
         if (q.st === 'browse' || ((q.st === 'steal' || q.st === 'legit') && f < 0.72)) px.rect(g, x + 4, y - 30, 2, 9, col);       /* arm up to shelf */
         if (q.st === 'steal' || q.st === 'legit') {
           if (f > 0.36 && f < 0.72) px.rect(g, x + 4, y - 33, 4, 4, '#f6d960');
@@ -1016,12 +1017,12 @@
     name: 'Selling', help: 'Listen to what they need, show the one that fits, then lead with what matters most to them.',
     setup(ctx) {
       const L = ctx.level, r = ctx.rng, G = SALES[ctx.cfg.goods] || SALES.cars, nOpt = lv(ctx, [3, 3, 4, 4, 5]);
-      const target = ctx.secs / lv(ctx, [9, 10, 11, 12, 12]); let pts = 0, sales = 0, c = null, stage = 'pick';
+      const target = ctx.secs / lv(ctx, [8, 9, 10, 11, 11.5]); let pts = 0, sales = 0, c = null, stage = 'pick';
       ctx.stats.commission = 0; ctx.stats.sales = 0;
       const face = h('div.mgs-cust'), bubble = h('div.mgs-bubble.big'), mood = h('div.mgs-mood'), opts = h('div.mgs-opts');
       ctx.status(G.title + ' — number keys pick, A/B/C pitch.');
       ctx.el.appendChild(h('div.row.top', [h('div.col', { style: { alignItems: 'center', width: '84px' } }, [face, mood]), bubble])); ctx.el.appendChild(opts);
-      const money = (n) => HC.money(n) + G.unit, upd = () => { ctx.setScore(pts / target); ctx.stats.commission = clamp(pts / target, 0, 1); ctx.stats.sales = sales; };
+      const money = (n) => HC.money(n) + G.unit, upd = () => { ctx.raw = pts; ctx.setScore(pts / target); ctx.stats.commission = clamp(pts / target, 0, 1); ctx.stats.sales = sales; };
       const price = (f) => { const p = G.price[0] * Math.pow(G.price[1] / G.price[0], f); const m = p > 5000 ? 500 : p > 500 ? 50 : 10; return Math.round(p / m) * m; };
       function next() {
         const u = r.i(4), s = r.i(4), budget = price(r.fr(0.3, 0.85)), names = r.shuffle(G.names.slice());
@@ -1181,7 +1182,7 @@
       let leads = [];
       function build() {
         loom.textContent = ''; leads = [];
-        for (let i = 0; i < W; i++) { const w = { col: WIRES[i], stripes: kind === 'pair' ? pair.leads[i] : 0 }; w.el = h('button.mgs-wire', { 'data-i': i, 'data-stripes': w.stripes, style: { '--wc': w.col[1] }, onclick: () => touch(i) }, [h('i', Array.from({ length: w.stripes }, () => h('em'))), kbd(String(i + 1))]); leads.push(w); loom.appendChild(w.el); }
+        for (let i = 0; i < W; i++) { const w = { col: WIRES[i], stripes: kind === 'pair' ? pair.leads[i] : 0 }; w.el = h('button.mgs-wire', { 'data-i': i, 'data-stripes': w.stripes, onclick: () => touch(i) }, [h('i', Array.from({ length: w.stripes }, () => h('em'))), kbd(String(i + 1))]); w.el.style.setProperty('--wc', w.col[1]); leads.push(w); loom.appendChild(w.el); }
       }
       function begin() {
         kind = stage === 1 ? 'pair' : 'seq'; inp = 0; picked = [];
@@ -1204,7 +1205,7 @@
       }
       function touch(i) {
         if (over || showing || i >= W) return; const w = leads[i]; ctx.sfx('click');
-        w.el.classList.remove('zap'); void w.el.offsetWidth; w.el.classList.add('zap');
+        w.el.classList.remove('zap'); void w.el.offsetWidth; w.el.classList.add('zap'); setTimeout(() => w.el.classList.remove('zap'), 240);
         if (kind === 'seq') { if (seq[inp] === i) { inp++; if (inp >= seq.length) nextStage(); } else fail(); }
         else { if (picked.includes(i)) return; picked.push(i); w.el.classList.add('on'); if (picked.length === 2) { if (picked.includes(pair.a) && picked.includes(pair.b)) nextStage(); else fail(); } }
       }
@@ -1226,13 +1227,13 @@
   MG.def('pickpocket', {
     name: 'Light fingers', help: 'Hold to work the pocket only while their attention is elsewhere. Let go the moment it swings back.',
     setup(ctx) {
-      const L = ctx.level, r = ctx.rng, N = 2 + Math.ceil(L / 2), aw = 0.3 + 0.03 * L, need = 0.75 + 0.1 * L, ITEMS = ['coat button', 'wallet', 'phone', 'watch clasp', 'keys'];
+      const L = ctx.level, r = ctx.rng, N = 2 + Math.ceil(L / 2), aw = 0.26 + 0.025 * L, need = 0.6 + 0.08 * L, ITEMS = ['coat button', 'wallet', 'phone', 'watch clasp', 'keys'];
       let a = 0.1, goal = 0.8, pause = 0, pk = 0.5, prog = 0, grabs = 0, susp = 0, peak = 0, holding = false, over = false, sp = 0.3;
       ctx.stats.caught = false; ctx.stats.grabs = 0; ctx.stats.loot = 0;
       const eye = h('div.mgs-eye'), mark = h('div.mgs-pk'), bar = h('div.mgs-att', [eye, mark]), pb = h('i'), sb = h('i'), what = h('b'), fig = h('div.mgs-mark');
       const btn = h('button.btn.pri.big', { 'data-act': 'lift' }, ['Hold to lift ', kbd('Space')]);
       ctx.el.appendChild(h('div.row.top', [fig, h('div.col.grow', [h('div.row.sb', [h('span', ['Working the ', what]), h('span.xs.mut', 'red = where they are looking · the notch is your hand')]), bar, h('div.row', [h('span.cap', 'Lift'), h('div.bar.good.grow', pb)]), h('div.row', [h('span.cap', 'Suspicion'), h('div.bar.bad.grow', sb)]), btn])]));
-      fig.appendChild(HC.icon(px.sprite(16, 24, (g) => { px.ellipse(g, 8, 23, 6, 1, 'rgba(0,0,0,.4)'); px.rect(g, 4, 9, 8, 9, P.navy); px.rect(g, 5, 18, 2, 5, P.ink); px.rect(g, 9, 18, 2, 5, P.ink); px.rrect(g, 5, 2, 6, 7, P.skin[1], 1); px.rect(g, 5, 1, 6, 3, P.hair[2]); px.rect(g, 10, 12, 3, 3, P.brown); })), 6); const head = h('i.look'); fig.appendChild(head);
+      fig.appendChild(HC.icon(px.sprite(16, 24, (g) => { px.ellipse(g, 8, 23, 6, 1, 'rgba(0,0,0,.4)'); px.rect(g, 4, 9, 8, 9, P.navy); px.rect(g, 5, 18, 2, 5, P.ink); px.rect(g, 9, 18, 2, 5, P.ink); px.rrect(g, 5, 2, 6, 7, P.skin[1], 1); px.rect(g, 5, 1, 6, 3, P.hair[2]); px.rect(g, 10, 12, 3, 3, P.brown); }), 6)); const head = h('i.look'); fig.appendChild(head);
       function target() { pk = r.fr(0.15, 0.85); mark.style.left = pk * 100 + '%'; what.textContent = ITEMS[grabs % ITEMS.length]; prog = 0; }
       const covered = () => Math.abs(a - pk) < aw / 2, near = () => Math.abs(a - pk) < aw / 2 + 0.07;
       function setHold(v) { if (over) return; holding = v; btn.classList.toggle('on', v); }
@@ -1241,7 +1242,7 @@
       ctx.onEnd(() => { window.removeEventListener('keyup', ku, true); window.removeEventListener('mouseup', mu, true); });
       ctx.onTick((dt) => {
         if (over) return;
-        if (pause > 0) pause -= dt; else { const d = goal - a, stp = sp * dt; if (Math.abs(d) <= stp) { a = goal; goal = r.fr(aw / 2, 1 - aw / 2); if (L >= 2 && r.chance(0.3 + 0.08 * L)) goal = clamp(pk + r.fr(-0.1, 0.1), aw / 2, 1 - aw / 2); pause = r.fr(0.15, 0.9) / (1 + L * 0.12); sp = r.fr(0.26, 0.42) + 0.07 * L; } else a += Math.sign(d) * stp; }
+        if (pause > 0) pause -= dt; else { const d = goal - a, stp = sp * dt; if (Math.abs(d) <= stp) { a = goal; goal = r.fr(aw / 2, 1 - aw / 2); if (L >= 2 && r.chance(0.2 + 0.06 * L)) goal = clamp(pk + r.fr(-0.1, 0.1), aw / 2, 1 - aw / 2); pause = r.fr(0.15, 0.9) / (1 + L * 0.12); sp = r.fr(0.26, 0.42) + 0.07 * L; } else a += Math.sign(d) * stp; }
         if (holding) { if (covered()) susp += dt * 2.4; else if (near()) { susp += dt * 0.45; prog += dt / need; } else prog += dt / need; } else susp = Math.max(0, susp - dt * 0.07);
         peak = Math.max(peak, susp);
         if (susp >= 1) { over = true; ctx.stats.caught = true; ctx.flash('bad'); ctx.sfx('error'); pop(ctx.el, '“Hey! Thief!”', 'bad'); const sc = grabs / N * 0.25; setTimeout(() => ctx.finish(sc), 500); return; }
