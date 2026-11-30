@@ -12,6 +12,24 @@
   loadPrefs(); applyPrefs();
   HC.bus.on('boot', applyPrefs);
 
+  /* ---------- unstuck: indoors -> back to the entrance; outdoors -> the nearest free bit of pavement ---------- */
+  ui.unstuck = function () {
+    const sp = HC.state.player, W = HC.world, P = HC.player; let map = W.cur;
+    P.frozen = false; P.busy = 0; P.pose = null; P.carry = P.carry && P.carry.keep ? P.carry : P.carry;
+    if (HC.realestate && HC.realestate.build && HC.realestate.build.on) HC.bus.emit('key', 'build');
+    if (sp.veh && HC.traffic && HC.traffic.exit) { try { HC.traffic.exit(true); } catch (e) { sp.veh = null; } HC.game.focus = null; }
+    if (map.interior && map.entry) { P.teleport(map.entry.x, map.entry.y); sp.dir = 3; ui.toast('Moved you back to the entrance.', 'good'); return true; }
+    map = W.cur;
+    const free = (x, y) => !W.blocked(map, Math.floor(x - 4), Math.floor(y - 4), 8, 5);
+    const T = HC.TT, good = (x, y, strict) => { const t = map.tile[(y >> 4) * map.W + (x >> 4)]; return strict ? t === T.WALK || t === T.PLAZA || t === T.PATH || t === T.BOARD : map.cost[(y >> 4) * map.W + (x >> 4)] > 0; };
+    for (const strict of [true, false]) for (let r = 24; r <= 480; r += 12) for (let a = 0; a < 16; a++) {
+      const x = Math.round(sp.x + Math.cos(a * 0.3927) * r), y = Math.round(sp.y + Math.sin(a * 0.3927) * r);
+      if (x < 16 || y < 16 || x > map.pw - 16 || y > map.ph - 16) continue;
+      if (good(x, y, strict) && free(x, y) && free(x + 10, y) && free(x - 10, y) && free(x, y + 8)) { P.teleport(x, y); ui.toast('Moved you to open ground nearby.', 'good'); return true; }
+    }
+    const b = W.city.bById.starlite; P.teleport(b.door.tx * 16 + 8, b.door.ty * 16 + 10); ui.toast('Moved you back to the Starlite.', 'good'); return true;
+  };
+
   /* ---------- pause ---------- */
   ui.pause = function () {
     if (ui.titleActive) return null;
@@ -22,6 +40,7 @@
       body: h('div.pm', [
         item('Resume', 'Esc', () => ctl.close(), 'pri'),
         item('Save game', 'autosaves every 2 h', () => { HC.game.save(); }),
+        item('Unstuck', 'move me somewhere free', () => { ctl.close(); ui.unstuck(); }),
         item('City map', 'M', () => { ctl.close(); ui.mapView(); }),
         item('Settings', 'sound · zoom · saves', () => ui.settings()),
         item('Controls', 'keys', () => ui.help()),
