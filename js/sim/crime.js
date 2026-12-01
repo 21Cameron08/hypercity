@@ -113,7 +113,7 @@
   };
   /* throwing a punch (Space) */
   HC.bus.on('key', (k) => {
-    if (k !== 'attack' || !HC.game.started || HC.ui.blocking() || P().veh || HC.player.busy || (HC.combat && HC.combat.isDrawn())) return;
+    if (k !== 'attack' || !HC.game.started || HC.ui.blocking() || P().veh || HC.player.busy || (HC.combat && HC.combat.isDrawn()) || (HC.sport && HC.sport.on)) return;
     const p = P(); HC.player.pose = { k: 'punch', f: 1 }; HC.player.busy = 0.3; setTimeout(() => { HC.player.pose = null; }, 260); HC.audio && HC.audio.sfx('swing');
     if (!HC.npc || !HC.npc.nearest) return; let a = null; try { a = HC.npc.nearest(p.x + [0, -12, 12, 0][p.dir], p.y + [10, 0, 0, -12][p.dir], 16); } catch (e) { return; }
     if (!a) return; HC.audio && HC.audio.sfx('punch'); HC.npc.hurt(a, 12 + HC.player.level('fitness') * 3, 'player'); HC.render.shake = 3; C.commit('assault', { sev: 2, x: a.x, y: a.y });

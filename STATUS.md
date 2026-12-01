@@ -26,6 +26,9 @@ checked in a real browser (`node tools/play.js out.png "<js>"` loads `index.html
   once the police lose you; Dockside Local 0 night runs; contraband wholesale at the green-door container and
   resale in other districts; three-card brag under the casino; Night Herons races from Lot 44; chop shop order
   board and stripping (`js/sim/underworld.js`).
+- Streetball at the Strand Park half court, played in the world: dribbling, a timed jump shot, a ball with
+  gravity, rim, backboard and net, a seven-spot shoot-around and first-to-five against five locals for cash bets
+  (`js/sim/streetball.js`; new `dribble`, `dribidle`, `shoot`, `guard` poses in `js/art/chars.js`).
 - Combat: draw/holster, mouse aim, hitscan fire, melee weapons, magazines and reserve ammo, body armour,
   bystander panic, guards and police who return fire (`js/sim/combat.js`).
 - Finance: economy, four banks, cards, loans, credit score, stock market, Bank / Tradewise / Ledger apps.
@@ -51,6 +54,7 @@ Also built and integrated (each verified in the running game by its builder, the
 - `node tools/e2e_life.js` — bank account, job shift, wages, groceries, eating, stocks, renting, driving,
   arrest, save/reload. Prints a JSON report and any console errors.
 - `node tools/e2e_under.js` — every underworld flow, with minigames stubbed to a fixed good result.
+- `node tools/e2e_ball.js` — a full shoot-around and a match, driven by real key presses.
 - `node tools/e2e_police.js` — patrols, arrest on foot, cruiser response, losing the heat by hiding.
 - `node tools/check_reach.js` — every interaction point in every interior is reachable from its door.
 - `node tools/e2e_walk.js out.png` and `node tools/e2e_build.js out.png` — real keyboard/mouse input.

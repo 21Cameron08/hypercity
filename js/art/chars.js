@@ -520,6 +520,8 @@
     if (ps.step) { const sw = ps.step === 'A'; aL = sw ? 'back' : 'fwd'; aR = sw ? 'fwd' : 'back'; }
     if (ps.arm === 'carry' || ps.arm === 'aim' || ps.arm === 'up' || ps.arm === 'bars') aL = aR = ps.arm;
     else if (ps.arm === 'p0' || ps.arm === 'p1') { if (back) { aL = ps.arm; aR = 'down'; } else { aR = ps.arm; aL = 'down'; } }
+    if (ps.drib) { const m = ps.drib === 'lo' ? 'fwd' : 'back'; if (back) { aR = m; aL = 'down'; } else { aL = m; aR = 'down'; } }
+    if (ps.armL) aL = ps.armL; if (ps.armR) aR = ps.armR;
     legsFB(L, Object.assign({}, ps, { back }), ly, tx0, tx1);
     if (back) torsoB(L, ty, tx0, tx1, ly); else torsoF(L, ty, tx0, tx1, ly);
     armFB(L, -1, aL, ty, ax0, back); armFB(L, 1, aR, ty, ax1, back);
@@ -675,6 +677,10 @@
       case 'punch': return f ? { arm: 'p1', yb: 1, step: 'A', stride: 1 } : { arm: 'p0' };
       case 'aim': return { arm: 'aim' };
       case 'hands': return { arm: 'up' };
+      case 'dribble': { const stp = f === 0 ? 'A' : f === 2 ? 'B' : null; return { yb: 1, step: stp, stride: 1, pass: stp ? 0 : f === 1 ? 1 : 2, arm: f & 1 ? 'p0' : 'fwd', drib: f & 1 ? 'hi' : 'lo' }; }
+      case 'dribidle': return f ? { yb: 1, arm: 'p0', drib: 'hi' } : { yb: 1, arm: 'fwd', drib: 'lo' };
+      case 'shoot': return f === 0 ? { yb: 2, arm: 'carry' } : f === 1 ? { arm: 'up' } : { arm: 'up', armL: 'down' };
+      case 'guard': return { yb: 1, arm: 'p0', armL: 'p0', armR: 'p0' };
       case 'asleep': return { eyes: 'closed' };
       case 'ko': return { eyes: 'closed', arm: 'up', mouth: 1 };
       default: return {};
@@ -712,6 +718,7 @@
   lazy('walk', multi('walk', 4)); lazy('run', multi('run', 4)); lazy('carry', multi('carry', 4));
   lazy('idle', multi('idle', 2)); lazy('punch', multi('punch', 2));
   lazy('sit', single('sit')); lazy('aim', single('aim')); lazy('ride', single('ride')); lazy('hands', single('hands'));
+  lazy('dribble', multi('dribble', 4)); lazy('dribidle', multi('dribidle', 2)); lazy('shoot', multi('shoot', 3)); lazy('guard', single('guard'));
   lazy('talk', (L) => frame(L, 'talk', 0, 0));
   lazy('sleep', (L) => lying(L, 'asleep')); lazy('down', (L) => lying(L, 'ko'));
 

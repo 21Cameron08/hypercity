@@ -612,7 +612,7 @@
       else if (a.say && a.dir === 0 && s.talk && (Math.floor(R.t * 6) & 1)) img = s.talk;
       else img = s.idle[a.dir][(Math.floor(R.t * 2 + (a.anim || 0) * 3) % 11 === 0) ? 1 : 0];
       if (!a.down) R.add(y - 0.6, sh, x - 6, y - 2, { occ: false });
-      if (!(a.hurtT > 0 && Math.floor(R.t * 16) & 1)) R.add(y, img, x - (img.width >> 1), y - img.height + 1);
+      if (!(a.hurtT > 0 && Math.floor(R.t * 16) & 1)) R.add(y, img, x - (img.width >> 1), y - img.height + 1 - (a.lift | 0));
       if (a.say) { const b = a.say; R.over((g, cx, cy) => HC.ui.bubble(g, b.text, x - cx, y - 26 - cy, b.col)); }
     }
   }

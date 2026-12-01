@@ -252,14 +252,24 @@
         prop('bandstand', tc(x + 9), (cy - 1) * T, {});
         fill(x + w - 5, y + 1, 4, 3, TT.COURT); prop('basketball_hoop', tc(x + w - 3), (y + 1) * T + 4, {});
         prop('playground_swing', tc(x + 2), (cy - 2) * T, {}); prop('playground_slide', tc(x + 2), (cy + 3) * T, {});
-        prop('picnic_table', tc(x + w - 9), (cy + 3) * T, {}); prop('picnic_table', tc(x + w - 11), (cy - 2) * T, {}); prop('bbq_grill', tc(x + w - 8), (cy - 2) * T, {});
+        prop('picnic_table', tc(x + w - 9), (cy + 3) * T, {}); prop('picnic_table', tc(x + w - 11), (cy - 2) * T, {}); prop('bbq_grill', tc(x + w - 10), (cy - 2) * T, {});
         prop('park_sign', tc(x + (w >> 1)) + 20, yb * T + 10, { text: 'STRAND|PARK' });
         for (let i = 0; i < 22; i++) { const txx = x + 1 + rnd.i(w - 2), tyy = y + rnd.i(h); if (get(txx, tyy) !== TT.GRASS) continue; prop(i % 4 === 0 ? 'tree_big' : i % 4 === 1 ? 'tree_street' : i % 4 === 2 ? 'bush' : 'flowerbed', tc(txx), tyy * T + 12, { v: rnd.i(5) }); }
-        for (const bx of [x + 4, x + (w >> 1) - 4, x + (w >> 1) + 4, x + w - 7]) prop('bench', tc(bx), cy * T - 2, { v: 0 }, { act: 'bench' });
-        for (const lx of [x + 6, x + (w >> 1) + 3, x + w - 5]) prop('lamp_street', tc(lx), (cy + 1) * T + 2, { district: 'waterfront' });
+        for (const bx of [x + 4, x + (w >> 1) - 4, x + (w >> 1) + 4, x + w - 9]) prop('bench', tc(bx), cy * T - 2, { v: 0 }, { act: 'bench' });
+        { /* half court: seven tiles by six, hoop centred on the north edge */
+          const qx = x + w - 8, qy = y + 1, qw = 7, qh = 6, hoop = map.objs.find((o) => o.k === 'basketball_hoop' && o.x > x * T && o.x < (x + w) * T);
+          fill(qx, qy, qw, qh, TT.COURT);
+          for (let i = map.objs.length - 1; i >= 0; i--) { const o = map.objs[i]; if (o.src === 'prop' && o !== hoop && o.x > qx * T - 12 && o.x < (qx + qw) * T + 12 && o.y > qy * T - 6 && o.y < (qy + qh) * T + (/^tree/.test(o.k) ? 40 : 14)) map.objs.splice(i, 1); }
+          if (hoop) { hoop.x = qx * T + (qw * T >> 1); hoop.y = qy * T + 6; map.areas.push({ k: 'court', sport: 'bball', name: L.name + ' court', x: qx, y: qy, w: qw, h: qh, hoop: { x: hoop.x, y: hoop.y } }); }
+        }
+        for (const lx of [x + 6, x + (w >> 1) + 3, x + w - 9]) prop('lamp_street', tc(lx), (cy + 1) * T + 2, { district: 'waterfront' });
+        prop('lamp_street', (x + w - 1) * T + 6, (y + 3) * T, { district: 'waterfront' });
         furn('food_cart', x + (w >> 1) + 3, cy + 1, { v: 'icecream' }, { act: 'vendor' }); spot({ t: 'vendor', menu: 'icecream', x: tc(x + (w >> 1) + 4), y: (cy + 2) * T + 8, r: 18, label: 'Ice cream cart' });
         furn('food_cart', x + 6, cy + 1, { v: 'pretzel' }, { act: 'vendor' }); spot({ t: 'vendor', menu: 'pretzel_cart', x: tc(x + 7), y: (cy + 2) * T + 8, r: 18, label: 'Pretzel cart' });
-        if (deco.includes('metro')) { const sx = x, sw = w; x = sx + w - 4; metro(); x = sx; w = sw; }
+        if (deco.includes('metro')) {
+          const sx = x, sw = w; x = sx + w - 16; metro(); const mpx = tc(x + 1) + 8, mpy = yb * T + 10; x = sx; w = sw;
+          for (let i = map.objs.length - 1; i >= 0; i--) { const o = map.objs[i]; if (o.src === 'prop' && /^(tree|bush|flowerbed)/.test(o.k) && Math.abs(o.x - mpx) < 30 && o.y > mpy - 44 && o.y < mpy + 16) map.objs.splice(i, 1); }
+        }
         map.areas.push({ k: 'park', name: L.name, x, y, w, h });
       } else if (k === 'market') {
         fill(x, y, w, h, TT.PLAZA);

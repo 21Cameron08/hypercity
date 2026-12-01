@@ -128,3 +128,4 @@ select.inp { font-family: var(--f-body); }
 /* underworld objective chip */
 .uw-chip{position:absolute;left:16px;top:86px;padding:6px 12px;border-radius:8px;background:rgba(16,14,26,.88);border:1px solid rgba(192,92,255,.45);color:#f3e9ff;font:600 12px "DM Mono",monospace;letter-spacing:.02em;pointer-events:none;z-index:6;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.45)}
 .uw-chip.hot{border-color:#ff5a4e;color:#ffd9d4}
+.uw-chip.sb{top:116px;border-color:rgba(255,181,46,.5);color:#fff3d6}

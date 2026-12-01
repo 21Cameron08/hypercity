@@ -156,7 +156,7 @@
     const x = Math.round(sp.x), y = Math.round(sp.y);
     R.add(y - 0.6, shadow(), x - 6, y - 2, { occ: false });
     const flick = P.hurtT > 0 && Math.floor(R.t * 16) % 2;
-    if (!flick) R.add(y, img, x - (img.width >> 1), y - img.height + 1);
+    if (!flick) R.add(y, img, x - (img.width >> 1), y - img.height + 1 - (P.lift | 0));
     if (P.carry && P.carry.img) R.add(y + 0.2, P.carry.img, x - (P.carry.img.width >> 1) + (sp.dir === 1 ? -4 : sp.dir === 2 ? 4 : 0), y - 15);
     if (HC.env && (map.outdoor ? HC.env.nf : (map.env ? map.env.nf : 0)) > 0.3) R.light(x, y - 8, 22, '#8fa8d8', 0.4);
     if (P.bubble) { const b = P.bubble; R.over((g, cx, cy) => HC.ui.bubble(g, b.text, x - cx, y - 26 - cy)); }
