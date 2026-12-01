@@ -124,3 +124,7 @@ select.inp { font-family: var(--f-body); }
 .mg-tile { background: var(--bg2); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; cursor: pointer; transition: background .1s, border-color .1s, transform .06s; }
 .mg-tile:hover { background: var(--bg3); border-color: #5a527c; } .mg-tile:active { transform: scale(.97); } .mg-tile.on { border-color: var(--acc); background: #3a2c12; } .mg-tile.ok { border-color: var(--good); background: #173d2a; } .mg-tile.no { border-color: var(--bad); background: #47202a; }
 .kbd { display: inline-block; min-width: 18px; padding: 1px 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; font: 600 11px var(--f-mono); text-align: center; background: var(--bg3); color: var(--fg); }
+
+/* underworld objective chip */
+.uw-chip{position:absolute;left:16px;top:86px;padding:6px 12px;border-radius:8px;background:rgba(16,14,26,.88);border:1px solid rgba(192,92,255,.45);color:#f3e9ff;font:600 12px "DM Mono",monospace;letter-spacing:.02em;pointer-events:none;z-index:6;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.45)}
+.uw-chip.hot{border-color:#ff5a4e;color:#ffd9d4}

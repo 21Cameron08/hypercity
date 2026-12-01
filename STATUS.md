@@ -21,6 +21,11 @@ checked in a real browser (`node tools/play.js out.png "<js>"` loads `index.html
   record (`js/sim/crime.js`).
 - Police on the street: beat officers, cruisers that answer by star level, pursuit, searching the last
   known position, arrest by hand, heat that only fades out of sight (`js/sim/police.js`).
+- Underworld: back rooms gated by rumours or street standing; burglary of closed shops against a silent alarm;
+  armed hold-ups of tills and bank tellers; Velvet Room heists with a hired crew and a share that is only paid
+  once the police lose you; Dockside Local 0 night runs; contraband wholesale at the green-door container and
+  resale in other districts; three-card brag under the casino; Night Herons races from Lot 44; chop shop order
+  board and stripping (`js/sim/underworld.js`).
 - Combat: draw/holster, mouse aim, hitscan fire, melee weapons, magazines and reserve ammo, body armour,
   bystander panic, guards and police who return fire (`js/sim/combat.js`).
 - Finance: economy, four banks, cards, loans, credit score, stock market, Bank / Tradewise / Ledger apps.
@@ -45,13 +50,17 @@ Also built and integrated (each verified in the running game by its builder, the
 
 - `node tools/e2e_life.js` — bank account, job shift, wages, groceries, eating, stocks, renting, driving,
   arrest, save/reload. Prints a JSON report and any console errors.
+- `node tools/e2e_under.js` — every underworld flow, with minigames stubbed to a fixed good result.
 - `node tools/e2e_police.js` — patrols, arrest on foot, cruiser response, losing the heat by hiding.
 - `node tools/check_reach.js` — every interaction point in every interior is reachable from its door.
 - `node tools/e2e_walk.js out.png` and `node tools/e2e_build.js out.png` — real keyboard/mouse input.
 
 ## Not built
 
-- Burglary, store robbery, heists, crews, contraband trading, street racing.
+- Home burglary (only commercial premises can be broken into); crew members as people in the world; rival
+  racers as cars on the road (they are timed, not driven).
+- Underworld numbers (takes, alarm timers, rival pace, contraband margins) are first guesses and the race
+  and van runs have only been driven by script.
 - Balance has had no human play-testing: wages, prices, minigame scoring, in-world job task pacing, casino
   NPC play and business valuations are first guesses.
 - Known rough edges: a stolen parked car reappears in its spot after a reload; vehicle licences are not
