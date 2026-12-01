@@ -64,7 +64,7 @@
       const d = HC.art.furnDefs[ob.k]; if (!d || d.wall || d.flat || ob.fixed) return true;
       let fw = (d.scalable && ob.o.w) || d.w || 1, fd = (d.scalable && ob.o.d) || d.d || 1; if (d.rot && (ob.o.rot === 1 || ob.o.rot === 2)) { const t = fw; fw = fd; fd = t; }
       const hit = ob.tx <= dx0 && ob.tx + fw > dx0 && ob.ty + fd > h - 5 && ob.ty <= h - 2;
-      if (hit) { const cx = (ob.tx + fw / 2) * T, cy = (ob.ty + fd / 2) * T; m.seats = m.seats.filter((q) => Math.hypot(q.x - cx, q.y - cy) > 26); m.spots = m.spots.filter((q) => q.t === 'exit' || Math.hypot(q.x - cx, q.y - cy) > 30); }
+      if (hit) { const cx = (ob.tx + fw / 2) * T, cy = (ob.ty + fd / 2) * T; m.seats = m.seats.filter((q) => Math.hypot(q.x - cx, q.y - cy) > 26); m.spots = m.spots.filter((q) => (q.t !== 'shelf' && q.t !== 'table') || Math.hypot(q.x - cx, q.y - cy) > 26); }
       return !hit;
     });
     for (let i = 0; i < w * h; i++) { const t = m.tile[i]; const walk = t === IT.FLOOR || t === IT.FLOOR2 || t === IT.FLOOR3 || t === IT.DOOR; m.solid[i] = walk ? 0 : 1; m.cost[i] = walk ? 1 : 0; }
