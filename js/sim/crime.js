@@ -14,10 +14,8 @@
       const p = P(), s = S(); if (!p.wanted || HC.player.busy || HC.player.sleeping) return;
       s.heatT = (s.heatT || 0) + 1;
       const inside = !!p.inside, home = HC.realestate && HC.realestate.atHome();
-      if (s.heatT > (home ? 45 : 100)) { s.heatT = 0; p.wanted = Math.max(0, p.wanted - 1); if (!p.wanted) HC.ui.toast('The heat has died down.', 'good'); return; }
-      /* a patrol finds you: likelier outdoors, with more stars */
-      if (p.wanted >= 3 || (HC.combat && HC.combat.isDrawn())) return;   /* at three stars armed officers come in person (combat.js) */
-      if (!HC.ui.blocking() && Math.random() < (inside ? 0.004 : 0.016) * p.wanted) stop();
+      /* out of every officer's sight the heat fades: faster hidden indoors, fastest at home (police.js resets heatT on sight) */
+      if (s.heatT > (home ? 22 : inside ? 30 : 45)) { s.heatT = 0; p.wanted = Math.max(0, p.wanted - 1); if (!p.wanted) HC.ui.toast('The heat has died down.', 'good'); else HC.ui.toast('They are losing your trail.'); }
     }
   });
   C.summary = () => { const r = S().record; return r.length ? r.length + ' offence(s) on record' + (S().fines ? ' · ' + HC.money(S().fines) + ' in unpaid fines' : '') : 'Clean record'; };
@@ -27,32 +25,30 @@
   C.commit = function (kind, o) {
     o = o || {}; const p = P(), x = o.x == null ? p.x : o.x, y = o.y == null ? p.y : o.y;
     let wit = 0; try { wit = HC.npc && HC.npc.witnesses ? HC.npc.witnesses(x, y, 90).length : 1; } catch (e) { wit = 1; }
-    const seen = o.seen != null ? o.seen : Math.random() < HC.clamp((o.quiet ? 0.05 : 0.25) + wit * 0.2 - HC.player.level('stealth') * 0.03, 0.03, 0.97);
+    const seen = o.seen != null ? o.seen : (HC.police && HC.police.sees && HC.police.sees(x, y)) || Math.random() < HC.clamp((o.quiet ? 0.05 : 0.25) + wit * 0.2 - HC.player.level('stealth') * 0.03, 0.03, 0.97);
     HC.stat('crimes'); HC.bus.emit('crime', { kind, seen, value: o.value || 0 });
     if (seen) { p.wanted = Math.min(5, p.wanted + (o.sev || 1)); S().heatT = 0; S().pending = (S().pending || []).concat([{ kind, value: o.value || 0 }]); HC.ui.toast('Someone saw that. Police are looking for you.', 'bad'); HC.audio && HC.audio.sfx('siren_chirp'); try { HC.npc && HC.npc.scare && HC.npc.scare(x, y, 70, kind); } catch (e) { /* optional */ } }
     else HC.player.addSkill('stealth', 14);
     return seen;
   };
-  function stop() {
-    const p = P(), s = S(), pend = s.pending || [], fine = Math.round(120 * p.wanted + pend.reduce((n, c) => n + c.value * 1.5, 0));
-    HC.audio && HC.audio.sfx('siren_chirp');
-    const arrest = (extra) => {
-      const stars = p.wanted + (extra || 0), total = Math.round(fine * (extra ? 1.5 : 1));
-      for (const c of pend.length ? pend : [{ kind: 'evading', value: 0 }]) s.record.push({ t: HC.time.min, kind: c.kind, type: c.kind, value: c.value });
-      const stolen = p.inv.filter((i) => i.stolen); for (const it of stolen) HC.inv.remove(it.uid);
-      const r = HC.bank.pay(total, { desc: 'Court fine — Port Verity', cat: 'legal' }); let jail = stars >= 3 ? stars * 8 : 0;
-      if (!r.ok) { jail += 12; s.fines += Math.round(total / 2); }
-      p.wanted = 0; s.pending = []; if (p.veh && HC.traffic && HC.traffic.exit) try { HC.traffic.exit(); } catch (e) { /* optional */ }
-      if (jail) { HC.time.skip(jail * 60); p.needs.hygiene = 10; p.needs.fun = 5; p.needs.energy = 60; p.needs.hunger = 40; }
-      const b = world.city.bById.vpd; if (p.inside) world.exit({ street: true, instant: true }); HC.player.teleport(b.door.tx * 16 + 8, b.door.ty * 16 + 10);
-      HC.bus.emit('arrest', { fine: total, jail, stolen: stolen.length });
-      HC.ui.alert('Booked at VPD Central', (r.ok ? 'You paid a <b>' + HC.money(total) + '</b> fine.' : 'You could not pay the fine: ' + HC.money(Math.round(total / 2)) + ' is now owed to the court and you sat it out in a cell.') + (jail ? '<br>Time served: <b>' + jail + ' hours</b>.' : '') + (stolen.length ? '<br>Confiscated: ' + stolen.length + ' stolen item(s).' : '') + '<br><span class="mut sm">It is on your record now. Banks, law firms and security work check records.</span>');
-    };
-    HC.ui.modal({ title: 'Verity Police — stop right there', closable: false, body: h('div', { html: 'An officer has recognised you. Wanted level: <b>' + '★'.repeat(p.wanted) + '</b><br>Expected fine about <b>' + HC.money(fine) + '</b>.' }), buttons: [
-      { label: 'Run for it', cls: 'bad', onClick: () => { const ok = Math.random() < 0.3 + HC.player.level('fitness') * 0.05 - p.wanted * 0.05 && p.needs.energy > 25; p.needs.energy = Math.max(0, p.needs.energy - 25); if (ok) { s.heatT = 0; HC.ui.toast('You lost them in the alleys. For now.', 'good'); HC.player.addSkill('fitness', 10); } else arrest(1); } },
-      { label: 'Surrender', cls: 'pri', onClick: () => arrest(0) }] });
-  }
-  C.policeStop = stop;
+  /* booked: fine, possible cell time, stolen goods confiscated, an entry on the record */
+  C.arrest = function (o) {
+    o = o || {}; const p = P(), s = S(), pend = s.pending || [];
+    if (C._arresting) return; C._arresting = true;
+    const stars = Math.max(1, p.wanted) + (o.resisted ? 1 : 0), fine = Math.round((120 * Math.max(1, p.wanted) + pend.reduce((n, c) => n + c.value * 1.5, 0)) * (o.resisted ? 1.5 : 1));
+    for (const c of pend.length ? pend : [{ kind: 'evading', value: 0 }]) s.record.push({ t: HC.time.min, kind: c.kind, type: c.kind, value: c.value });
+    const stolen = p.inv.filter((i) => i.stolen); for (const it of stolen) HC.inv.remove(it.uid);
+    const r = HC.bank.pay(fine, { desc: 'Court fine — Port Verity', cat: 'legal' }); let jail = stars >= 3 ? stars * 8 : 0;
+    if (!r.ok) { jail += 12; s.fines += Math.round(fine / 2); }
+    p.wanted = 0; s.pending = []; s.heatT = 0; if (p.veh && HC.traffic && HC.traffic.exit) try { HC.traffic.exit(true); } catch (e) { p.veh = null; }
+    HC.game.focus = null; HC.player.frozen = false; HC.player.pose = null;
+    if (jail) { HC.time.skip(jail * 60); p.needs.hygiene = 10; p.needs.fun = 5; p.needs.energy = 60; p.needs.hunger = 40; }
+    const b = world.city.bById.vpd; if (p.inside) world.exit({ street: true, instant: true }); HC.player.teleport(b.door.tx * 16 + 8, b.door.ty * 16 + 10);
+    HC.bus.emit('arrest', { fine, jail, stolen: stolen.length });
+    C._arresting = false;
+    HC.ui.alert('Booked at VPD Central', (r.ok ? 'You paid a <b>' + HC.money(fine) + '</b> fine.' : 'You could not pay the fine: ' + HC.money(Math.round(fine / 2)) + ' is now owed to the court and you sat it out in a cell.') + (jail ? '<br>Time served: <b>' + jail + ' hours</b>.' : '') + (stolen.length ? '<br>Confiscated: ' + stolen.length + ' stolen item(s).' : '') + '<br><span class="mut sm">It is on your record now. Banks, law firms and security work check records.</span>');
+  };
+  C.policeStop = () => C.arrest();
 
   /* shoplifting: called by the shop UI when leaving with unpaid goods, or pocketing an item */
   C.shoplift = function (o) {

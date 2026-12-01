@@ -16,6 +16,8 @@ checked in a real browser (`node tools/play.js out.png "<js>"` loads `index.html
   (`js/sim/realestate.js`).
 - Crime: shoplifting, pickpocketing, car theft, fencing, punches, wanted level, police stops, fines, jail,
   record (`js/sim/crime.js`).
+- Police on the street: beat officers, cruisers that answer by star level, pursuit, searching the last
+  known position, arrest by hand, heat that only fades out of sight (`js/sim/police.js`).
 - Combat: draw/holster, mouse aim, hitscan fire, melee weapons, magazines and reserve ammo, body armour,
   bystander panic, guards and police who return fire (`js/sim/combat.js`).
 - Finance: economy, four banks, cards, loans, credit score, stock market, Bank / Tradewise / Ledger apps.
@@ -40,14 +42,13 @@ Also built and integrated (each verified in the running game by its builder, the
 
 - `node tools/e2e_life.js` — bank account, job shift, wages, groceries, eating, stocks, renting, driving,
   arrest, save/reload. Prints a JSON report and any console errors.
+- `node tools/e2e_police.js` — patrols, arrest on foot, cruiser response, losing the heat by hiding.
 - `node tools/check_reach.js` — every interaction point in every interior is reachable from its door.
 - `node tools/e2e_walk.js out.png` and `node tools/e2e_build.js out.png` — real keyboard/mouse input.
 
 ## Not built
 
-- Burglary, store robbery, heists, crews, contraband trading, street racing. Police are abstract stops at
-  one or two stars; from three stars armed officers arrive on foot (`js/sim/combat.js`), but there are no
-  patrols or pursuit by car.
+- Burglary, store robbery, heists, crews, contraband trading, street racing.
 - Rental income from owned property, tenants, property managers; staged viewings; displaying collectibles
   on furniture; wall paint and flooring.
 - Balance has had no human play-testing: wages, prices, minigame scoring, in-world job task pacing, casino
