@@ -12,6 +12,41 @@
   loadPrefs(); applyPrefs();
   HC.bus.on('boot', applyPrefs);
 
+  /* ---------- save files ----------
+     Export writes the save as a .json file; import reads one back. On a hosted page the browser download is
+     handed to the host's `downloads` capability; standalone it is an ordinary blob download. */
+  let dlCap = null;
+  try { if (window.claude && window.claude.use) window.claude.use('downloads').then((d) => { dlCap = d; }, () => {}); } catch (e) { /* standalone */ }
+  function rawSave() {
+    if (HC.state && HC.game.started && !ui.titleActive) return HC.game.exportSave();
+    try { return localStorage.getItem('hypercity.save.v1') || ''; } catch (e) { return ''; }
+  }
+  ui.saveToFile = function () {
+    const raw = rawSave(); if (!raw) { ui.toast('No saved game yet', 'bad'); return; }
+    let name = 'save', day = 0; try { const o = JSON.parse(raw); name = String(o.player.name || 'save').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'save'; day = Math.floor(o.time.min / 1440) + 1; } catch (e) { /* keep defaults */ }
+    const filename = 'hypercity-' + name + '-day' + day + '.json';
+    if (dlCap && dlCap.save) {
+      dlCap.save({ filename, data: raw }).then(() => ui.toast('Saved ' + filename, 'good'), (err) => { const c = err && err.code; ui.toast(c === 'declined' ? 'Save cancelled' : c === 'rate_limited' ? 'One moment, then try again' : 'This view cannot save files. Use Copy as text instead.', c === 'declined' ? undefined : 'bad'); });
+      return;
+    }
+    try {
+      const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' })), a = h('a', { href: url, download: filename });
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); ui.toast('Saved ' + filename, 'good');
+    } catch (e) { ui.toast('Could not write a file here. Use Copy as text instead.', 'bad'); }
+  };
+  ui.importSave = function (raw) {
+    let ok = false;
+    try { const o = JSON.parse(String(raw).trim()); ok = !!(o && o.player && o.time); if (ok) { if (ui.titleEnd) ui.titleEnd(); ok = HC.game.load(o); } } catch (e) { ok = false; }
+    if (ok) { while (ui.closeTop()) { /* close all */ } HC.hud && HC.hud.setVisible(true); ui.toast('Save loaded', 'good'); HC.game.save(true); }
+    else ui.toast('That does not look like a Hypercity save', 'bad');
+    return ok;
+  };
+  ui.loadFromFile = function () {
+    const inp = h('input', { type: 'file', accept: '.json,application/json,text/plain', style: { display: 'none' } });
+    inp.addEventListener('change', () => { const f = inp.files && inp.files[0]; inp.remove(); if (!f) return; if (f.size > 8 * 1024 * 1024) { ui.toast('That file is too large to be a save', 'bad'); return; } const r = new FileReader(); r.onload = () => ui.importSave(r.result); r.onerror = () => ui.toast('Could not read that file', 'bad'); r.readAsText(f); });
+    document.body.appendChild(inp); inp.click();
+  };
+
   /* ---------- unstuck: indoors -> back to the entrance; outdoors -> the nearest free bit of pavement ---------- */
   ui.unstuck = function () {
     const sp = HC.state.player, W = HC.world, P = HC.player; let map = W.cur;
@@ -60,7 +95,7 @@
     const seg = h('div.seg');
     const drawSeg = () => { seg.textContent = ''; [[-1, 'Wide'], [0, 'Default'], [1, 'Close']].forEach(([v, l]) => seg.appendChild(h('button' + (S.zoom === v ? '.on' : ''), { onclick: () => { S.zoom = v; applyPrefs(); savePrefs(); drawSeg(); } }, l))); };
     drawSeg();
-    const ta = h('textarea.inp', { id: 'set-save-io', placeholder: 'Exported save data appears here. To import, paste a save and press Import.', spellcheck: false });
+    const ta = h('textarea.inp', { id: 'set-save-io', placeholder: 'Or use text: Copy as text puts the save here; paste one and press Import text.', spellcheck: false });
     const delBtn = h('button.btn.sm.ghost', { onclick: () => { if (delBtn._arm) { HC.game.wipe(); ui.toast('Saved game deleted', 'bad'); delBtn._arm = false; delBtn.textContent = 'Delete save'; delBtn.classList.remove('bad'); } else { delBtn._arm = true; delBtn.textContent = 'Press again to delete'; delBtn.classList.add('bad'); setTimeout(() => { delBtn._arm = false; delBtn.textContent = 'Delete save'; delBtn.classList.remove('bad'); }, 4000); } } }, 'Delete save');
     return ui.modal({
       title: 'Settings', pause: true,
@@ -72,8 +107,10 @@
         h('div.sep'),
         h('div.cap', 'Save data'), ta,
         h('div.row.wrap', [
-          h('button.btn.sm', { onclick: () => { if (!HC.state || ui.titleActive) { const raw = (() => { try { return localStorage.getItem('hypercity.save.v1') || ''; } catch (e) { return ''; } })(); ta.value = raw; if (!raw) ui.toast('No saved game yet', 'bad'); } else ta.value = HC.game.exportSave(); ta.focus(); ta.select(); } }, 'Export'),
-          h('button.btn.sm', { onclick: () => { const raw = ta.value.trim(); if (!raw) { ui.toast('Paste a save first', 'bad'); return; } let ok = false; try { const o = JSON.parse(raw); ok = !!(o && o.player && o.time); if (ok) { if (ui.titleEnd) ui.titleEnd(); ok = HC.game.load(o); } } catch (e) { ok = false; } if (ok) { while (ui.closeTop()) { /* close all */ } HC.hud && HC.hud.setVisible(true); ui.toast('Save imported', 'good'); HC.game.save(true); } else ui.toast('That does not look like a Hypercity save', 'bad'); } }, 'Import'),
+          h('button.btn.sm.pri', { onclick: () => ui.saveToFile() }, 'Save to file'),
+          h('button.btn.sm', { onclick: () => ui.loadFromFile() }, 'Load from file'),
+          h('button.btn.sm', { onclick: () => { if (!HC.state || ui.titleActive) { const raw = (() => { try { return localStorage.getItem('hypercity.save.v1') || ''; } catch (e) { return ''; } })(); ta.value = raw; if (!raw) ui.toast('No saved game yet', 'bad'); } else ta.value = HC.game.exportSave(); ta.focus(); ta.select(); } }, 'Copy as text'),
+          h('button.btn.sm', { onclick: () => { const raw = ta.value.trim(); if (!raw) { ui.toast('Paste a save first', 'bad'); return; } let ok = false; try { const o = JSON.parse(raw); ok = !!(o && o.player && o.time); if (ok) { if (ui.titleEnd) ui.titleEnd(); ok = HC.game.load(o); } } catch (e) { ok = false; } if (ok) { while (ui.closeTop()) { /* close all */ } HC.hud && HC.hud.setVisible(true); ui.toast('Save imported', 'good'); HC.game.save(true); } else ui.toast('That does not look like a Hypercity save', 'bad'); } }, 'Import text'),
           delBtn
         ])
       ],
