@@ -221,7 +221,7 @@
   HC.bus.on('day', (d) => { if (HC.game.started && hud.visible && !ui.titleActive) hud.banner(HC.time.DAYS_LONG[d % 7], HC.time.SEASONS[Math.floor(d / 28) % 4] + ' ' + ((d % 28) + 1) + ' · Year ' + (1 + Math.floor(d / 112))); });
   HC.bus.on('key', (k) => {
     if (!HC.game.started || ui.titleActive) return;
-    if (k === 'esc') { if (ui.closeTop()) return; if (ui.topModal()) return; if (HC.phone.isOpen) { HC.phone.hide(); return; } ui.pause && ui.pause(); return; }
+    if (k === 'esc') { if (ui.closeTop()) return; if (ui.topModal()) return; if (HC.phone.isOpen) { HC.phone.hide(); return; } if (HC.realestate && HC.realestate.build && (HC.realestate.build.on || performance.now() - (HC.realestate.build.endedAt || 0) < 250)) return;   /* Esc cancels a piece / leaves decorating */ ui.pause && ui.pause(); return; }
     if (HC.minigames && HC.minigames.active) return;
     const top = ui.topModal();
     if (k === 'phone') { if (!top) HC.phone.toggle(); }

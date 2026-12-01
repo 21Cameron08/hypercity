@@ -12,7 +12,10 @@ checked in a real browser (`node tools/play.js out.png "<js>"` loads `index.html
 - Interiors: every door leads to a templated interior (`js/world/interiors.js`); shops, restaurants, bank,
   casino, club, offices, lobbies with lifts, homes.
 - Player, needs, inventory, interaction targeting (`js/sim/player.js`, `inventory.js`).
-- Housing: motel start, renting, buying with a mortgage, sleeping, furniture placement with B
+- Housing: motel start; renting with landlord starter furniture; buying with a mortgage; staged show-home
+  viewings; letting out owned property (tenants, weekly rent, repairs, optional manager); build mode with
+  place / move / rotate / store, wall paint and flooring; collectibles on display furniture; home score;
+  per-furniture actions (fridge storage, cooking, safe, instruments, games, baths); sleeping
   (`js/sim/realestate.js`).
 - Crime: shoplifting, pickpocketing, car theft, fencing, punches, wanted level, police stops, fines, jail,
   record (`js/sim/crime.js`).
@@ -49,8 +52,6 @@ Also built and integrated (each verified in the running game by its builder, the
 ## Not built
 
 - Burglary, store robbery, heists, crews, contraband trading, street racing.
-- Rental income from owned property, tenants, property managers; staged viewings; displaying collectibles
-  on furniture; wall paint and flooring.
 - Balance has had no human play-testing: wages, prices, minigame scoring, in-world job task pacing, casino
   NPC play and business valuations are first guesses.
 - Known rough edges: a stolen parked car reappears in its spot after a reload; vehicle licences are not

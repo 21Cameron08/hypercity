@@ -593,7 +593,7 @@
   world.SHELLS = SHELLS;
   world.homeShell = function (layout, name, o) {
     const s = SHELLS[layout] || SHELLS.studio; o = o || {};
-    const I = new Interior(s.w, s.h, { floor: s.floor, floorC: s.floorC, wall: s.wall || 'paint', wallC: o.wallC || s.wallC, trim: s.trim, windows: s.windows || 0, dado: s.dado, floor2: 'tile', floor2C: '#d8dde0' });
+    const I = new Interior(s.w, s.h, { floor: o.floor || s.floor, floorC: o.floorC || s.floorC, wall: o.wall || s.wall || 'paint', wallC: o.wallC || s.wallC, trim: o.trim || s.trim, windows: s.windows || 0, dado: s.dado, floor2: 'tile', floor2C: '#d8dde0' });
     I.door(Math.max(2, (s.w >> 1) - 1));
     const tier = { motel: 1, studio: 1, share: 1, '1br': 2, '2br': 3, loft: 3, lux: 4, penthouse: 5, townhouse: 3, house: 3, mansion: 5 }[layout] || 2;
     if (s.bath) { const [bx, by, bw, bh] = s.bath; I.vwall(bx - 1, by, by + bh - 1, [[by + bh - 1, 1]]); I.hwall(by + bh + 1, bx - 1, bx + bw, []); I.floor(bx, by, bw + 1, bh, IT.FLOOR2); I.put('toilet', bx, by, { tier }, { fixed: true }); I.put(tier >= 4 ? 'bathtub' : 'shower', bx + 1, by, { tier }, { fixed: true, func: 'wash' }); I.put('sink', bx + (tier >= 4 ? 1 : 1), by + bh - 1 > by + 1 ? by + 2 : by + 1, { tier }, { fixed: true }); I.m.bath = { x: (bx + 1) * T + 8, y: (by + 1) * T + 12 }; }
