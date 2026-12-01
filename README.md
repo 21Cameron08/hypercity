@@ -18,7 +18,9 @@ drawn in code; there are no image or audio files.
 | I | Belongings and wardrobe |
 | M | City map |
 | B | Decorate (in a home you rent or own) |
-| Space | Throw a punch |
+| Q | Draw or holster your weapon |
+| Left mouse / Space | Fire or swing (Space throws a punch when unarmed) |
+| R | Reload |
 | H / R | Horn / radio (driving) |
 | Esc | Close or pause |
 

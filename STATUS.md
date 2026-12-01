@@ -14,8 +14,10 @@ checked in a real browser (`node tools/play.js out.png "<js>"` loads `index.html
 - Player, needs, inventory, interaction targeting (`js/sim/player.js`, `inventory.js`).
 - Housing: motel start, renting, buying with a mortgage, sleeping, furniture placement with B
   (`js/sim/realestate.js`).
-- Crime first pass: shoplifting, pickpocketing, car theft, fencing, punches, wanted level, police stops,
-  fines, jail, record (`js/sim/crime.js`). No firearms combat yet.
+- Crime: shoplifting, pickpocketing, car theft, fencing, punches, wanted level, police stops, fines, jail,
+  record (`js/sim/crime.js`).
+- Combat: draw/holster, mouse aim, hitscan fire, melee weapons, magazines and reserve ammo, body armour,
+  bystander panic, guards and police who return fire (`js/sim/combat.js`).
 - Finance: economy, four banks, cards, loans, credit score, stock market, Bank / Tradewise / Ledger apps.
 - HUD, inventory screen, pause/settings, map, title + character creator; phone apps for maps, messages,
   contacts, news, weather, calendar, social, settings, housing.
@@ -43,8 +45,9 @@ Also built and integrated (each verified in the running game by its builder, the
 
 ## Not built
 
-- Weapons/firearms combat (weapons can be bought; only punching works), burglary, store robbery, heists,
-  crews, contraband trading, street racing. Police are abstract stops, not officers on the street.
+- Burglary, store robbery, heists, crews, contraband trading, street racing. Police are abstract stops at
+  one or two stars; from three stars armed officers arrive on foot (`js/sim/combat.js`), but there are no
+  patrols or pursuit by car.
 - Rental income from owned property, tenants, property managers; staged viewings; displaying collectibles
   on furniture; wall paint and flooring.
 - Balance has had no human play-testing: wages, prices, minigame scoring, in-world job task pacing, casino

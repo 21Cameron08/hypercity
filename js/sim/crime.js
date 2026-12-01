@@ -16,6 +16,7 @@
       const inside = !!p.inside, home = HC.realestate && HC.realestate.atHome();
       if (s.heatT > (home ? 45 : 100)) { s.heatT = 0; p.wanted = Math.max(0, p.wanted - 1); if (!p.wanted) HC.ui.toast('The heat has died down.', 'good'); return; }
       /* a patrol finds you: likelier outdoors, with more stars */
+      if (p.wanted >= 3 || (HC.combat && HC.combat.isDrawn())) return;   /* at three stars armed officers come in person (combat.js) */
       if (!HC.ui.blocking() && Math.random() < (inside ? 0.004 : 0.016) * p.wanted) stop();
     }
   });
@@ -96,8 +97,10 @@
   /* the fence in Kessler's back room, the chop shop behind the salvage yard */
   HC.act.back = function (s) {
     if (s.back === 'fence') {
-      const hot = P().inv.filter((i) => i.stolen); if (!hot.length) return HC.ui.toast('"Come back when you have something that needs a new home."');
-      return HC.ui.choose('The back room', hot.map((it) => { const pr = HC.inv.product(it.id), v = Math.max(1, Math.round((HC.catalog.value ? HC.catalog.value(it.id, it.cond) : pr.price * 0.4) * 0.45)); return { label: pr.name, sub: 'No questions asked', right: HC.money(v * it.q), onPick: () => { HC.inv.remove(it.uid); HC.bank.earn(v * it.q, { desc: 'Cash from Kessler', cat: 'crime', to: 'cash' }); HC.ui.toast('+' + HC.money(v * it.q) + ' cash', 'money'); } }; }), { sub: 'Kessler buys what the front counter cannot.' });
+      const hot = P().inv.filter((i) => i.stolen);
+      const under = () => (HC.act.stall ? HC.act.stall({ t: 'stall', shop: 'blackmarket', key: 'blk_kessler', b: 'kessler', label: 'Under the counter' }) : HC.ui.toast('"Nothing in today."'));
+      if (!hot.length) return HC.ui.choose('The back room', [{ label: 'See what is under the counter', sub: 'Unlicensed hardware and things without receipts', onPick: under }], { sub: '"Come back when you have something that needs a new home."' });
+      return HC.ui.choose('The back room', [{ label: 'See what is under the counter', sub: 'Unlicensed hardware and things without receipts', onPick: under }].concat( hot.map((it) => { const pr = HC.inv.product(it.id), v = Math.max(1, Math.round((HC.catalog.value ? HC.catalog.value(it.id, it.cond) : pr.price * 0.4) * 0.45)); return { label: pr.name, sub: 'No questions asked', right: HC.money(v * it.q), onPick: () => { HC.inv.remove(it.uid); HC.bank.earn(v * it.q, { desc: 'Cash from Kessler', cat: 'crime', to: 'cash' }); HC.ui.toast('+' + HC.money(v * it.q) + ' cash', 'money'); } }; })), { sub: 'Kessler buys what the front counter cannot.' });
     }
     if (s.back === 'chopshop') { const v = HC.traffic && HC.traffic.playerLast && HC.traffic.playerLast(); return HC.ui.toast(v && v.stolen ? 'Drive it round the back and talk to the scrap counter.' : '"We strip cars here. Bring one that is not yours."'); }
     HC.ui.toast('The door stays shut. Whoever is behind it does not know you yet.');
@@ -114,7 +117,7 @@
   };
   /* throwing a punch (Space) */
   HC.bus.on('key', (k) => {
-    if (k !== 'attack' || !HC.game.started || HC.ui.blocking() || P().veh || HC.player.busy) return;
+    if (k !== 'attack' || !HC.game.started || HC.ui.blocking() || P().veh || HC.player.busy || (HC.combat && HC.combat.isDrawn())) return;
     const p = P(); HC.player.pose = { k: 'punch', f: 1 }; HC.player.busy = 0.3; setTimeout(() => { HC.player.pose = null; }, 260); HC.audio && HC.audio.sfx('swing');
     if (!HC.npc || !HC.npc.nearest) return; let a = null; try { a = HC.npc.nearest(p.x + [0, -12, 12, 0][p.dir], p.y + [10, 0, 0, -12][p.dir], 16); } catch (e) { return; }
     if (!a) return; HC.audio && HC.audio.sfx('punch'); HC.npc.hurt(a, 12 + HC.player.level('fitness') * 3, 'player'); HC.render.shake = 3; C.commit('assault', { sev: 2, x: a.x, y: a.y });
