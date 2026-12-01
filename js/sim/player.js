@@ -59,7 +59,7 @@
   function warn(k, msg) { if (HC.time.skipping) return; const m = HC.time.min; if (!warnT[k] || m - warnT[k] > 180) { warnT[k] = m; HC.ui.toast(msg, 'bad'); } }
   function needsTick(mins) {
     const sp = HC.state.player, n = sp.needs, asleep = P.sleeping;
-    n.hunger = Math.max(0, n.hunger - 0.055 * mins * (asleep ? 0.5 : 1));
+    n.hunger = Math.max(0, n.hunger - 0.046 * mins * (asleep ? 0.5 : 1));
     if (!asleep) n.energy = Math.max(0, n.energy - 0.05 * mins * (P.running ? 1.8 : 1));
     n.hygiene = Math.max(0, n.hygiene - 0.035 * mins);
     n.fun = Math.max(0, n.fun - 0.028 * mins);
