@@ -164,19 +164,19 @@
   HC.bus.on('doorClosed', (def) => {
     if (!def || P().veh || !(def.shop || def.kind === 'shop' || def.kind === 'food')) return;
     const hs = S().heist; if (hs && HEIST[hs.id].b === def.id) return;
-    const pick = HC.inv.hasTag('lockpick'), bar = HC.inv.hasTag('crowbar'); if (!pick && !bar) return;
+    const pick = HC.inv.hasTag('lockpick'), bar = HC.inv.hasTag('crowbar') || HC.inv.hasTag('cutters'); if (!pick && !bar) return;
     const tier = HC.clamp(def.tier || 2, 1, 5);
     HC.ui.choose(def.name + ' is dark', [
       { label: 'Pick the lock', sub: pick ? 'Quiet if your hands are steady' : 'You need a pick set', disabled: !pick, onPick: () => HC.minigames.start('lockpick', { level: tier, secs: 34 - tier * 2, title: 'Front door — ' + def.name }, (r) => {
         const st = r.stats || {}; if (st.opened || r.score >= 0.55) breakIn(def, (st.noise || 0) > 0.6 ? 0.6 : 1);
         else { toast(st.broken ? 'The pick snaps in the lock.' : 'The lock holds.', 'bad'); HC.crime.commit('attempted burglary', { quiet: true, sev: 1 }); }
       }) },
-      { label: 'Force it with the crowbar', sub: 'Fast and loud. The alarm will not wait long', disabled: !bar, onPick: () => { sfx('crash'); HC.render.shake = 4; breakIn(def, 0.45); } },
+      { label: HC.inv.hasTag('crowbar') ? 'Force it with the crowbar' : 'Cut the shutter lock', sub: 'Fast and loud. The alarm will not wait long', disabled: !bar, onPick: () => { sfx('crash'); HC.render.shake = 4; breakIn(def, 0.45); } },
       { label: 'Walk away', onPick: () => {} }
     ], { sub: 'Nobody inside. The alarm box by the door has a small red light.' });
   });
   function breakIn(def, mul) {
-    const tier = HC.clamp(def.tier || 2, 1, 5), secs = Math.max(14, (78 - tier * 9 + HC.player.level('stealth') * 4) * mul);
+    const tier = HC.clamp(def.tier || 2, 1, 5), secs = Math.max(14, (78 - tier * 9 + HC.player.level('stealth') * 4) * mul * (HC.items && HC.items.cased(def.id) ? 1.3 : 1));
     HC.crime.commit('breaking and entering', { quiet: mul >= 1, sev: 1 });
     U.burg = { b: def.id, name: def.name, tier, end: now() + secs * 1000 + 700, tripped: false, value: 0 };
     world.enter(def.id); toast('You are in. The silent alarm gives you about ' + Math.round(secs) + ' seconds.', 'good');

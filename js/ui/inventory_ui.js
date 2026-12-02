@@ -88,6 +88,7 @@
       if (pr.armor) stats.push(['armour ' + pr.armor.def, '']);
       if (pr.use && pr.use.skill) stats.push(['teaches ' + pr.use.skill, 'cy']);
       if (pr.cook) stats.push(['needs ' + pr.cook.needs, '']);
+      { const nfo = HC.items && HC.items.info(pr); if (nfo) stats.push([nfo, 'cy']); }
       if (pr.prestige >= 20) stats.push(['style ' + pr.prestige, 'acc']);
       if (pr.quality) stats.push(['quality ' + pr.quality, '']);
       if (it.cond < 100) stats.push(['condition ' + Math.round(it.cond) + '%', it.cond < 40 ? 'bad' : '']);
@@ -98,7 +99,7 @@
       if (inStore) { if (!pr.furn) B('Take', 'pri', () => move(it, false), HC.inv.free() <= 0 && !pr.stack); }
       else {
         if (pr.eat) B(pr.cat === 'drink' ? 'Drink' : 'Eat', 'pri', () => act(it, 'use'));
-        else if (pr.use) B(pr.use.skill ? 'Study' : 'Use', 'pri', () => act(it, 'use'));
+        else { const vb = pr.use && pr.use.skill ? 'Study' : HC.items ? HC.items.verb(pr) : pr.use ? 'Use' : null; if (vb) B(vb, 'pri', () => act(it, 'use')); }
         if (slot) B(worn ? (slot === 'weapon' ? 'Holster' : 'Take off') : slot === 'weapon' ? 'Equip' : 'Wear', pr.eat || pr.use ? '' : 'pri', () => act(it, 'use'));
         if (atHome()) B('To storage', '', () => move(it, true));
         B(dropArm === it.uid ? 'Really drop?' : 'Drop', dropArm === it.uid ? 'bad' : 'ghost', () => { if (dropArm === it.uid) { HC.inv.remove(it.uid, 1); dropArm = null; ui.toast('Dropped ' + pr.name); } else { dropArm = it.uid; render(); } });
@@ -113,7 +114,7 @@
       return detEl;
     }
     function act(it, what) {
-      const r = HC.inv.use(it.uid); if (r) ui.toast(r); else if (what === 'use') ui.toast('Nothing to do with that here.');
+      const r = HC.inv.use(it.uid); if (r === true) { /* handled, it opened its own window */ } else if (r) ui.toast(r); else if (what === 'use') ui.toast('Nothing to do with that here.');
       if (!ctl.closed) render();
     }
     function move(it, toStore) {

@@ -173,6 +173,7 @@
     bball_bounce(e, t) { e.tone({ t, f: 150, f2: 70, dur: 0.07, vol: 0.5 }); e.noise({ t, color: 'pink', dur: 0.035, vol: 0.35, filt: { f: 900 } }); },
     bball_rim(e, t) { e.tone({ t, type: 'square', f: 410, f2: 380, dur: 0.09, vol: 0.12 }); e.bell(t, 733, 0.25, 0.1); e.noise({ t, dur: 0.02, vol: 0.2, filt: { type: 'highpass', f: 2500 } }); },
     bball_board(e, t) { e.tone({ t, f: 210, f2: 120, dur: 0.08, vol: 0.4 }); e.noise({ t, color: 'brown', dur: 0.06, vol: 0.5, filt: { f: 600 } }); },
+    spray(e, t) { e.noise({ t, dur: 0.42, a: 0.02, vol: 0.22, filt: { type: 'highpass', f: 4200, q: 0.6 } }); },
     bball_net(e, t) { e.noise({ t, dur: 0.16, a: 0.01, vol: 0.32, filt: { type: 'bandpass', f: 3200, f2: 1400, q: 0.9 } }); },
     punch(e, t) { e.noise({ t, color: 'pink', dur: 0.09, vol: 0.9, filt: { f: 520 } }); e.tone({ t, f: 160, f2: 55, dur: 0.11, vol: 0.5 }); },
     swing(e, t) { e.noise({ t, color: 'pink', dur: 0.16, a: 0.05, vol: 0.65, filt: { type: 'bandpass', f: 700, f2: 2600, q: 1.6 } }); },

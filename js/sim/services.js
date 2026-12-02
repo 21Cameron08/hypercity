@@ -279,7 +279,7 @@
     const dn = world.city.districtAt(p.x, p.y), crime = (HC.data.districts[dn] || {}).crime || 0.2, hrs = 4 + Math.floor(Math.random() * 4);
     let b = null, bd = 1e9; for (const s of world.city.spots) if (s.t === 'bench') { const d = Math.hypot(s.x - p.x, s.y - p.y); if (d < bd) { bd = d; b = s; } }
     if (b && bd < 900) PL.teleport(b.x, b.y + 6);
-    let lost = 0; if (Math.random() < crime * 0.9 && p.cash > 5) { lost = Math.min(300, Math.round(p.cash * (0.1 + Math.random() * 0.3))); HC.bank.debit('cash', lost, 'Pockets emptied while you slept', 'other'); }
+    let lost = 0; if (Math.random() < crime * 0.9 && p.cash > 5) { lost = Math.min(300, Math.round(p.cash * (0.1 + Math.random() * 0.3)) * (HC.items ? HC.items.walletMul() : 1)); lost = Math.round(lost); HC.bank.debit('cash', lost, 'Pockets emptied while you slept', 'other'); }
     SV.activity({ kind: 'passout', title: 'You passed out', sub: HC.data.districts[dn].name, mins: hrs * 60, sleep: true, effects: { energy: 45, hygiene: -20, stress: 15, health: -4 }, scene: 'sleep', text: 'You come to on a bench with a stiff neck and no memory of sitting down.' + (lost ? ' Your pockets are ' + $(lost) + ' lighter.' : ''), onDone: () => { lock = false; } }) || (lock = false);
   });
 
@@ -412,7 +412,7 @@
   SV.sleepRough = function () {
     const p = P(), hr = HC.time.hour, until = hr >= 20 ? 24 - hr + 6 : hr < 6 ? 6 - hr : 3, mins = Math.max(180, Math.round(until * 60));
     const dn = world.cur.outdoor ? world.city.districtAt(p.x, p.y) : 'oldtown', crime = (HC.data.districts[dn] || {}).crime || 0.2, wet = HC.env && (HC.env.rain > 0.2 || HC.env.snow > 0.2);
-    let lost = 0; if (Math.random() < crime * 0.6 && p.cash > 5) { lost = Math.min(200, Math.round(p.cash * (0.08 + Math.random() * 0.25))); HC.bank.debit('cash', lost, 'Robbed while sleeping rough', 'other'); }
+    let lost = 0; if (Math.random() < crime * 0.6 && p.cash > 5) { lost = Math.min(200, Math.round(p.cash * (0.08 + Math.random() * 0.25)) * (HC.items ? HC.items.walletMul() : 1)); lost = Math.round(lost); HC.bank.debit('cash', lost, 'Robbed while sleeping rough', 'other'); }
     PL.pose = { k: 'sleep', f: 0 }; HC.stat('roughNights');
     return SV.activity({ kind: 'sleeprough', title: 'A night outside', sub: HC.data.districts[dn].name, mins, sleep: true, effects: { energy: Math.min(55, mins / 9), hygiene: -25, stress: 12, health: wet ? -9 : -3, fun: -8 }, scene: 'sleep', text: (wet ? 'It rained on you for most of it. ' : 'You slept in pieces. ') + (lost ? 'Somebody went through your pockets: ' + $(lost) + ' gone.' : 'Nobody bothered you, which is its own kind of lonely.'), notes: ['A room at the Starlite is ' + $(price(45)) + ' a night.'], onDone: () => { PL.pose = null; } });
   };

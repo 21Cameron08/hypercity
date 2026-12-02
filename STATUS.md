@@ -29,6 +29,15 @@ checked in a real browser (`node tools/play.js out.png "<js>"` loads `index.html
 - Streetball at the Strand Park half court, played in the world: dribbling, a timed jump shot, a ball with
   gravity, rim, backboard and net, a seven-spot shoot-around and first-to-five against five locals for cash bets
   (`js/sim/streetball.js`; new `dribble`, `dribidle`, `shoot`, `guard` poses in `js/art/chars.js`).
+- Item functions (`js/sim/items.js`, wraps `HC.inv.use`; nothing was removed from the catalog): reusable
+  earbuds/handheld; records, console games and bath bombs that need the furniture at home; novels, paper,
+  atlas waypoints; openable card packs and blind boxes; laptops/tablets that open the computer menu anywhere;
+  cameras that post to Loop; fuel can, repair kits, duct tape and toolkit repairs on your own car; police
+  scanner map blips; flashlight; binoculars that case a shop (+30% alarm window); spray-paint tags that stay
+  on walls and pavement; perfume charm; sleep aid; burner-phone decoy call. Passive: slim jim / relay box /
+  pick sets ease the minigames, duffel +10 pockets, umbrella and rain gear against rain, winter clothes
+  against cold, wallet against sleep theft, ski mask against witnesses, stun weapons, bolt cutters on shop
+  doors. The Belongings screen shows a note and a named button for each.
 - Combat: draw/holster, mouse aim, hitscan fire, melee weapons, magazines and reserve ammo, body armour,
   bystander panic, guards and police who return fire (`js/sim/combat.js`).
 - Finance: economy, four banks, cards, loans, credit score, stock market, Bank / Tradewise / Ledger apps.
@@ -55,6 +64,7 @@ Also built and integrated (each verified in the running game by its builder, the
   arrest, save/reload. Prints a JSON report and any console errors.
 - `node tools/e2e_under.js` — every underworld flow, with minigames stubbed to a fixed good result.
 - `node tools/e2e_ball.js` — a full shoot-around and a match, driven by real key presses.
+- `node tools/e2e_items.js [shotDir]` — every item function through the same call the Belongings screen makes.
 - `node tools/e2e_police.js` — patrols, arrest on foot, cruiser response, losing the heat by hiding.
 - `node tools/check_reach.js` — every interaction point in every interior is reachable from its door.
 - `node tools/e2e_walk.js out.png` and `node tools/e2e_build.js out.png` — real keyboard/mouse input.
@@ -65,6 +75,10 @@ Also built and integrated (each verified in the running game by its builder, the
   racers as cars on the road (they are timed, not driven).
 - Underworld numbers (takes, alarm timers, rival pace, contraband margins) are first guesses and the race
   and van runs have only been driven by script.
+- Items still without a function: fishing rod (waits for the pier fishing game), jumper cables, padlock,
+  bike lock, work gloves, smart watches, phone cases/charger/power bank, Vex controllers, smart home hub and
+  bulbs, belts, cufflinks, hi-vis vests. Phone and laptop tiers (1–3) are not read; all open the same menu.
+- Rain and cold are new mild penalties (stress/energy per minute outdoors on foot) and are untuned.
 - Balance has had no human play-testing: wages, prices, minigame scoring, in-world job task pacing, casino
   NPC play and business valuations are first guesses.
 - Known rough edges: a stolen parked car reappears in its spot after a reload; vehicle licences are not

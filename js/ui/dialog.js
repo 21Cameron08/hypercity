@@ -45,7 +45,7 @@
     const rel = N.rel(res.id), pr = HC.player.prestige(), n = P().needs;
     let p = base + charisma() * 0.045 + rel.aff / 320;
     if (res.traits.includes('status') || res.traits.includes('flashy')) p += (pr - 35) / 260;
-    if (n.hygiene < 20) p -= 0.18; if (res.traits.includes('cynic')) p -= 0.08; if (res.traits.includes('softhearted')) p += 0.08;
+    if (n.hygiene < 20) p -= 0.18; if (HC.items) { p += HC.items.charm() * 0.05; if (HC.items.masked()) p -= 0.25; } if (res.traits.includes('cynic')) p -= 0.08; if (res.traits.includes('softhearted')) p += 0.08;
     return HC.clamp(p, 0.08, 0.95);
   }
   const TAGMAP = { food: ['food'], grocery: ['food', 'home'], drink: ['drinks'], book: ['books', 'quiet'], jewelry: ['jewelry', 'luxury'], watch: ['watch'], shoes: ['sneakers', 'clothing'], clothing: ['clothing'], accessory: ['clothing'], electronics: ['tech'], decor: ['art', 'home'], furniture: ['home'], appliance: ['home', 'tech'], tool: ['tools'], health: ['fitness'], collectible: ['games', 'art'], gift: [], weapon: [], contraband: ['nightlife'] };
