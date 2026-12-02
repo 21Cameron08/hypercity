@@ -77,6 +77,7 @@
     } else if (path === 'blotter') {
       body.appendChild(el('h2', 'Police blotter')); const b = blot();
       if (b.length) for (const t of b) body.appendChild(el('p.lg-blot', t)); else body.appendChild(el('p', 'A quiet week. The desk sergeant reports one missing bicycle, since found.'));
+      body.appendChild(el('p.lg-blot', 'Detectives say they are monitoring an anonymous message board that regulars call the Undertow. Its address, undertow.pv, is not listed on Beacon, and the Bureau would prefer that it stayed that way.'));
     } else {
       if (!news.length) body.appendChild(el('div.lg-lead', [el('h1', 'Slow News Day Declared'), el('p', 'Nothing has happened in Port Verity yet today. Editors urge residents to do something.')]));
       else {
@@ -125,7 +126,7 @@
     } else if (path === 'wheels') {
       body.appendChild(el('p.sm', 'Private sellers. Listings mirror the car market on your phone, where you can arrange payment and delivery.'));
       const L = HC.traffic && HC.traffic.market ? HC.traffic.market() : [];
-      for (const it of L) { const m = D.vehicles[it.model]; if (!m) continue; body.appendChild(ad((m.maker ? m.maker + ' ' : '') + m.name, it.claim + ' · ' + it.seller + (it.dist ? ', ' + (it.dist.name || it.dist) : ''), null, el('div.right', [el('div.hl-p', it.sold ? 'Sold' : $(it.ask)), el('div.sm', 'new ' + $(m.price))]))); }
+      for (const it of L) { const m = D.vehicles[it.model]; if (!m) continue; body.appendChild(ad(m.name, it.claim + ' · ' + it.seller + (it.dist ? ', ' + (it.dist.name || it.dist) : ''), null, el('div.right', [el('div.hl-p', it.sold ? 'Sold' : $(it.ask)), el('div.sm', 'new ' + $(m.price))]))); }
       if (!L.length) body.appendChild(el('p', 'Nothing with wheels today.'));
     } else if (path === 'rooms') {
       body.appendChild(el('p.sm', 'Cheapest first. Rent is weekly. Sign at the building; this page only tells you where to go.'));
@@ -156,6 +157,7 @@
     ['harborlist.pv/wheels', 'Wheels — harborlist', 'Cars and bikes from private sellers.', 'car cars vehicle vehicles bike motorcycle used wheels auto'],
     ['harborlist.pv/rooms', 'Rooms to let — harborlist', 'Flats and rooms across the city, cheapest first.', 'apartment apartments flat room rooms rent housing home let studio landlord']
   ];
+  WEB.sites = SITES; WEB.index = INDEX; WEB.kit = { a, el, go, wayTo, distOf };   /* more sites register themselves in js/ui/web_sites.js */
   const TRY = ['city hall', 'news', 'classifieds', 'pay fine', 'weather', 'rooms to rent', 'stocks', 'used cars'];
   function beacon(path, re, q) {
     const inp = h('input.bc-in', { type: 'text', placeholder: 'Search Port Verity or type an address', value: q || '', spellcheck: false, autocomplete: 'off', onkeydown: (e) => { if (e.key === 'Enter') go(inp.value); e.stopPropagation(); } });
@@ -163,7 +165,7 @@
     setTimeout(() => { try { if (!q) inp.focus(); } catch (e) { /* not attached */ } }, 30);
     if (q == null) return { title: 'Beacon', node: el('div.site.beacon.home', [el('div.bc-logo', [el('span.bc-lamp', ''), 'Beacon']), el('div.sm.bc-tag', 'Finding things in Port Verity since the lighthouse got a modem'), box, el('div.sm.bc-try', 'People are searching for: ' + TRY.slice(HC.time.day % 4, (HC.time.day % 4) + 4).join(' · '))]) };
     const words = q.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length > 1 && !['the', 'to', 'of', 'in', 'for', 'and', 'my', 'how', 'do', 'is', 'on', 'at', 'an'].includes(w));
-    const hits = INDEX.map((r) => { const hay = (r[0] + ' ' + r[1] + ' ' + r[3]).toLowerCase(); let sc = 0; for (const w of words) { if (hay.split(/[^a-z0-9]+/).includes(w)) sc += 3; else if (w.length > 2 && hay.includes(w.replace(/s$/, ''))) sc += 1; } return { r, sc }; }).filter((x) => x.sc > 0).sort((m, n) => n.sc - m.sc).slice(0, 6);
+    const hits = INDEX.map((r) => { const hw = (r[0] + ' ' + r[1] + ' ' + r[3]).toLowerCase().split(/[^a-z0-9]+/); let sc = 0; for (const w of words) { const stem = w.replace(/s$/, ''); if (hw.includes(w)) sc += 3; else if (stem.length > 3 && hw.some((x) => x.startsWith(stem))) sc += 1; } return { r, sc }; }).filter((x) => x.sc > 0).sort((m, n) => n.sc - m.sc).slice(0, 6);
     const res = el('div.bc-res', hits.length ? hits.map((x) => el('div.bc-hit', [el('div.bc-url', x.r[0]), a(x.r[1], x.r[0], 'bc-ttl'), el('div.sm', x.r[2])])) : [el('p', ['Beacon found nothing for ', el('b', q), '.']), el('p.sm', 'The Port Verity web is small. Try plainer words: news, city hall, classifieds, weather, rooms.')]);
     return { title: q + ' — Beacon', node: el('div.site.beacon', [el('div.bc-bar', [a('Beacon', 'beacon.pv', 'bc-small'), box]), el('div.sm.bc-count', hits.length ? hits.length + ' result' + (hits.length > 1 ? 's' : '') : ''), res]) };
   }

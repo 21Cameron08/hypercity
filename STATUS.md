@@ -43,6 +43,13 @@ checked in a real browser (`node tools/play.js out.png "<js>"` loads `index.html
   game state: `portverity.gov` (notices, forecast, district figures, pay fines, your record),
   `verityledger.com` (stories, markets, police blotter) and `harborlist.pv` (wanted ads that buy what you
   carry, second-hand goods, the private car listings, rooms to let with waypoints). Ads reroll daily.
+  Six more in `js/ui/web_sites.js`: `pvcc.edu` (course catalogue, fees, progress, how to enrol),
+  `veritypedia.pv` (articles for the city, each district and every brand, all in the Beacon index),
+  `rateverity.pv` (every eatery, shop and venue: open now, price level, cheapest item, waypoint),
+  `cardex.pv` (collectible sets, today's values, what you own), `veritylotto.pv` (Harbour Pick 3, $5
+  tickets, drawn at midnight, ~60% payout) and the unlisted `undertow.pv` (chop orders, contraband price
+  sheet by district, races; needs street standing; the Ledger blotter leaks the address).
+  A new site is one `add(host, fn, indexRows)` call.
 - Combat: draw/holster, mouse aim, hitscan fire, melee weapons, magazines and reserve ammo, body armour,
   bystander panic, guards and police who return fire (`js/sim/combat.js`).
 - Finance: economy, four banks, cards, loans, credit score, stock market, Bank / Tradewise / Ledger apps.
@@ -71,6 +78,7 @@ Also built and integrated (each verified in the running game by its builder, the
 - `node tools/e2e_ball.js` — a full shoot-around and a match, driven by real key presses.
 - `node tools/e2e_items.js [shotDir]` — every item function through the same call the Belongings screen makes.
 - `node tools/e2e_web.js [shotDir]` — the browser driven by real typing: search, all three sites, a fine paid, an ad sold and bought.
+- `node tools/e2e_sites.js [shotDir]` — the six extra websites, including a winning lottery ticket through midnight.
 - `node tools/e2e_police.js` — patrols, arrest on foot, cruiser response, losing the heat by hiding.
 - `node tools/check_reach.js` — every interaction point in every interior is reachable from its door.
 - `node tools/e2e_walk.js out.png` and `node tools/e2e_build.js out.png` — real keyboard/mouse input.

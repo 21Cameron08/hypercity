@@ -471,6 +471,7 @@
     for (let i = 0; out.length < 3 && i < 12; i++) { const m = pool[Math.floor(HC.rand01(wk, i, 77) * pool.length)]; if (m && !out.find((o) => o.m === m)) out.push({ m, pct: 0.5 + 0.12 * HC.rand01(wk, i, 5), done: !!s.orders.done[m.id] }); }
     return out;
   }
+  U.orders = orders; U.races = RACES;
   const hotCars = () => (HC.state.vehicles || []).filter((v) => v.stolen);
   function dropCar(v) { const st = HC.state.vehicles, live = (HC.traffic.byUid && HC.traffic.byUid(v.uid)) || v; try { HC.traffic.remove(live); } catch (e) { /* fall through */ } const i = st.indexOf(v); if (i >= 0) st.splice(i, 1); if (P().veh === v.uid) P().veh = null; }
   function chopUI() {
