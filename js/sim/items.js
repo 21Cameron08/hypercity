@@ -85,7 +85,7 @@
     if (pr.eat || u.skill) return undefined;
     if (u.pack) return openPack(it, pr);
     if (u.phone || k === 'phone') { closeInv(); HC.phone.show(); return true; }
-    if (u.pc || k === 'pc') { closeInv(); HC.ui.choose(pr.name, [{ label: 'Browse', sub: 'Banking, Tradewise, Parcel, Hirewire', onPick: () => HC.phone.show(true) }].concat(HC.jobs && HC.jobs.freelanceUI ? [{ label: 'Pick up freelance work', sub: 'Paid gigs from wherever you are sitting', onPick: () => HC.jobs.freelanceUI() }] : [])); return true; }
+    if (u.pc || k === 'pc') { closeInv(); HC.ui.choose(pr.name, [{ label: 'Go online', sub: 'Beacon search and the Port Verity web', onPick: () => HC.web.open() }, { label: 'Apps', sub: 'Banking, Tradewise, Parcel, Hirewire', onPick: () => HC.phone.show(true) }].concat(HC.jobs && HC.jobs.freelanceUI ? [{ label: 'Pick up freelance work', sub: 'Paid gigs from wherever you are sitting', onPick: () => HC.jobs.freelanceUI() }] : [])); return true; }
     if (u.scanner) { s.scanner = !s.scanner; sfx('click'); return s.scanner ? 'Scanner on. Units show in blue on your map.' : 'Scanner off.'; }
     if (k === 'light') { s.light = !s.light; sfx('click'); return s.light ? 'Flashlight on.' : 'Flashlight off.'; }
     if (u.fuel || u.vehicleRepair || u.repair || k === 'tape') return carWork(it, pr, u, k);

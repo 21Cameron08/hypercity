@@ -38,6 +38,11 @@ checked in a real browser (`node tools/play.js out.png "<js>"` loads `index.html
   pick sets ease the minigames, duffel +10 pockets, umbrella and rain gear against rain, winter clothes
   against cold, wallet against sleep theft, ski mask against witnesses, stun weapons, bolt cutters on shop
   doors. The Belongings screen shows a note and a named button for each.
+- The internet (`js/ui/web.js`, `HC.web.open(url)`): a browser on home PCs, laptops, tablets and a free
+  library terminal. You type an address or plain words into Beacon, the search engine. Three sites read live
+  game state: `portverity.gov` (notices, forecast, district figures, pay fines, your record),
+  `verityledger.com` (stories, markets, police blotter) and `harborlist.pv` (wanted ads that buy what you
+  carry, second-hand goods, the private car listings, rooms to let with waypoints). Ads reroll daily.
 - Combat: draw/holster, mouse aim, hitscan fire, melee weapons, magazines and reserve ammo, body armour,
   bystander panic, guards and police who return fire (`js/sim/combat.js`).
 - Finance: economy, four banks, cards, loans, credit score, stock market, Bank / Tradewise / Ledger apps.
@@ -65,6 +70,7 @@ Also built and integrated (each verified in the running game by its builder, the
 - `node tools/e2e_under.js` — every underworld flow, with minigames stubbed to a fixed good result.
 - `node tools/e2e_ball.js` — a full shoot-around and a match, driven by real key presses.
 - `node tools/e2e_items.js [shotDir]` — every item function through the same call the Belongings screen makes.
+- `node tools/e2e_web.js [shotDir]` — the browser driven by real typing: search, all three sites, a fine paid, an ad sold and bought.
 - `node tools/e2e_police.js` — patrols, arrest on foot, cruiser response, losing the heat by hiding.
 - `node tools/check_reach.js` — every interaction point in every interior is reachable from its door.
 - `node tools/e2e_walk.js out.png` and `node tools/e2e_build.js out.png` — real keyboard/mouse input.
