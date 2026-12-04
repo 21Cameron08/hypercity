@@ -1,0 +1,461 @@
+<title>HyperCity Criminal Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a pocket field manual. One reading column, pixel display heads, ruled reference tables,
+   sodium-lamp amber for money and heat, underworld violet for places that have to be unlocked. */
+:root {
+  --bg: #eceaf3; --surface: #f8f7fc; --sunk: #e2dfec; --ink: #1d1830; --muted: #5c5574; --line: #cdc8de;
+  --amber: #a85f00; --amber-fill: #ffb52e; --on-amber: #2a1a00; --violet: #7032bd; --teal: #0b7f70; --danger: #b53227;
+  --display: "Pixelify Sans", "Courier New", monospace;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #15121f; --surface: #1e1a2c; --sunk: #110e19; --ink: #ece8f7; --muted: #a79fc2; --line: #362f4d;
+  --amber: #ffb52e; --amber-fill: #ffb52e; --on-amber: #2a1a00; --violet: #c58cff; --teal: #3fe0c8; --danger: #ff7a6b; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #15121f; --surface: #1e1a2c; --sunk: #110e19; --ink: #ece8f7; --muted: #a79fc2; --line: #362f4d;
+  --amber: #ffb52e; --amber-fill: #ffb52e; --on-amber: #2a1a00; --violet: #c58cff; --teal: #3fe0c8; --danger: #ff7a6b; color-scheme: dark }
+
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.6; }
+.page { max-width: 860px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 44px; }
+a { color: var(--violet); text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--amber-fill); outline-offset: 2px; }
+p, ul, ol, h1, h2, h3, table, dl, dd { margin: 0; }
+strong { font-weight: 600; }
+
+/* hero */
+.hero { display: flex; flex-direction: column; gap: 14px; border-bottom: 4px solid var(--ink); padding-bottom: 26px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(40px, 9vw, 76px); line-height: 0.95; letter-spacing: -0.01em; text-wrap: balance; }
+h1 span { color: var(--amber); }
+.lede { font-size: 19px; max-width: 60ch; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0; border: 2px solid var(--ink); background: var(--surface); }
+.facts div { padding: 12px 14px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); min-width: 0; }
+.facts dt { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.facts dd { font-family: var(--display); font-weight: 500; font-size: 22px; line-height: 1.15; }
+.facts small { display: block; font-family: var(--body); font-size: 13px; color: var(--muted); line-height: 1.35; }
+
+/* contents */
+.toc { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
+.toc a { display: block; font-family: var(--mono); font-size: 13px; padding: 6px 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; }
+.toc a:hover { border-color: var(--violet); color: var(--violet); }
+
+/* sections */
+section { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 16px; }
+h2 { font-family: var(--display); font-weight: 700; font-size: clamp(26px, 5vw, 34px); line-height: 1.1; text-wrap: balance; display: flex; align-items: baseline; gap: 12px; }
+h2::before { content: ""; flex: none; width: 14px; height: 14px; background: var(--amber-fill); box-shadow: 4px 4px 0 var(--ink); transform: translateY(-2px); }
+h3 { font-family: var(--display); font-weight: 500; font-size: 22px; line-height: 1.2; }
+section > p, .job > p, section > ul, section > ol, .job > ul { max-width: 68ch; }
+ul, ol { padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cash { color: var(--amber); font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 500; white-space: nowrap; }
+.lock { color: var(--violet); font-weight: 600; }
+.note { border-left: 4px solid var(--teal); background: var(--surface); padding: 12px 14px; max-width: 68ch; }
+.warn { border-left: 4px solid var(--danger); background: var(--surface); padding: 12px 14px; max-width: 68ch; }
+.note b, .warn b { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; display: block; }
+.note b { color: var(--teal); } .warn b { color: var(--danger); }
+
+/* steps */
+.steps { list-style: none; padding: 0; counter-reset: s; gap: 0; border-top: 1px solid var(--line); max-width: none; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.steps li::before { content: counter(s); font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1; color: var(--amber); }
+
+/* tables */
+.tw.w table { min-width: 640px; }
+.tw { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.45; }
+th { font-family: var(--mono); font-weight: 500; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); text-align: left; background: var(--sunk); white-space: nowrap; }
+th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.r, th.r { text-align: right; }
+td:first-child { font-weight: 600; }
+td.n { font-weight: 400; }
+.stars { font-size: 15px; letter-spacing: 1px; color: var(--amber); white-space: nowrap; }
+.stars i { font-style: normal; color: var(--line); }
+
+/* jobs */
+.jobs { display: flex; flex-direction: column; gap: 0; border-top: 2px solid var(--ink); }
+.job { display: flex; flex-direction: column; gap: 10px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tags span { font-family: var(--mono); font-size: 12px; padding: 2px 8px; border: 1px solid var(--line); background: var(--surface); }
+.tags .pay { border-color: var(--amber); color: var(--amber); }
+.tags .need { border-color: var(--violet); color: var(--violet); }
+
+/* ladder */
+.ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; list-style: none; padding: 0; counter-reset: l; max-width: none; }
+.ladder li { counter-increment: l; background: var(--surface); border: 2px solid var(--ink); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ladder li::before { content: "Phase " counter(l); font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.ladder h3 { color: var(--amber); }
+.ladder ul { font-size: 14.5px; line-height: 1.45; }
+
+footer { border-top: 4px solid var(--ink); padding-top: 16px; color: var(--muted); font-size: 14px; max-width: 68ch; }
+</style>
+
+<div class="page">
+
+<header class="hero">
+  <div class="eyebrow">HyperCity · Official Playstyle Guide No. 1</div>
+  <h1>The <span>Criminal</span> Guide</h1>
+  <p class="lede">Port Verity has a second economy that opens after dark. This guide tells you where it is, how to get let in, what every job pays, and exactly how the police take it back.</p>
+  <dl class="facts">
+    <div><dt>Cheapest start</dt><dd>$69 <small>Practice pick set and a crowbar</small></dd></div>
+    <div><dt>First door</dt><dd>Kessler's Pawn <small>Canal St, Old Saltgate</small></dd></div>
+    <div><dt>Heat fades in</dt><dd>22 min a star <small>At home, out of sight</small></dd></div>
+    <div><dt>Top job</dt><dd>$1.1M <small>Gilded Heron count room, gross</small></dd></div>
+  </dl>
+</header>
+
+<nav aria-label="Contents">
+  <ul class="toc">
+    <li><a href="#first-night">First night</a></li>
+    <li><a href="#heat">Witnesses and heat</a></li>
+    <li><a href="#kit">Kit</a></li>
+    <li><a href="#map">Where to go</a></li>
+    <li><a href="#rep">Street rep</a></li>
+    <li><a href="#jobs">Every job</a></li>
+    <li><a href="#heists">Heists</a></li>
+    <li><a href="#ladder">Money ladder</a></li>
+    <li><a href="#rules">Ten rules</a></li>
+  </ul>
+</nav>
+
+<section id="first-night">
+  <h2>Your first night</h2>
+  <p>You can start with about $85 in your pocket. Do these in order.</p>
+  <ol class="steps">
+    <li><div><strong>Buy a Locksmith Practice Set (<span class="cash">$45</span>) and a Crowbar (<span class="cash">$24</span>).</strong> Hoyt Hardware, Foundry St between Pilchard and Mercer, open 7am to 7pm. Millbrook Hardware &amp; Garden stocks the same shelf.</div></li>
+    <li><div><strong>Buy a Ski Mask (<span class="cash">$14.99</span>) from Kessler.</strong> Kessler's Pawn is on Canal St between Westerly and Hawthorne, open 9am to 9pm. Use the back-room door and pick "See what is under the counter". Wear the mask for work and take it off to talk to people.</div></li>
+    <li><div><strong>Pick a few pockets in a quiet street.</strong> Talk to someone and choose "Pick their pocket". Every crime nobody sees gives Stealth XP and street rep, and Stealth makes everything after this safer.</div></li>
+    <li><div><strong>Wait for a small shop to close, then walk up to its door.</strong> With the pick set on you the door offers "Pick the lock". Only one pin takes at a time: step along the pins until one trembles and its band lights up, then press Space while the moving bar is inside the band.</div></li>
+    <li><div><strong>Crack the till, pocket stock, and leave before the timer runs out.</strong> The message on entry tells you how many seconds the silent alarm gives you. Out in time, the whole job counts as quiet.</div></li>
+    <li><div><strong>Sell the stock to Kessler's back room.</strong> Stolen goods fetch 45% of their value there, no questions. Till cash is yours straight away.</div></li>
+    <li><div><strong>If anyone saw you, get out of sight and stay indoors.</strong> Do not walk around carrying stolen goods while you have stars.</div></li>
+  </ol>
+</section>
+
+<section id="heat">
+  <h2>Witnesses, stars and arrest</h2>
+  <p>Every crime makes one roll to decide whether somebody saw it. You can read the roll before you act.</p>
+  <div class="tw"><table>
+    <tr><th>Factor</th><th class="r">Chance of being seen</th></tr>
+    <tr><td>Starting chance</td><td class="r num">25%</td></tr>
+    <tr><td>Quiet crimes (clean lock pick, pickpocket, leaving before the alarm)</td><td class="r num">5% instead of 25%</td></tr>
+    <tr><td>Each person within about five tiles</td><td class="r num">+20%</td></tr>
+    <tr><td>Each Stealth level</td><td class="r num">−3%</td></tr>
+    <tr><td>Ski mask worn</td><td class="r num">45% of civilian sightings fail</td></tr>
+    <tr><td>An officer or cruiser has line of sight</td><td class="r num">100%, mask or not</td></tr>
+  </table></div>
+  <p>The result never goes below 3% or above 97%. Seen, you gain stars equal to the crime's severity. Unseen, you gain 14 Stealth XP and 0.3 street rep.</p>
+
+  <h3>What each crime adds</h3>
+  <div class="tw"><table>
+    <tr><th>Crime</th><th>Stars if seen</th><th>Notes</th></tr>
+    <tr><td>Pickpocket</td><td><span class="stars">★<i>★★★★</i></span></td><td>Getting caught also costs 35 opinion with the victim</td></tr>
+    <tr><td>Shoplifting</td><td><span class="stars">★<i>★★★★</i></span></td><td>Two stars over $400. Seen chance is 45% plus value ÷ 1,500, minus 6% per Stealth level. Caught means barred for 3 days</td></tr>
+    <tr><td>Break-in, failed pick</td><td><span class="stars">★<i>★★★★</i></span></td><td>Forcing the door is not a quiet crime</td></tr>
+    <tr><td>Burglary, car theft, assault</td><td><span class="stars">★★<i>★★★</i></span></td><td>Burglary is three stars if the alarm rings at a tier 4 or 5 shop</td></tr>
+    <tr><td>Armed hold-up</td><td><span class="stars">★★★<i>★★</i></span></td><td>Always seen</td></tr>
+    <tr><td>Bank teller robbery</td><td><span class="stars">★★★★★</span></td><td>Always seen</td></tr>
+  </table></div>
+
+  <h3>What the stars send</h3>
+  <div class="tw w"><table>
+    <tr><th>Wanted</th><th class="r">Officers</th><th class="r">Cruisers</th><th>Behaviour</th></tr>
+    <tr><td><span class="stars">★<i>★★★★</i></span></td><td class="r num">1</td><td class="r num">0</td><td>On foot, arrests by hand</td></tr>
+    <tr><td><span class="stars">★★<i>★★★</i></span></td><td class="r num">2</td><td class="r num">1</td><td>Cruiser crews get out when they reach you</td></tr>
+    <tr><td><span class="stars">★★★<i>★★</i></span></td><td class="r num">3</td><td class="r num">2</td><td>Officers run faster. Arrest now means cell time</td></tr>
+    <tr><td><span class="stars">★★★★<i>★</i></span></td><td class="r num">4</td><td class="r num">3</td><td>Shoot on sight</td></tr>
+    <tr><td><span class="stars">★★★★★</span></td><td class="r num">5</td><td class="r num">4</td><td>Shoot on sight</td></tr>
+  </table></div>
+
+  <h3>Losing them</h3>
+  <ul>
+    <li>Heat only fades while no officer or cruiser can see you. Being seen resets the clock.</li>
+    <li>One star drops every <strong>45 game minutes</strong> outdoors, every <strong>30</strong> inside a building, every <strong>22</strong> inside a home you own or rent.</li>
+    <li>Officers see about 13 tiles with a clear line. Cruisers see about 10. Corners and buildings block both.</li>
+    <li>If an officer watched you go through a door in the last two and a half seconds, officers follow you in. Break the line of sight first, then go inside, and nobody comes through the door.</li>
+    <li>A Police Scanner, switched on, shows every unit in blue on your map.</li>
+    <li>A Kwikcell Flip phone (<span class="cash">$29</span>) can be burned on a decoy call from your inventory. It removes one star at three stars or fewer, and not while they can see you.</li>
+  </ul>
+
+  <h3>What an arrest costs</h3>
+  <p>An officer arrests you by getting within arm's reach while you are on foot with no weapon drawn. In a car, stopping next to a cruiser or officer for about a second and a half does it. With a weapon out or at four stars they open fire.</p>
+  <div class="tw"><table>
+    <tr><th>Penalty</th><th>Rule</th></tr>
+    <tr><td>Fine</td><td><span class="cash">$120</span> per star, plus 1.5 times the value of everything you were <em>seen</em> taking. Half as much again if you were running or pulled from a car</td></tr>
+    <tr><td>Cell time</td><td>8 hours per star at three stars or more. Resisting counts as one more star</td></tr>
+    <tr><td>Cannot pay</td><td>12 more hours, and half the fine stays owed at the VPD records desk</td></tr>
+    <tr><td>Stolen goods</td><td>All confiscated</td></tr>
+    <tr><td>Contraband</td><td>Seized, plus a possession charge of 30% of its list value</td></tr>
+    <tr><td>Heist money waiting to clear</td><td>Gone, and you lose 3 standing with the Velvet Room</td></tr>
+    <tr><td>Record</td><td>Permanent in Version 24. Security, casino dealing, banking, law, medicine, trading and executive jobs require a clean one</td></tr>
+  </table></div>
+  <div class="warn"><b>The expensive mistake</b>A stolen car counts at its full price. Get seen taking a $100,000 car and the fine starts at $150,000. Take expensive cars where nobody is standing.</div>
+</section>
+
+<section id="kit">
+  <h2>Kit and where to buy it</h2>
+  <p>Tools work from your inventory. You do not equip them, except the mask, which you wear.</p>
+  <div class="tw w"><table>
+    <tr><th>Item</th><th class="r">Price</th><th>Sold at</th><th>What it does</th></tr>
+    <tr><td>Locksmith Practice Set</td><td class="r cash">$45</td><td>Hardware</td><td>Lets you pick shop locks</td></tr>
+    <tr><td>Pro Tension Pick Set</td><td class="r cash">$220</td><td>Hardware</td><td>Every lock one level easier, 4 more seconds</td></tr>
+    <tr><td>Electric Pick Gun</td><td class="r cash">$900</td><td>Kessler</td><td>Every lock two levels easier, 8 more seconds</td></tr>
+    <tr><td>Crowbar</td><td class="r cash">$24</td><td>Hardware</td><td>Forces a door at once. The alarm window shrinks to 45%</td></tr>
+    <tr><td>Bolt Cutters</td><td class="r cash">$55</td><td>Hardware</td><td>Same as the crowbar</td></tr>
+    <tr><td>Binoculars</td><td class="r cash">$140</td><td>Hardware, Mack's, Strand Surf &amp; Sport, Fathom Bait &amp; Tackle</td><td>Case a shop from across the street. Takes 20 minutes, tells you the alarm grade, and gives 30% more time inside for 3 days</td></tr>
+    <tr><td>Ski Mask</td><td class="r cash">$14.99</td><td>Kessler</td><td>45% of civilian sightings fail. People dislike talking to one</td></tr>
+    <tr><td>Slim Jim</td><td class="r cash">$60</td><td>Kessler</td><td>Hotwiring one level easier, 4 more seconds</td></tr>
+    <tr><td>Signal Relay Box</td><td class="r cash">$1,800</td><td>Kessler</td><td>Hotwiring three levels easier, 12 more seconds</td></tr>
+    <tr><td>Police Scanner</td><td class="r cash">$350</td><td>Kessler</td><td>Police units on your map</td></tr>
+    <tr><td>Skeleton Keycards</td><td class="r cash">$2,000</td><td>Kessler</td><td>Counts as a pick set, one level easier. It is contraband, so an arrest takes it and fines you for it</td></tr>
+  </table></div>
+  <p>"Hardware" means Hoyt Hardware or Millbrook Hardware &amp; Garden. "Kessler" means the back room of Kessler's Pawn, which always has the six items listed. The best lock tool you carry is the one that counts. For hold-ups you need a weapon drawn, and a gun doubles the take. Mack's Guns &amp; Tackle is next door to Hoyt.</p>
+</section>
+
+<section id="map">
+  <h2>Where to go</h2>
+  <p>Doors sit on the street named first. Places marked <span class="lock">locked</span> turn you away until you have the street rep shown or someone has told you the rumour.</p>
+  <div class="tw w"><table>
+    <tr><th>Place</th><th>Address</th><th>Hours</th><th>Opens to you</th></tr>
+    <tr><td>Hoyt Hardware</td><td>Foundry St, Pilchard to Mercer</td><td class="num">7am–7pm</td><td>Anyone</td></tr>
+    <tr><td>Mack's Guns &amp; Tackle</td><td>Foundry St, Pilchard to Mercer</td><td class="num">9am–7pm</td><td>Anyone</td></tr>
+    <tr><td>Millbrook Hardware &amp; Garden</td><td>Lumen St, Orchard Ave to Millbrook Rd</td><td class="num">7am–8pm</td><td>Anyone</td></tr>
+    <tr><td>Kessler's back room</td><td>Kessler's Pawn, Canal St, Westerly to Hawthorne, Old Saltgate</td><td class="num">9am–9pm</td><td>Anyone</td></tr>
+    <tr><td>Chop shop</td><td>Back lot of Rustwater Salvage, Strand Dr, Hawthorne to Pilchard</td><td class="num">7am–7pm</td><td><span class="lock">Rep 3</span>, a rumour, or sell one stolen car at the salvage counter</td></tr>
+    <tr><td>Night Herons races</td><td>Lot 44, north side of Foundry St, Bellwether to Tradewinds, The Glow</td><td class="num">9pm–4am</td><td><span class="lock">Rep 4</span> or a rumour</td></tr>
+    <tr><td>Green-door container</td><td>The docks on the Rustwater shore, south of Strand Dr, Hawthorne to Pilchard</td><td class="num">8pm–5am</td><td><span class="lock">Rep 5</span> or a rumour</td></tr>
+    <tr><td>Dockside Local 0</td><td>Foundry St, Westerly to Hawthorne, Rustwater</td><td class="num">8am–midnight</td><td><span class="lock">Rep 5</span> or a rumour</td></tr>
+    <tr><td>Basement card game</td><td>Under The Gilded Heron, Lumen St, Mercer to Bellwether, The Glow</td><td>Casino never closes</td><td><span class="lock">Rep 6</span> or a rumour</td></tr>
+    <tr><td>The Velvet Room</td><td>Lumen St, Tradewinds to Lantern, The Glow</td><td class="num">7pm–4am</td><td><span class="lock">Rep 10</span> or a rumour</td></tr>
+    <tr><td>VPD Central Precinct</td><td>Canal St, Mercer to Bellwether, Crown Exchange</td><td>Always open</td><td>Where an arrest drops you. Pay owed fines at the records desk</td></tr>
+  </table></div>
+  <p>Avenues run west to east in this order: Westerly, Hawthorne, Pilchard, Mercer, Bellwether, Tradewinds, Lantern, Bayview, Orchard, Millbrook Rd. Streets run north to south: Ridgeline, Crown, Founders, Canal, Lumen, Foundry, Strand.</p>
+</section>
+
+<section id="rep">
+  <h2>Street rep and rumours</h2>
+  <p>Street rep is one number for the whole city. Three crews also keep their own standing with you: Dockside Local 0, the Velvet Room and the Night Herons.</p>
+  <div class="tw"><table>
+    <tr><th>What you did</th><th class="r">Street rep</th></tr>
+    <tr><td>Any crime nobody saw</td><td class="r num">+0.3</td></tr>
+    <tr><td>Contraband sale</td><td class="r num">+0.2</td></tr>
+    <tr><td>Card win at a $1,000 ante or higher</td><td class="r num">+0.3</td></tr>
+    <tr><td>Stolen car sold whole</td><td class="r num">+0.5</td></tr>
+    <tr><td>Night run delivered</td><td class="r num">+0.6</td></tr>
+    <tr><td>Car stripped yourself</td><td class="r num">+0.8</td></tr>
+    <tr><td>Burglary that came out with loot, or a race win</td><td class="r num">+1</td></tr>
+    <tr><td>Armed hold-up, or a chop shop order filled</td><td class="r num">+1.5</td></tr>
+    <tr><td>Bank teller job</td><td class="r num">+4</td></tr>
+    <tr><td>Heist</td><td class="r num">+2 plus the job's level</td></tr>
+  </table></div>
+  <p><strong>Rumours skip the wait.</strong> Talk to a resident and choose "Rumours". People who like you (opinion 8 or more), and gossips, schemers and hustlers, will tell you about a place, and it is marked on your map from then on. People who dislike you will not discuss it. Ask around in bars before you grind rep.</p>
+</section>
+
+<section id="jobs">
+  <h2>Every job, and what it pays</h2>
+  <div class="jobs">
+
+    <div class="job">
+      <h3>Pickpocketing</h3>
+      <div class="tags"><span class="pay">$4–$360 a wallet</span><span>Quiet crime</span><span>No tools</span></div>
+      <p>Talk to someone and choose "Pick their pocket". The take is $8 to $48, times the mark's wealth level, times how well you played. Difficulty rises with their wealth and falls by one level for every three Stealth levels. Work rich streets like Aurelia Heights and Crown Exchange once your hands are good.</p>
+    </div>
+
+    <div class="job">
+      <h3>Shoplifting</h3>
+      <div class="tags"><span class="pay">45% of value at the fence</span><span>Risky early</span></div>
+      <p>Pocket an item from a shelf, or walk out with an unpaid basket. The clerk's chance to notice starts at 45% and rises with the price, so take small things until Stealth is up. Being caught bars you from that shop for three days.</p>
+    </div>
+
+    <div class="job">
+      <h3>Burglary</h3>
+      <div class="tags"><span class="pay">Till $88–$4,250 plus stock</span><span class="need">Pick set, crowbar or cutters</span><span>Closed shops and food places</span></div>
+      <p>Walk up to a closed shop with a tool on you. Picking is quiet. Forcing is instant, loud, and cuts your time to 45%. A noisy pick (more than 0.6 noise) cuts it to 60%. Inside, use the register to crack the till, and take stock off the shelves.</p>
+      <div class="tw w"><table>
+        <tr><th>Shop tier</th><th class="r">Seconds inside, clean pick</th><th class="r">Forced</th><th class="r">Till</th></tr>
+        <tr><td>1</td><td class="r num">69</td><td class="r num">31</td><td class="r cash">$88–$200</td></tr>
+        <tr><td>2</td><td class="r num">60</td><td class="r num">27</td><td class="r cash">$209–$475</td></tr>
+        <tr><td>3</td><td class="r num">51</td><td class="r num">23</td><td class="r cash">$451–$1,025</td></tr>
+        <tr><td>4</td><td class="r num">42</td><td class="r num">19</td><td class="r cash">$935–$2,125</td></tr>
+        <tr><td>5</td><td class="r num">33</td><td class="r num">15</td><td class="r cash">$1,870–$4,250</td></tr>
+      </table></div>
+      <ul>
+        <li>Each Stealth level adds 4 seconds. Casing with binoculars adds 30%.</li>
+        <li>The lock's level equals the shop's tier, and you get 34 seconds minus 2 per tier to open it.</li>
+        <li>Setting a loose pin drops every pin and adds noise. Wait for the tremble.</li>
+        <li>Each till can be emptied once a day. Stock is where the real money is at higher tiers.</li>
+        <li>Stay past the timer and the alarm counts as a certain sighting.</li>
+      </ul>
+    </div>
+
+    <div class="job">
+      <h3>Car theft and the chop shop</h3>
+      <div class="tags"><span class="pay">18% to 62% of the car's price</span><span class="need">Chop shop: rep 3</span></div>
+      <p>Try a parked car to start the hotwire. Its level is the car's prestige divided by 22, rounded up, and you have 20 seconds. Trip the alarm and you are seen for certain. Then drive it to Rustwater Salvage without wrecking it, because every payout is multiplied by the car's condition.</p>
+      <div class="tw"><table>
+        <tr><th>Way out</th><th class="r">Pays</th><th>Notes</th></tr>
+        <tr><td>Sell whole at the salvage counter</td><td class="r num">18%</td><td>Works before you know the back lot, and reveals it</td></tr>
+        <tr><td>Strip it yourself</td><td class="r num">26–48%</td><td>Three hours and a repair minigame. Mechanics skill raises the top end</td></tr>
+        <tr><td>This week's wanted models</td><td class="r num">50–62%</td><td>Three models a week, one of each. Check the list, then go looking</td></tr>
+      </table></div>
+    </div>
+
+    <div class="job">
+      <h3>Armed hold-ups</h3>
+      <div class="tags"><span class="pay">$144–$5,440 with a gun</span><span>Three stars, always seen</span><span>14-day ban</span></div>
+      <p>Draw a weapon inside an open shop and use the register. A gun takes 0.9 to 1.6 times the till figure for the tier. Anything else takes half. It is fast money with guaranteed stars, so plan the route home before you draw.</p>
+    </div>
+
+    <div class="job">
+      <h3>Bank teller job</h3>
+      <div class="tags"><span class="pay">$15,100–$29,200 at First Verity National</span><span>Five stars, always seen</span><span>28-day ban</span></div>
+      <p>Draw a gun at a teller window. The drawer pays $6,000 plus $5,200 per bank tier, times 0.7 to 1.35. A dye pack bursts 35% of the time and leaves you 40%. Each bank refills after 7 days. Five stars means five officers, four cruisers and gunfire, so this is a job for a fast car and a home close by.</p>
+    </div>
+
+    <div class="job">
+      <h3>Night runs for Local 0</h3>
+      <div class="tags"><span class="pay">$380 + $26 per standing + distance</span><span class="need">Rep 5</span><span>After 7pm, one every 5 hours</span></div>
+      <p>Take the grey van from Dockside Local 0 to the address on your map before the clock runs out. Do not arrive with police behind you. About one van in five has been tipped off, which puts two stars on you the moment you get in. Each delivery adds 4 dock standing. Wrecking the van, running late or getting arrested costs 3.</p>
+    </div>
+
+    <div class="job">
+      <h3>Contraband: buy at the green door, sell across town</h3>
+      <div class="tags"><span class="pay">Buy at 50–72% of list, sell at 57–119%</span><span class="need">Rep 5</span><span>Cash only, 8pm–5am</span></div>
+      <p>The container shows seven products a night at 50% to 72% of list price. Four rooms buy, each in a different district, and every district has its own price for every product every day. The sell screen says whether today's price is above or below list. Carry goods to the room that is above list.</p>
+      <div class="tw w"><table>
+        <tr><th>Buyer</th><th>District</th><th class="r">Buys per day</th><th class="r">Biggest single item</th></tr>
+        <tr><td>Kessler's back room</td><td>Old Saltgate</td><td class="r cash">$4,000</td><td class="r cash">$1,500</td></tr>
+        <tr><td>Dockside Local 0</td><td>Rustwater</td><td class="r cash">$12,000</td><td class="r cash">$4,000</td></tr>
+        <tr><td>The basement table</td><td>Aurelia Heights prices</td><td class="r cash">$25,000</td><td class="r cash">$20,000</td></tr>
+        <tr><td>The Velvet Room</td><td>The Glow</td><td class="r cash">$60,000</td><td class="r">No limit</td></tr>
+      </table></div>
+      <div class="tw"><table>
+        <tr><th>Dock standing</th><th>Shelf</th><th>Per night, per product</th></tr>
+        <tr><td>Under 10</td><td>List price up to $720</td><td rowspan="4">6 if under $200, 4 if under $1,200, 2 if under $5,000, otherwise 1</td></tr>
+        <tr><td>10</td><td>Up to $3,500</td></tr>
+        <tr><td>30</td><td>Up to $20,000</td></tr>
+        <tr><td>60</td><td>Everything, including $60,000 bearer bonds</td></tr>
+      </table></div>
+      <p>Selling to Local 0 or the Velvet Room also raises your standing there, by up to 2 a sale. Every sale has a 3% chance that a buyer is wearing a wire (two stars), and buying carries a small harbour patrol risk. Never hold stock while wanted.</p>
+    </div>
+
+    <div class="job">
+      <h3>Night Herons street races</h3>
+      <div class="tags"><span class="pay">Win pays 3× the buy-in</span><span class="need">Rep 4</span><span>Lot 44, 9pm–4am</span></div>
+      <p>Talk to Kite at Lot 44, pay in cash, then pull a car up to the line on the street. Three rivals. First place pays three times the buy-in and second gets it back. There is a 30% chance the police notice the start, for one star.</p>
+      <div class="tw w"><table>
+        <tr><th>Race</th><th class="r">Buy-in</th><th class="r">Gates</th><th>Needs</th></tr>
+        <tr><td>Arcadia Sprint</td><td class="r cash">$200</td><td class="r num">4</td><td>Nothing</td></tr>
+        <tr><td>Harbour Loop</td><td class="r cash">$1,000</td><td class="r num">6</td><td>Herons standing 6</td></tr>
+        <tr><td>Crown Circuit</td><td class="r cash">$5,000</td><td class="r num">6</td><td>Herons standing 18</td></tr>
+      </table></div>
+    </div>
+
+    <div class="job">
+      <h3>The basement card game</h3>
+      <div class="tags"><span class="pay">Antes $50 to $5,000</span><span class="need">Rep 6</span><span>Three-card brag</span></div>
+      <p>You need six antes in cash to sit down. Ante, look at your three cards, then fold, call for twice the ante, or raise for five times. Prial beats running flush beats run beats flush beats pair. The winner takes 95% of the pot. Each hand has a 1.5% chance of a raid, for one star. The table also buys contraband.</p>
+    </div>
+
+  </div>
+</section>
+
+<section id="heists">
+  <h2>Heists at the Velvet Room</h2>
+  <p>Odalys plans the jobs. Pick a target, pick a crew, and you have three days to go in. Jobs run between 9pm and 5am, and not while you are wanted.</p>
+  <div class="tw w"><table>
+    <tr><th>Target</th><th>Door</th><th class="r">Street rep</th><th class="r">Gross take</th><th class="r">Level</th><th>Base heat</th></tr>
+    <tr><td>Pingo stockroom</td><td>Founders St, Bellwether to Tradewinds</td><td class="r num">0</td><td class="r cash">$9k–$17k</td><td class="r num">2</td><td><span class="stars">★★<i>★★★</i></span></td></tr>
+    <tr><td>Mirza Jewelers</td><td>Founders St, Tradewinds to Lantern</td><td class="r num">8</td><td class="r cash">$24k–$42k</td><td class="r num">3</td><td><span class="stars">★★★<i>★★</i></span></td></tr>
+    <tr><td>Vantier &amp; Fils</td><td>Founders St, Mercer to Bellwether</td><td class="r num">20</td><td class="r cash">$65k–$120k</td><td class="r num">4</td><td><span class="stars">★★★<i>★★</i></span></td></tr>
+    <tr><td>First Verity vault</td><td>Founders St, Mercer to Bellwether</td><td class="r num">38</td><td class="r cash">$230k–$400k</td><td class="r num">5</td><td><span class="stars">★★★★<i>★</i></span></td></tr>
+    <tr><td>Gilded Heron count room</td><td>Lumen St, Mercer to Bellwether</td><td class="r num">60</td><td class="r cash">$650k–$1.1M</td><td class="r num">5</td><td><span class="stars">★★★★★</span></td></tr>
+  </table></div>
+
+  <h3>How the night goes</h3>
+  <ul>
+    <li>Stages: pick the way in, then crack the safe. Level 4 and 5 jobs add an alarm panel to rewire in between.</li>
+    <li>Your average score across the stages sets the take between the low and high figure. Under 0.3 halves it.</li>
+    <li>Failing the first lock ends the job: three days before you can try that target again, minus 2 Velvet standing, and stars one below the job's base heat.</li>
+    <li>Your share is held until your wanted level reaches zero. Get arrested first and it goes into evidence.</li>
+    <li>There is a 45% to 85% chance of a bonus item, better with a higher score. Each target rests for 7 days after a job.</li>
+    <li>Letting the three days run out costs 2 Velvet standing.</li>
+  </ul>
+
+  <h3>Crew</h3>
+  <p>The house takes 20% of every job. Each seat is optional and each hire takes a further cut. The middle hire in each seat needs Velvet standing 10 and the top hire needs 30. A finished job gives 3 standing plus 2 per level.</p>
+  <div class="tw w"><table>
+    <tr><th>Seat</th><th>Hire</th><th class="r">Cut</th><th>Effect</th></tr>
+    <tr><td rowspan="3">Safe hand</td><td>Ines "Tumbler" Roque</td><td class="r num">8%</td><td>Every stage one level easier, 6 more seconds</td></tr>
+    <tr><td class="n">Dov Halloran</td><td class="r num">14%</td><td>Two levels easier, 12 more seconds</td></tr>
+    <tr><td class="n">Mirela Quist</td><td class="r num">22%</td><td>Three levels easier, 18 more seconds</td></tr>
+    <tr><td rowspan="3">Driver</td><td>Benji Okoro</td><td class="r num">6%</td><td>Leaves a getaway car running at the kerb</td></tr>
+    <tr><td class="n">Sal "Clutch" Varga</td><td class="r num">11%</td><td>Leaves a getaway car, a different model</td></tr>
+    <tr><td class="n">Yuki Adair</td><td class="r num">18%</td><td>Leaves a getaway car, and one star less</td></tr>
+    <tr><td rowspan="3">Lookout</td><td>Pip</td><td class="r num">5%</td><td>One star less if your average score beats 0.85</td></tr>
+    <tr><td class="n">Renata Sol</td><td class="r num">9%</td><td>One star less, and the 0.85 bonus on top</td></tr>
+    <tr><td class="n">Old Ferris</td><td class="r num">15%</td><td>Same heat effect as Renata</td></tr>
+  </table></div>
+  <p>Noise adds a star when your average goes over 0.55, so work the locks cleanly. Heat can reach zero: with Renata, Yuki and quiet hands, the Pingo stockroom is a job nobody saw.</p>
+  <div class="note"><b>Picking a crew</b>Renata Sol is the best value on the board: 9% for a guaranteed star off. Pay for a safe hand when the level is above what you can play cleanly, because a failed first lock pays nothing. With no crew you keep 80%. With all three top hires you keep 25%.</div>
+</section>
+
+<section id="ladder">
+  <h2>The money ladder</h2>
+  <p>This is our recommended order. Each phase pays for the tools and standing the next one needs.</p>
+  <ol class="ladder">
+    <li><h3>$1,000 to $10,000</h3>
+      <ul>
+        <li>Pockets, then tier 1 to 3 shops at night.</li>
+        <li>Buy binoculars and the Pro pick set early.</li>
+        <li>Fence everything at Kessler's.</li>
+        <li>Ask for rumours everywhere. You want the docks.</li>
+      </ul></li>
+    <li><h3>$10,000 to $100,000</h3>
+      <ul>
+        <li>A night run every evening for dock standing.</li>
+        <li>Fill the chop shop's three weekly orders.</li>
+        <li>Buy at the green door, sell where the price is above list.</li>
+        <li>Buy the Electric Pick Gun and a scanner.</li>
+      </ul></li>
+    <li><h3>$100,000 to $1M</h3>
+      <ul>
+        <li>Pingo, then Mirza, then Vantier, one a week each.</li>
+        <li>Sell contraband at the Velvet Room to unlock better crew.</li>
+        <li>Dock standing 30, then 60, for the expensive shelf.</li>
+        <li>Rent or buy a home near The Glow to shed heat fast.</li>
+      </ul></li>
+    <li><h3>$1M and up</h3>
+      <ul>
+        <li>First Verity vault at rep 38. Heron count room at rep 60.</li>
+        <li>Bearer bonds to the Velvet Room, up to $60,000 a day.</li>
+        <li>Crown Circuit races at $5,000 a start.</li>
+        <li>Move the cash into property and businesses.</li>
+      </ul></li>
+  </ol>
+</section>
+
+<section id="rules">
+  <h2>Ten rules</h2>
+  <ol>
+    <li><strong>Count heads first.</strong> Every bystander within five tiles adds 20%. Two people nearby turns a 5% pick into 45%.</li>
+    <li><strong>Never work in view of police.</strong> Their sighting is certain and the mask does nothing.</li>
+    <li><strong>Break the line of sight, then go indoors.</strong> Home is fastest at 22 minutes a star.</li>
+    <li><strong>Sell before you celebrate.</strong> Stolen goods and contraband are lost on arrest, and contraband adds a 30% charge.</li>
+    <li><strong>After a heist, go home and stay there.</strong> The money does not exist until the stars are gone.</li>
+    <li><strong>Keep enough cash for the fine.</strong> Failing to pay adds 12 hours and a debt.</li>
+    <li><strong>If the cuffs are coming, stop running.</strong> Being caught mid-sprint or pulled from a car raises the fine by half and adds a star's worth of cell time.</li>
+    <li><strong>Case it, mask on, pick it clean.</strong> That stack is 30% more time, 45% fewer sightings and a quiet entry.</li>
+    <li><strong>Do not hold up shops you need.</strong> Fourteen days is a long time to be barred from your nearest hardware shop.</li>
+    <li><strong>Decide about your record first.</strong> One conviction closes banking, law, medicine, security and trading jobs for good.</li>
+  </ol>
+</section>
+
+<footer>
+  Checked against HyperCity Version 24. Every number here is read from the game's own rules and tables. Payouts and prices have not had a balance pass yet, so they may change in later versions.
+</footer>
+
+</div>
