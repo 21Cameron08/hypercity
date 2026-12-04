@@ -85,7 +85,7 @@ Also built and integrated (each verified in the running game by its builder, the
 - `node tools/e2e_items.js [shotDir]` — every item function through the same call the Belongings screen makes.
 - `node tools/e2e_web.js [shotDir]` — the browser driven by real typing: search, all three sites, a fine paid, an ad sold and bought.
 - `node tools/e2e_sites.js [shotDir]` — the six extra websites, including a winning lottery ticket through midnight.
-- `node tools/e2e_sound.js [shotDir]` — 18 situations: parameters sent, layers sounding, music, RMS/peak of the master bus; then the title change log.
+- `node tools/e2e_sound.js [shotDir]` — 17 situations: parameters sent, layers sounding, music, RMS/peak of the master bus; then the title change log.
 - `node tools/e2e_police.js` — patrols, arrest on foot, cruiser response, losing the heat by hiding.
 - `node tools/check_reach.js` — every interaction point in every interior is reachable from its door.
 - `node tools/e2e_walk.js out.png` and `node tools/e2e_build.js out.png` — real keyboard/mouse input.
