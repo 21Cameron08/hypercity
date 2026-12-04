@@ -91,6 +91,7 @@ Also built and integrated (each verified in the running game by its builder, the
 - `node tools/e2e_web.js [shotDir]` — the browser driven by real typing: search, all three sites, a fine paid, an ad sold and bought.
 - `node tools/e2e_sites.js [shotDir]` — the six extra websites, including a winning lottery ticket through midnight.
 - `node tools/e2e_east.js [shotDir]` — loads a save from before the city grew (`tools/fixtures/`) and checks it is unchanged, then the new homes, shops, jobs, transit and a walk into Millbrook by key presses.
+- `node tools/e2e_blend.js [shotDir]` — the east side appears on the dispatch board, every website, search, street chatter, transit and the housing lists.
 - `node tools/shots.js outDir id1,id2 [hour] [weather]` — screenshot the street outside any buildings.
 - `node tools/e2e_sound.js [shotDir]` — 17 situations: parameters sent, layers sounding, music, RMS/peak of the master bus; then the title change log.
 - `node tools/e2e_police.js` — patrols, arrest on foot, cruiser response, losing the heat by hiding.

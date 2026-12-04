@@ -840,6 +840,25 @@
     Halcyon's bar charges for the view. I looked twice.
     Tide's coming in. Move the towel.
     I could live here. I can't. But I could.`;
+  P['ambient.suburb'] = L`
+    Bins go out Thursday. Not Wednesday. Thursday.
+    Whose turn is it to host the barbecue?
+    They painted the door yellow. There's been talk.
+    Mow it Saturday. Not before nine, we're not animals.
+    FreshWay's out of the good bread again.
+    Twenty minutes to downtown. Twenty-five with the lights.
+    The kids have chalked the whole pavement. It's an improvement.
+    Someone on Wren Close got a pool. A POOL.
+    I moved out here for the quiet. Now I can hear myself think. Mixed blessing.
+    Is that a new car at number five? Leased. Definitely leased.
+    The Griddle does a breakfast that fixes most things.
+    That lost cat poster's been up three weeks. The cat's fine. I see it daily.
+    The hardware man talked me out of the wrong screws. Twice.
+    We wave. We don't know their names, but we wave.
+    You can park outside your own house here. Imagine.
+    The metro's a ten minute walk, which everyone drives.
+    Sprinklers come on at six. You learn which side to walk on.
+    One day I'm going to finish that fence.`;
   P['ambient.hills'] = L`
     The gardener's gardener is late.
     No, the OTHER car. The quiet one.

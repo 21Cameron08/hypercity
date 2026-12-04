@@ -171,7 +171,7 @@
       if (def.floors) rows.push(h('div.col', { style: { gap: '2px' } }, [h('span.cap', 'Directory')].concat(def.floors.map((f) => h('div.kv', [h('span', { style: { color: 'var(--fg)' } }, f.name), h('span', 'Fl ' + f.n)])))));
       if (def.jobs && def.jobs.length) rows.push(h('div.kv', [h('span', 'Employs'), h('span', { style: { fontFamily: 'var(--f-body)', textTransform: 'capitalize' } }, def.jobs.map((j) => j.replace(/_/g, ' ')).join(', '))]));
       if (def.corp) rows.push(h('div.row', [h('span.xs.mut', 'Listed parent'), h('button.app-tk', { onclick: () => ctx.open('broker', { view: 'stock', tk: def.corp }) }, def.corp)]));
-    } else if (p.spot && p.spot.t === 'metro') rows.push(h('div.sm.mut', 'Line serves all seven districts. Trains every few minutes, around the clock.'));
+    } else if (p.spot && p.spot.t === 'metro') rows.push(h('div.sm.mut', 'Line serves every district. Trains every few minutes, around the clock.'));
     return h('div.card.app-sel', [
       h('div.row.top', [h('div.app-av.sq', { style: { background: p.col } }, HC.ui.icon(p.cats[0] === 'food' || p.cats[0] === 'coffee' ? 'food' : p.cats[0] === 'bank' ? 'bank' : p.cats[0] === 'housing' ? 'home' : p.cats[0] === 'cars' ? 'car' : p.cats[0] === 'jobs' ? 'work' : p.cats[0] === 'health' ? 'heart' : p.cats[0] === 'transit' ? 'pin' : p.cats[0] === 'fun' ? 'star' : 'cart', '#fff', 2)),
         h('div.grow', [h('div.h2', p.name), h('div.xs.mut', (dn ? dn.name : '') + (blocksAway(p) ? ' · ' + blocksAway(p) : ''))]), h('button.x', { title: 'Close', onclick: () => { MS.sel = null; ctx.refresh(); } }, '×')]),

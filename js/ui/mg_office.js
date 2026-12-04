@@ -741,8 +741,9 @@
 
   /* ====================================================================== 9. DISPATCH (logistics / taxi dispatcher)
      cfg: { level, secs, mode:'freight'|'taxi', capacity }  — route one vehicle through pickups and drop-offs against the best possible time. */
-  const NODES = [['hills', 62, 50], ['downtown', 212, 42], ['intl', 356, 104], ['oldtown', 72, 164], ['ent', 214, 152], ['industrial', 96, 268], ['waterfront', 318, 252]];
-  const EDGES = [[0, 1], [0, 3], [1, 4], [1, 2], [3, 4], [2, 4], [3, 5], [4, 6], [5, 6], [2, 6], [4, 5]];
+  const NODES = [['hills', 62, 50], ['downtown', 212, 42], ['intl', 356, 104], ['oldtown', 72, 164], ['ent', 214, 152], ['industrial', 96, 268], ['waterfront', 318, 252], ['suburb', 382, 184]];
+  const EDGES = [[0, 1], [0, 3], [1, 4], [1, 2], [3, 4], [2, 4], [3, 5], [4, 6], [5, 6], [2, 6], [4, 5], [2, 7], [6, 7]];
+  const NN = NODES.length;
   const JC = ['#3fe0e8', '#ffb52e', '#b78cff', '#62d68c'];
   MG.def('dispatch', {
     name: 'Dispatch Board', help: 'Click districts to route the vehicle. Pickups and drop-offs happen on arrival. Beat the planner’s time.',
@@ -771,9 +772,9 @@
         const w = EDGES.map((e) => Math.max(3, Math.round(Math.hypot(NODES[e[0]][1] - NODES[e[1]][1], NODES[e[0]][2] - NODES[e[1]][2]) / 22 + r.r(-2, 3))));
         const dist = NODES.map((a, i) => NODES.map((b, j) => (i === j ? 0 : 999)));
         EDGES.forEach((e, i) => { dist[e[0]][e[1]] = dist[e[1]][e[0]] = w[i]; });
-        for (let k = 0; k < 7; k++) for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) if (dist[i][k] + dist[k][j] < dist[i][j]) dist[i][j] = dist[i][k] + dist[k][j];
-        const nj = L <= 1 ? 2 : L <= 3 ? 3 : 4, jobs = [], start = taxi ? r.i(7) : 5;
-        for (let i = 0; i < nj; i++) { let from, to; do { from = r.i(7); to = r.i(7); } while (from === to || jobs.some((j) => j.from === from && j.to === to)); jobs.push({ from, to, s: 0, who: taxi ? O.name(r).split(' ')[0] : r.pick(['crates', 'parcels', 'kegs', 'flowers', 'tyres', 'ice', 'servers', 'fish']) }); }
+        for (let k = 0; k < NN; k++) for (let i = 0; i < NN; i++) for (let j = 0; j < NN; j++) if (dist[i][k] + dist[k][j] < dist[i][j]) dist[i][j] = dist[i][k] + dist[k][j];
+        const nj = L <= 1 ? 2 : L <= 3 ? 3 : 4, jobs = [], start = taxi ? r.i(NN) : 5;
+        for (let i = 0; i < nj; i++) { let from, to; do { from = r.i(NN); to = r.i(NN); } while (from === to || jobs.some((j) => j.from === from && j.to === to)); jobs.push({ from, to, s: 0, who: taxi ? O.name(r).split(' ')[0] : r.pick(['crates', 'parcels', 'kegs', 'flowers', 'tyres', 'ice', 'servers', 'fish']) }); }
         S = { cur: start, jobs, t: 0, dist, w, trail: [start], over: false };
         S.par = solve(dist, jobs, start); arrive(S); draw(); panel();
         ctx.status((taxi ? 'Fares' : 'Loads') + ' this run: ' + nj + '. Capacity ' + cap + '. Planner’s best: ' + S.par + ' min.');
@@ -794,7 +795,7 @@
         side.appendChild(h('div.kv', [h('span', 'Planner’s best'), h('span', S.par + ' min')]));
         side.appendChild(h('div.kv', [h('span', 'On board'), h('span', S.jobs.filter((j) => j.s === 1).length + ' / ' + cap)]));
         S.jobs.forEach((j, i) => side.appendChild(h('div.li', { style: { opacity: j.s === 2 ? 0.4 : 1 } }, [h('span.mgo-seq', { style: { background: JC[i] } }, 'ABCD'[i]), h('div.grow', [h('div.t.sm', j.who), h('div.s', nm[j.from] + ' → ' + nm[j.to])]), h('span.pill' + (j.s === 1 ? '.acc' : j.s === 2 ? '.good' : ''), ['waiting', 'aboard', 'done'][j.s])])));
-        side.appendChild(h('div.xs.mut', [h('span.kbd', '1-7'), ' drive there. Solid tag = pickup, outlined = drop-off.']));
+        side.appendChild(h('div.xs.mut', [h('span.kbd', '1-' + NN), ' drive there. Solid tag = pickup, outlined = drop-off.']));
       }
       function draw() {
         g.clearRect(0, 0, 430, 318); g.font = '10px monospace'; g.textAlign = 'center';
@@ -806,7 +807,7 @@
         });
       }
       cv.addEventListener('click', (e) => { const b = cv.getBoundingClientRect(), x = ((e.clientX - b.left) / b.width) * 430, y = ((e.clientY - b.top) / b.height) * 318; move(NODES.findIndex((n) => Math.hypot(n[1] - x, n[2] - y) < 24)); });
-      const km = {}; for (let i = 0; i < 7; i++) km[String(i + 1)] = () => move(i); K.set(km);
+      const km = {}; for (let i = 0; i < NN; i++) km[String(i + 1)] = () => move(i); K.set(km);
       el._move = move; round();
     }
   });

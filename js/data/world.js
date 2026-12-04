@@ -22,7 +22,7 @@
     industrial: { id: 'industrial', name: 'Rustwater',        kind: 'Industrial District',    color: '#8a8478', propValue: 0.55, crime: 0.55, wealth: 1, foot: 0.3, traffic: 0.55, lamp: '#ffb060',
                   blurb: 'Forklifts, shift horns and the last honest lunch counters in the city.' },
     intl:       { id: 'intl',       name: 'Tradewinds',       kind: 'International District', color: '#e2a03a', propValue: 0.95, crime: 0.25, wealth: 2, foot: 0.8, traffic: 0.4, lamp: '#ffd27a',
-                  blurb: 'Forty cuisines in six blocks, named for the families who came in on the trade ships.' },
+                  blurb: 'Forty cuisines in nine blocks, named for the families who came in on the trade ships.' },
     waterfront: { id: 'waterfront', name: 'The Strand',       kind: 'Waterfront',             color: '#3fb6c2', propValue: 1.7, crime: 0.12, wealth: 4, foot: 0.6, traffic: 0.35, lamp: '#fff0c8',
                   blurb: 'Boardwalk, salt air and rents that assume you own a boat.' },
     hills:      { id: 'hills',      name: 'Aurelia Heights',  kind: 'Luxury Hills',           color: '#e8c95a', propValue: 5.5, crime: 0.05, wealth: 5, foot: 0.15, traffic: 0.2, lamp: '#fff6da',

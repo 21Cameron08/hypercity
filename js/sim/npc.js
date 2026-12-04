@@ -39,7 +39,7 @@
   const HOUSES_X = ['tern3', 'wren4', 'maple3', 'maple9', 'orchard4'];      /* family homes that are lived in, so not for sale */
   /* mansion households that are NOT for sale */
   const TYCOONS = [['hawthorne', 'Cornelius', 'Hawthorne', 'm', 'fvn'], ['solenne', 'Vivienne', 'Solenne', 'f', 'spiretower'], ['sterling', 'Augustus', 'Sterling', 'm', 'aurum']];
-  const UNI_B = { bun1: 'bunbaron', bun2: 'bunbaron', drip1: 'drip', drip2: 'drip', freshway: 'freshway', pennywise: 'pennywise' };
+  const UNI_B = { bun1: 'bunbaron', bun2: 'bunbaron', drip1: 'drip', drip2: 'drip', freshway: 'freshway', freshway2: 'freshway', pennywise: 'pennywise' };
   const UNI_R = { cook: 'chef', server: 'server', host: 'server', mechanic: 'mechanic', foreman: 'construction', hand: 'warehouse', police: 'police', guard: 'guard', doctor: 'doctor', nurse: 'nurse', pharmacist: 'doctor', bartender: 'bartender', dealer_casino: 'dealer', bouncer: 'bouncer', valet: 'valet', teller: 'teller', manager: 'suit_exec', trader: 'suit_exec', exec: 'suit_exec', judge: 'suit_exec', janitor: 'janitor', vendor: null };
 
   function spans(hours) {

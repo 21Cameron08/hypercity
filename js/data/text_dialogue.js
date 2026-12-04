@@ -634,7 +634,7 @@
     Ironworks laid off a line last year. You can still feel it.
     Nobody dresses up for Rustwater. Rustwater doesn't dress up for you.`;
   P['small.district.intl'] = L`
-    Forty kitchens in six blocks. I've eaten at thirty-one. I'm pacing myself.
+    Forty kitchens in nine blocks. I've eaten at thirty-one. I'm pacing myself.
     You can get any spice on earth here and three that aren't.
     The market's loudest at seven. Bring cash and an opinion.
     My building has nine languages and one working lift.
@@ -659,6 +659,19 @@
     Kids fish off the south pier for crabs. Best entertainment in {city}.
     At night the lights double in the water. Two cities for the price of one.
     Somebody's yacht is called 'Liquidity'. I think about that a lot.`;
+  P['small.district.suburb'] = L`
+    Millbrook's quiet. People say that like it's an insult.
+    We came out here for a garden. Now the garden owns our weekends.
+    Everybody waves in Millbrook. Nobody knows anybody's surname.
+    It's twenty minutes from everything. That's the pitch and the catch.
+    The plaza's got a grocer, a pizza place and a barber. That's a whole life, really.
+    You can hear crickets out here. First week, it kept me up.
+    Prices on Maple Court went up again. We're rich until we try to move.
+    The Griddle knows my order. I find that comforting and slightly worrying.
+    Out here a strange car parked for an hour is news.
+    Kids ride bikes in the road like it's nineteen-seventy. I like it.
+    Tern Point's the dream. Sea out the back door. I walk past it on purpose.
+    I used to live over a bar in the Glow. I sleep now. I miss it sometimes.`;
   P['small.district.hills'] = L`
     Up here the hedges have gardeners and the gardeners have assistants.
     Every gate's got a camera. Wave. They like that.
