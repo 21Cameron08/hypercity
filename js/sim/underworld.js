@@ -505,7 +505,12 @@
   const oldSalvage = HC.svc.salvage;
   HC.svc.salvage = function (s) { if (U.knows('chopshop')) return chopUI(); const n = hotCars().length; oldSalvage(s); if (n) { U.reveal('chopshop'); setTimeout(() => toast('"Next time come round the back. There is a board with what people are asking for."'), 1200); } };
   const oldLift = HC.crime.shoplift;
-  HC.crime.shoplift = function (o) { const b = U.burg; if (b && o && b.b === o.b) { if (o.take) o.take({ stolen: true }); b.value += o.value || 0; return true; } return oldLift(o); };
+  HC.crime.shoplift = function (o) { const b = U.burg; if (b && o && b.b === o.b) {
+      /* a basket carried out the door hands itself over; a single pocketed item has to be moved here */
+      if (o.take) o.take({ stolen: true });
+      else { for (const it of o.items || []) { HC.inv.add(it.id, it.q || 1, { cond: it.row && it.row.cond, stolen: true, silent: true }); try { HC.catalog.take(o.shop, it.id, it.q || 1, it.row); } catch (e) { /* shelf already empty */ } } sfx('click'); toast('Into your coat: ' + $(o.value || 0) + ' of stock.', 'good'); }
+      b.value += o.value || 0; return true;
+    } return oldLift(o); };
   const oldReg = HC.act.register;
   HC.act.register = function (spot) { if (U.burg && P().inside && P().inside.b === U.burg.b) return crackTill(spot); if (armed() && P().inside) return holdUp(spot); return oldReg(spot); };
   const oldTeller = HC.svc.teller;

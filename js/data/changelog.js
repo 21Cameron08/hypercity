@@ -5,7 +5,10 @@
   'use strict';
   const HC = (window.HC = window.HC || {}); HC.data = HC.data || {};
   HC.data.changelog = [
-    { date: '2026-12-04', title: 'Under the Counter', notes: [
+    { date: '2026-12-04', title: 'Light Fingers', notes: [
+    'Pocketing an item during a break-in now puts it in your inventory. Before this fix it was counted in the haul but never handed over.',
+    'The first official playstyle guide, The Criminal Guide, is out.' ] },
+  { date: '2026-12-04', title: 'Under the Counter', notes: [
     "Kessler's back room now always carries the tools of the trade: the slim jim, the electric pick gun, the relay box, skeleton keycards, a ski mask and a police scanner.",
     'Lock picking is clearer: only the pin that can be set lights its band, and a line under the lock says whether the pin you are on binds or is loose.' ] },
   { date: '2026-12-04', title: 'The East Side', notes: [
