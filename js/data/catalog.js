@@ -100,7 +100,7 @@
       where: (p, t) => !p.limited && legal(p) && ((softGoods(p) && !has(p, 'import') && p.tier >= 2 && p.tier <= Math.min(4, t + 1) && p.price < 3000 && !inn(p.brand, ['krsh', 'nightshift', 'halfpipe', 'ironside'])) || (p.cat === 'watch' && p.price < 5000 && !p.year) ||
         (p.cat === 'jewelry' && p.tier <= 3) || (p.furn && !p.collect && p.tier >= 2 && p.tier <= 3 && inn(p.shelf, ['decor', 'lighting']) ) || (p.shelf === 'kitchen' && p.price < 300 && p.tier >= 2) || (inn(p.shelf, ['audio', 'phones']) && p.price < 1500 && p.tier >= 3) ||
         (p.cat === 'gift' && p.sub !== 'flowers') || (p.cat === 'health' && p.price > 100)) },
-    blackmarket: { name: 'Black Market', size: 36, markup: 1, restockDays: 2, sale: 0, limitedOK: true, shelves: ['contraband', 'handguns', 'longguns', 'melee', 'ammo', 'armor', 'tools', 'watches', 'jewelry'], buys: { cats: '*', rate: 0.55, stolen: true, contraband: 0.9 },
+    blackmarket: { name: 'Black Market', size: 36, markup: 1, restockDays: 2, sale: 0, limitedOK: true, staple: (p) => (p.tags || []).some((g) => g === 'lockpick' || g === 'carjack' || g === 'mask' || g === 'scanner'),   /* the tools of the trade are always in */ shelves: ['contraband', 'handguns', 'longguns', 'melee', 'ammo', 'armor', 'tools', 'watches', 'jewelry'], buys: { cats: '*', rate: 0.55, stolen: true, contraband: 0.9 },
       where: (p) => p.contraband || (p.weapon && !p.weapon.legal) || has(p, 'illegal') || p.cat === 'ammo' || (p.cat === 'armor') || has(p, 'mask') ||
         (inn(p.cat, ['watch', 'jewelry']) && p.tier >= 4 && p.price > 2000 && p.price < 120000 && HC.strHash(p.id) % 4 === 0),
       hot: (p) => !p.contraband && legal(p) && inn(p.cat, ['watch', 'jewelry']) },
@@ -175,6 +175,7 @@
     const chosen = scored.slice(0, want), seen = {};
     for (const c of chosen) { const sh = t.shelfOf ? t.shelfOf(c[1]) : c[1].shelf; seen[sh] = (seen[sh] || 0) + 1; }
     for (let i = want; i < scored.length; i++) { const sh = t.shelfOf ? t.shelfOf(scored[i][1]) : scored[i][1].shelf; if ((seen[sh] || 0) < 2) { chosen.push(scored[i]); seen[sh] = (seen[sh] || 0) + 1; } }
+    if (t.staple) for (const sc of scored) if (t.staple(sc[1]) && chosen.indexOf(sc) < 0) chosen.push(sc);        /* lines this kind of shop never runs out of range on */
     const mk = typeof t.markup === 'function' ? t.markup(tier) : t.markup, c = cpi(), arr = [];
     for (const [, p, h] of chosen) {
       const used = t.used === true || (t.used && t.used(p)), hot = !!(t.hot && t.hot(p));
