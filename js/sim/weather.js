@@ -71,6 +71,6 @@
     nf = Math.max(nf, env.cloud > 0.75 ? (env.kind === 'storm' ? 0.45 : 0.18) * env.cloud : 0, env.fog * 0.3);
     env.nf = nf; env.amb = HC.px.hex(r, g, b);
     /* lightning */
-    if (env.kind === 'storm' && dt) { thunderT -= dt; if (thunderT <= 0) { thunderT = 5 + Math.random() * 14; if (HC.world.cur && HC.world.cur.outdoor) HC.render.flash(0.55); if (HC.audio) setTimeout(() => HC.audio.thunder && HC.audio.thunder(0.5 + Math.random() * 0.5), 300 + Math.random() * 900); } }
+    if (env.kind === 'storm' && dt) { thunderT -= dt; if (thunderT <= 0) { thunderT = 5 + Math.random() * 14; if (HC.world.cur && HC.world.cur.outdoor) HC.render.flash(0.55); if (HC.audio) setTimeout(() => { const inside = HC.world.cur && !HC.world.cur.outdoor; if (inside) HC.audio.sfx('thunder', { vol: 0.22 + Math.random() * 0.12, rate: 0.8 }); else if (HC.audio.thunder) HC.audio.thunder(0.5 + Math.random() * 0.5); }, 300 + Math.random() * 900); } }
   }
 })();

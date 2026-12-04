@@ -50,6 +50,12 @@ checked in a real browser (`node tools/play.js out.png "<js>"` loads `index.html
   tickets, drawn at midnight, ~60% payout) and the unlisted `undertow.pv` (chop orders, contraband price
   sheet by district, races; needs street standing; the Ledger blotter leaks the address).
   A new site is one `add(host, fn, indexRows)` call.
+- Sound: `js/sim/soundscape.js` tells the audio engine where the listener is twice a second (district, room
+  type, rain, wind, night, traffic and people nearby, open water) and picks venue music by menu, shop type or
+  building kind. Shut or broken-into shops are silent; the car radio, home record player and title theme are
+  left alone. Thunder is muffled indoors. Verified by measured output level and engine state, not by ear.
+- Change log: `js/data/changelog.js`, newest first; the title screen shows the first three. Add one entry
+  with every update (logging began with the Sound & Ambience update).
 - Combat: draw/holster, mouse aim, hitscan fire, melee weapons, magazines and reserve ammo, body armour,
   bystander panic, guards and police who return fire (`js/sim/combat.js`).
 - Finance: economy, four banks, cards, loans, credit score, stock market, Bank / Tradewise / Ledger apps.
@@ -79,6 +85,7 @@ Also built and integrated (each verified in the running game by its builder, the
 - `node tools/e2e_items.js [shotDir]` — every item function through the same call the Belongings screen makes.
 - `node tools/e2e_web.js [shotDir]` — the browser driven by real typing: search, all three sites, a fine paid, an ad sold and bought.
 - `node tools/e2e_sites.js [shotDir]` — the six extra websites, including a winning lottery ticket through midnight.
+- `node tools/e2e_sound.js [shotDir]` — 18 situations: parameters sent, layers sounding, music, RMS/peak of the master bus; then the title change log.
 - `node tools/e2e_police.js` — patrols, arrest on foot, cruiser response, losing the heat by hiding.
 - `node tools/check_reach.js` — every interaction point in every interior is reachable from its door.
 - `node tools/e2e_walk.js out.png` and `node tools/e2e_build.js out.png` — real keyboard/mouse input.

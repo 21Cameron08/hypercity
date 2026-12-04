@@ -1,0 +1,15 @@
+/* HYPERCITY — change log. Newest first. The title screen shows the first three entries.
+   Add one entry at the top with every update: { date: 'YYYY-MM-DD', title, notes: [short plain sentences] }.
+   Logging began with the Sound & Ambience update; earlier updates are not listed. */
+(function () {
+  'use strict';
+  const HC = (window.HC = window.HC || {}); HC.data = HC.data || {};
+  HC.data.changelog = [
+    { date: '2026-12-04', title: 'Sound & Ambience', notes: [
+      'Each district has its own background sound: traffic, birds, gulls, machinery, nightlife.',
+      'Rain, wind and storms can be heard, and are muffled when you step indoors.',
+      'Shops, cafes, bars and gyms play music, and every kind of room has its own tone.',
+      'This change log on the title screen.'
+    ] }
+  ];
+})();

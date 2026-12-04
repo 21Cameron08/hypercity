@@ -67,6 +67,9 @@
     ]);
     root.appendChild(h('div.tt-top', [lg, h('div.tt-sub', HC.data.city.name), h('div.tt-tag', 'A city life, one pay cheque at a time.')]));
     root.appendChild(h('div.tt-bot', [menu, h('div.tt-foot.hud-sh', 'Lumen Street, The Glow · ' + HC.data.city.motto)]));
+    const log = (HC.data.changelog || []).slice(0, 3), MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const when = (d) => { const p = String(d || '').split('-'); return p.length === 3 ? MON[+p[1] - 1] + ' ' + +p[2] + ', ' + p[0] : d || ''; };
+    if (log.length) root.appendChild(h('div.tt-log', [h('div.tt-log-h', 'What’s new')].concat(log.map((e, i) => h('div.tt-log-e' + (i ? '.old' : ''), [h('div.tt-log-t', [h('b', e.title), h('span', when(e.date))]), h('ul', (e.notes || []).map((n) => h('li', n)))])))));
   }
   function resume() {
     const ok = HC.game.load();

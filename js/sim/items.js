@@ -232,7 +232,7 @@
 
   /* ---------- weather on your back ---------- */
   function tick() {
-    const m = world.cur, e = HC.env, p = P(), s = S(); if (!m || !m.outdoor || p.veh || !e || HC.player.sleeping) return;
+    const m = world.cur, e = HC.env, p = P(), s = S(); if (!m || !m.outdoor || p.veh || !e || HC.player.sleeping || HC.ui.titleActive) return;
     if (e.rain > 0.2 || e.snow > 0.2) { if (!IT.dry()) { HC.player.applyEffects({ stress: 0.06, energy: -0.03 }); if (HC.time.min - s.wetT > 360) { s.wetT = HC.time.min; toast('You are getting soaked. An umbrella would keep you dry.', 'bad'); } } }
     if (e.temp <= 3 && !wornTag('winter')) { HC.player.applyEffects({ energy: -0.04, stress: 0.03 }); if (s.coldDay !== HC.time.day) { s.coldDay = HC.time.day; toast('It is ' + e.temp + '°C and you are not dressed for it. A coat, scarf or beanie would help.', 'bad'); } }
   }
