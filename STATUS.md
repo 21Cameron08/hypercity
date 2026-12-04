@@ -85,6 +85,7 @@ Also built and integrated (each verified in the running game by its builder, the
 
 - `node tools/e2e_life.js` — bank account, job shift, wages, groceries, eating, stocks, renting, driving,
   arrest, save/reload. Prints a JSON report and any console errors.
+- `node tools/e2e_crimepay.js` — every basic crime pays what its screen says: fence (single and stack), pocketing, basket walk-out, pickpocket, salvage sale, arrest fine.
 - `node tools/e2e_under.js` — every underworld flow, with minigames stubbed to a fixed good result.
 - `node tools/e2e_ball.js` — a full shoot-around and a match, driven by real key presses.
 - `node tools/e2e_items.js [shotDir]` — every item function through the same call the Belongings screen makes.

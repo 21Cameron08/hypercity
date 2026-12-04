@@ -130,7 +130,7 @@ footer { border-top: 4px solid var(--ink); padding-top: 16px; color: var(--muted
     <li><div><strong>Pick a few pockets in a quiet street.</strong> Talk to someone and choose "Pick their pocket". Every crime nobody sees gives Stealth XP and street rep, and Stealth makes everything after this safer.</div></li>
     <li><div><strong>Wait for a small shop to close, then walk up to its door.</strong> With the pick set on you the door offers "Pick the lock". Only one pin takes at a time: step along the pins until one trembles and its band lights up, then press Space while the moving bar is inside the band.</div></li>
     <li><div><strong>Crack the till, pocket stock, and leave before the timer runs out.</strong> The message on entry tells you how many seconds the silent alarm gives you. Out in time, the whole job counts as quiet.</div></li>
-    <li><div><strong>Sell the stock to Kessler's back room.</strong> Stolen goods fetch 45% of their value there, no questions. Till cash is yours straight away.</div></li>
+    <li><div><strong>Sell the stock to Kessler's back room.</strong> He pays about a quarter of the shop price for jewellery and far less for everyday goods, so steal the right things. Till cash is yours straight away.</div></li>
     <li><div><strong>If anyone saw you, get out of sight and stay indoors.</strong> Do not walk around carrying stolen goods while you have stars.</div></li>
   </ol>
 </section>
@@ -190,7 +190,7 @@ footer { border-top: 4px solid var(--ink); padding-top: 16px; color: var(--muted
     <tr><td>Stolen goods</td><td>All confiscated</td></tr>
     <tr><td>Contraband</td><td>Seized, plus a possession charge of 30% of its list value</td></tr>
     <tr><td>Heist money waiting to clear</td><td>Gone, and you lose 3 standing with the Velvet Room</td></tr>
-    <tr><td>Record</td><td>Permanent in Version 25. Security, casino dealing, banking, law, medicine, trading and executive jobs require a clean one</td></tr>
+    <tr><td>Record</td><td>Permanent in Version 26. Security, casino dealing, banking, law, medicine, trading and executive jobs require a clean one</td></tr>
   </table></div>
   <div class="warn"><b>The expensive mistake</b>A stolen car counts at its full price. Get seen taking a $100,000 car and the fine starts at $150,000. Take expensive cars where nobody is standing.</div>
 </section>
@@ -266,7 +266,7 @@ footer { border-top: 4px solid var(--ink); padding-top: 16px; color: var(--muted
 
     <div class="job">
       <h3>Shoplifting</h3>
-      <div class="tags"><span class="pay">45% of value at the fence</span><span>Risky early</span></div>
+      <div class="tags"><span class="pay">10% to 38% of shop price at the fence</span><span>Risky early</span></div>
       <p>Pocket an item from a shelf, or walk out with an unpaid basket. The clerk's chance to notice starts at 45% and rises with the price, so take small things until Stealth is up. Being caught bars you from that shop for three days.</p>
     </div>
 
@@ -294,8 +294,23 @@ footer { border-top: 4px solid var(--ink); padding-top: 16px; color: var(--muted
         <li><strong>Pocket it</strong> takes one of that item straight into your inventory and closes the shelf.</li>
         <li>Fill a basket from several shelves, then leave. That is fewer clicks per item than pocketing.</li>
         <li>You carry 20 items. A worn tote adds 7, a messenger bag 9, a backpack 14. Anything over the limit goes to your storage at home.</li>
-        <li>Everything you take is marked stolen. Kessler pays 45% of its value, and an arrest confiscates all of it.</li>
-        <li>Nothing rolls for witnesses while you take things. The job is judged once, when you leave or when the alarm rings.
+        <li>Everything you take is marked stolen, and an arrest confiscates all of it.</li>
+        <li>Nothing rolls for witnesses while you take things. The job is judged once, when you leave or when the alarm rings.</li>
+      </ul>
+      <p><strong>What Kessler pays.</strong> He pays 45% of an item's second-hand value, and second-hand value depends on what the item is. As a share of the shop price for goods in new condition:</p>
+      <div class="tw"><table>
+        <tr><th>Stolen goods</th><th class="r">Kessler pays about</th></tr>
+        <tr><td>Collectibles</td><td class="r num">38%</td></tr>
+        <tr><td>Jewellery</td><td class="r num">25%</td></tr>
+        <tr><td>Watches, weapons</td><td class="r num">22%</td></tr>
+        <tr><td>Electronics, decor</td><td class="r num">18%</td></tr>
+        <tr><td>Shoes, accessories, tools</td><td class="r num">13%</td></tr>
+        <tr><td>Clothing</td><td class="r num">11%</td></tr>
+        <tr><td>Food, drink, groceries, medicine</td><td class="r num">Next to nothing</td></tr>
+      </table></div>
+      <ul>
+        <li>A $1,150 pair of pearl earrings fetches about $320. A $9 T-shirt fetches $1.</li>
+        <li>Rob jewellers, watch shops and collectible shops. Corner shops are only worth the till.
         <li>Stay past the timer and the alarm counts as a certain sighting.</li>
       </ul>
     </div>
@@ -464,7 +479,7 @@ footer { border-top: 4px solid var(--ink); padding-top: 16px; color: var(--muted
 </section>
 
 <footer>
-  Checked against HyperCity Version 25. Every number here is read from the game's own rules and tables. Payouts and prices have not had a balance pass yet, so they may change in later versions.
+  Checked against HyperCity Version 26. Every number here is read from the game's own rules and tables. Payouts and prices have not had a balance pass yet, so they may change in later versions.
 </footer>
 
 </div>

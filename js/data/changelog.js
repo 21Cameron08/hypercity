@@ -6,7 +6,9 @@
   const HC = (window.HC = window.HC || {}); HC.data = HC.data || {};
   HC.data.changelog = [
     { date: '2026-12-04', title: 'Light Fingers', notes: [
+    "Kessler's back room pays for stolen goods again. Every sale was paying $0.",
     'Pocketing an item during a break-in now puts it in your inventory. Before this fix it was counted in the haul but never handed over.',
+    'A stolen car sold at the salvage counter now leaves your garage list, so it cannot be sold twice.',
     'The first official playstyle guide, The Criminal Guide, is out.' ] },
   { date: '2026-12-04', title: 'Under the Counter', notes: [
     "Kessler's back room now always carries the tools of the trade: the slim jim, the electric pick gun, the relay box, skeleton keycards, a ski mask and a police scanner.",
