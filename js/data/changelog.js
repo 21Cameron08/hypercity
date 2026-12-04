@@ -6,7 +6,8 @@
   const HC = (window.HC = window.HC || {}); HC.data = HC.data || {};
   HC.data.changelog = [
     { date: '2026-12-04', title: 'Under the Counter', notes: [
-    "Kessler's back room now always carries the tools of the trade: the slim jim, the electric pick gun, the relay box, skeleton keycards, a ski mask and a police scanner." ] },
+    "Kessler's back room now always carries the tools of the trade: the slim jim, the electric pick gun, the relay box, skeleton keycards, a ski mask and a police scanner.",
+    'Lock picking is clearer: only the pin that can be set lights its band, and a line under the lock says whether the pin you are on binds or is loose.' ] },
   { date: '2026-12-04', title: 'The East Side', notes: [
     'Tradewinds and The Strand run one avenue further east, with new shops, cafes, a crab shack and more of Seabright Lane.',
     'Past Orchard Ave is Millbrook: a quiet suburb with a strip mall, a diner, a gas station, a green and its own metro stop.',

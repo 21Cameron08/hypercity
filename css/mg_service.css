@@ -109,12 +109,16 @@
 /* ---------- lockpick ---------- */
 .mgs-pins { display: flex; justify-content: center; gap: 14px; padding: 12px; border-radius: 6px; background: linear-gradient(#29243b, #1e1a2c); border: 1px solid #465063; }
 .mgs-pin { position: relative; width: 46px; height: 196px; background: #0d0b16; border: 2px solid #465063; border-radius: 6px; cursor: pointer; overflow: hidden; }
-.mgs-pin .zone { position: absolute; left: 0; right: 0; background: rgba(182, 255, 61, .3); border-top: 1px solid #b6ff3d; border-bottom: 1px solid #b6ff3d; }
+.mgs-pin .zone { position: absolute; left: 0; right: 0; background: rgba(150, 150, 175, .1); border-top: 1px solid #57507a; border-bottom: 1px solid #57507a; }
+.mgs-pin.bind .zone { background: rgba(182, 255, 61, .34); border-color: #b6ff3d; box-shadow: 0 0 10px rgba(182, 255, 61, .45); }
+.mgs-pin.set .zone { background: rgba(98, 214, 140, .18); border-color: rgba(98, 214, 140, .6); }
+.mgs-pin.sel:not(.bind):not(.set) b { opacity: .4; box-shadow: none; }
+.mgs-pinhint { font-size: 12px; color: var(--mut); } .mgs-pinhint.bind { color: #b6ff3d; font-weight: 600; } .mgs-pinhint.set { color: var(--good); }
 .mgs-pin b { position: absolute; left: 3px; right: 3px; height: 6px; margin-top: -3px; background: #b8c4d0; border-radius: 2px; box-shadow: 0 0 6px rgba(255, 255, 255, .5); }
 .mgs-pin .num { position: absolute; top: 2px; left: 0; right: 0; text-align: center; font-size: 10px; color: var(--mut); }
 .mgs-pin.sel { border-color: var(--acc2); box-shadow: 0 0 0 2px rgba(63, 224, 232, .25); } .mgs-pin.set { border-color: var(--good); } .mgs-pin.set b { background: var(--good); box-shadow: none; }
-.mgs-pin.bind { animation: mgsBind .09s infinite alternate; border-color: var(--acc); }
-@keyframes mgsBind { to { transform: translateX(2px); } }
+.mgs-pin.bind { animation: mgsBind .07s infinite alternate; border-color: var(--acc); box-shadow: 0 0 0 3px rgba(255, 181, 46, .3); }
+@keyframes mgsBind { from { transform: translateX(-1.5px); } to { transform: translateX(1.5px); } }
 
 /* ---------- safecrack ---------- */
 .mgs-meter { display: flex; gap: 3px; height: 26px; } .mgs-meter i { flex: 1; background: var(--bg3); border-radius: 2px; } .mgs-meter i.on { background: var(--acc); } .mgs-meter i.pk { background: #b6ff3d; box-shadow: 0 0 8px #b6ff3d; }

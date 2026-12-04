@@ -1078,13 +1078,13 @@
      13. LOCKPICK — abstract pin-setting. cfg.locks (default 1). stats: noise 0..1, opened, broken
      ====================================================================== */
   MG.def('lockpick', {
-    name: 'Lock', help: 'Find the pin that binds, then set it while the pick is in the bright band. Wrong pin drops the lot.',
+    name: 'Lock', help: 'Only one pin will take at a time. Step along the pins until one trembles and its band lights up, then set it while the bar is inside the band. Setting a loose pin drops them all.',
     setup(ctx) {
       const L = ctx.level, r = ctx.rng, N = lv(ctx, [3, 4, 5, 5, 6]), locks = ctx.cfg.locks || 1, maxDmg = lv(ctx, [6, 5, 5, 4, 4]), hw = 0.125 - 0.013 * L;
       let pins, order, step, sel = 0, t = 0, noise = 0, dmg = 0, done = 0, over = false;
       ctx.stats.noise = 0; ctx.stats.opened = false; ctx.stats.broken = false;
       const row = h('div.mgs-pins'), info = h('div.row.sb'), nb = h('i'), db = h('div.row', { style: { gap: '3px' } });
-      ctx.el.appendChild(h('div.xs.mut', [kbd('←'), kbd('→'), ' choose pin · ', kbd('Space'), ' set · the binding pin trembles under tension']));
+      ctx.el.appendChild(h('div.xs.mut', [kbd('←'), kbd('→'), ' try each pin · ', kbd('Space'), ' set · only the pin that trembles can be set']));
       ctx.el.appendChild(row); ctx.el.appendChild(h('div.row', [h('span.cap', 'Noise'), h('div.bar.bad.grow', nb), h('span.cap', 'Pick'), db, h('button.btn.pri', { 'data-act': 'set', onclick: () => set() }, ['Set ', kbd('Space')])])); ctx.el.appendChild(info);
       function fresh() {
         pins = []; order = r.shuffle([...Array(N).keys()]); step = 0; row.textContent = '';
@@ -1096,13 +1096,14 @@
         pins.forEach((p, i) => { p.el.classList.toggle('sel', i === sel); p.el.classList.toggle('set', p.set); p.el.classList.toggle('bind', i === sel && !p.set && order[step] === i); });
         nb.style.width = noise * 100 + '%'; db.textContent = ''; for (let i = 0; i < maxDmg; i++) db.appendChild(h('span.mgs-dmg' + (i < maxDmg - dmg ? '' : '.gone')));
         info.textContent = ''; info.appendChild(h('span.xs.mut', 'Lock ' + Math.min(done + 1, locks) + ' of ' + locks + ' · ' + step + '/' + N + ' pins set'));
+        { const p = pins[sel], bind = !p.set && order[step] === sel; info.appendChild(h('span.mgs-pinhint' + (p.set ? '.set' : bind ? '.bind' : ''), p.set ? 'Pin ' + (sel + 1) + ' is set' : bind ? 'Pin ' + (sel + 1) + ' binds: press Space while the bar is in the band' : 'Pin ' + (sel + 1) + ' is loose. Try another pin')); }
         if (!over) ctx.setScore(((done + step / N) / locks) * 0.5);
       }
       function hurt(n) { noise = clamp(noise + n, 0, 1); dmg++; ctx.stats.noise = noise; ctx.flash('bad'); ctx.sfx('error'); if (dmg >= maxDmg) { over = true; ctx.stats.broken = true; pop(ctx.el, 'Pick snapped!', 'bad'); const sc = ((done + step / N) / locks) * 0.15; setTimeout(() => ctx.finish(sc), 500); } }
       function set() {
         if (over) return; const p = pins[sel]; if (p.set) return;
-        if (order[step] !== sel) { pins.forEach((q) => { q.set = false; }); step = 0; hurt(0.16); pop(ctx.el, 'Pins dropped', 'bad'); draw(); return; }
-        if (Math.abs(posOf(p) - p.z) > hw) { hurt(0.1); pop(ctx.el, 'Slipped', 'bad'); draw(); return; }
+        if (order[step] !== sel) { const step0 = step; pins.forEach((q) => { q.set = false; }); step = 0; hurt(0.16); pop(ctx.el, step0 ? 'Loose pin: all pins dropped' : 'Loose pin: that one will not set yet', 'bad'); draw(); return; }
+        if (Math.abs(posOf(p) - p.z) > hw + 0.016) { hurt(0.1);   /* the bar is 6px tall: touching the band counts */ pop(ctx.el, 'Slipped', 'bad'); draw(); return; }
         p.set = true; step++; ctx.sfx('click'); ctx.flash('good');
         if (step >= N) { done++; ctx.sfx('unlock'); if (done >= locks) { over = true; ctx.stats.opened = true; pop(ctx.el, 'Open', 'good'); const sc = clamp(1 - 0.45 * noise, 0.3, 1); draw(); setTimeout(() => ctx.finish(sc), 500); return; } fresh(); }
         draw();
