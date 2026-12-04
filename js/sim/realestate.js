@@ -15,13 +15,20 @@
     marina_1b: ['marinavista', '5B', 'Marina Vista 5B', 'lux', 1450, 680000], marina_2b: ['marinavista', '6A', 'Marina Vista 6A', 'lux', 2100, 1050000], tideline_2b: ['tideline', '4D', 'Tideline Condo 4D', '2br', 900, 420000],
     break_2b: ['breakwater', '9C', 'The Breakwater 9C', 'lux', 2600, 1400000], break_ph: ['breakwater', 'PH', 'Breakwater Penthouse', 'penthouse', 6200, 4200000], spire_12a: ['spireres', '12A', 'Spire Residences 12A', 'lux', 1900, 920000], spire_19c: ['spireres', '19C', 'Spire Residences 19C', 'lux', 2500, 1300000], spire_ph: ['spireres', 'PH', 'Spire Penthouse', 'penthouse', 9000, 7500000],
     seabright12: ['cottage1', '', '12 Seabright Lane', 'house', 680, 390000], seabright14: ['cottage2', '', '14 Seabright Lane', 'house', 760, 450000], seabright16: ['cottage3', '', '16 Seabright Lane', 'house', 880, 540000],
+    /* the east side */
+    lotus_studio: ['lotus', '2B', 'Lotus Garden 2B', 'studio', 200, 49000], lotus_2b: ['lotus', '4C', 'Lotus Garden 4C', '2br', 590, 222000], orchardct_1b: ['orchardct', '1A', 'Orchard Court 1A', '1br', 390, 138000], orchardct_2b: ['orchardct', '3B', 'Orchard Court 3B', '2br', 640, 248000],
+    orchard2: ['orchard2', '', '2 Orchard Row', 'house', 520, 268000], orchard4: ['orchard4', '', '4 Orchard Row', 'house', 540, 282000], orchard6: ['orchard6', '', '6 Orchard Row', 'house', 575, 305000],
+    maple1: ['maple1', '', '1 Maple Court', 'house', 640, 352000], maple3: ['maple3', '', '3 Maple Court', 'house', 620, 338000], maple5: ['maple5', '', '5 Maple Court', 'house', 690, 384000], maple7: ['maple7', '', '7 Maple Court', 'house', 600, 322000], maple9: ['maple9', '', '9 Maple Court', 'house', 610, 329000],
+    wren2: ['wren2', '', '2 Wren Close', 'house', 760, 448000], wren4: ['wren4', '', '4 Wren Close', 'house', 840, 505000], wren6: ['wren6', '', '6 Wren Close', 'house', 1150, 720000],
+    seabright18: ['cottage4', '', '18 Seabright Lane', 'house', 950, 590000], seabright20: ['cottage5', '', '20 Seabright Lane', 'house', 1020, 655000],
+    tern1: ['tern1', '', '1 Tern Point', 'house', 1500, 920000], tern3: ['tern3', '', '3 Tern Point', 'house', 1800, 1150000], tern5: ['tern5', '', '5 Tern Point', 'house', 2400, 1650000],
     faro: ['faro', '', 'Casa del Faro', 'mansion', 0, 9500000], obsidian: ['obsidian', '', 'The Obsidian', 'mansion', 0, 32000000], solenne: ['solenne', '', 'Villa Solenne', 'mansion', 0, 18000000], hawthorne: ['hawthorne', '', 'Hawthorne Manor', 'mansion', 0, 4800000], sterling: ['sterling', '', 'Sterling Estate', 'mansion', 0, 65000000] };
   D.properties = {};
   for (const id in P) { const a = P[id]; D.properties[id] = { id, b: a[0], unit: a[1], name: a[2], layout: a[3], baseRent: a[4], basePrice: a[5] }; }
   const S = () => HC.state.re, prop = (id) => D.properties[id], prod = (id) => HC.inv.product(id);
   const cpi = () => (HC.econ && HC.econ.cpi) || 1;
   const idx = (p) => (HC.econ && HC.econ.prop && HC.econ.prop[D.buildings[p.b].district]) || 1;
-  const KIND = { share: 'Shared room', studio: 'Studio', '1br': 'One bedroom', '2br': 'Two bedroom', loft: 'Loft', lux: 'Luxury apartment', penthouse: 'Penthouse', house: 'Cottage', mansion: 'Mansion' };
+  const KIND = { share: 'Shared room', studio: 'Studio', '1br': 'One bedroom', '2br': 'Two bedroom', loft: 'Loft', lux: 'Luxury apartment', penthouse: 'Penthouse', house: 'House', mansion: 'Mansion' };
   RE.KIND = KIND;
   RE.value = (id) => Math.round(prop(id).basePrice * idx(prop(id)) / 500) * 500;
   /* what a tenant pays you (or you pay a landlord) per week */

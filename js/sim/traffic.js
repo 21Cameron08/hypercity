@@ -103,7 +103,7 @@
   };
 
   /* ---------- parked + static cars ---------- */
-  const PARK_P = { day: { downtown: 0.72, ent: 0.5, intl: 0.66, oldtown: 0.5, industrial: 0.45, waterfront: 0.5, hills: 0.22 }, night: { downtown: 0.28, ent: 0.76, intl: 0.6, oldtown: 0.7, industrial: 0.22, waterfront: 0.55, hills: 0.3 } };
+  const PARK_P = { day: { downtown: 0.72, ent: 0.5, intl: 0.66, oldtown: 0.5, industrial: 0.45, waterfront: 0.5, hills: 0.22, suburb: 0.3 }, night: { downtown: 0.28, ent: 0.76, intl: 0.6, oldtown: 0.7, industrial: 0.22, waterfront: 0.55, hills: 0.3, suburb: 0.62 } };
   const FIT = [[30000, [1.5, 1.5, 1.5, 1.2, 0.8]], [70000, [0.4, 0.8, 1.2, 1.6, 1.8]], [200000, [0.05, 0.15, 0.5, 1.5, 3]], [1e12, [0, 0.02, 0.1, 0.6, 2.5]]];
   const civ = []; let civTab = null;
   function civTable() {

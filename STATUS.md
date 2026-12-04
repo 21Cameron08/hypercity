@@ -7,7 +7,7 @@ Read `ARCHITECTURE.md` first (structure + contracts), then this file.
 The game boots to a title screen, creates a character and drops the player into Port Verity. Working and
 checked in a real browser (`node tools/play.js out.png "<js>"` loads `index.html?quick=1` headless):
 
-- City: 8 avenues x 7 streets, 131 buildings, seven districts, day/night lighting, weather, wet-street
+- City: 10 avenues x 7 streets, 166 buildings, eight districts, day/night lighting, weather, wet-street
   reflections, seasonal vegetation (`js/world/city.js`, `ground.js`, `render.js`, `js/sim/weather.js`).
 - Interiors: every door leads to a templated interior (`js/world/interiors.js`); shops, restaurants, bank,
   casino, club, offices, lobbies with lifts, homes.
@@ -50,6 +50,11 @@ checked in a real browser (`node tools/play.js out.png "<js>"` loads `index.html
   tickets, drawn at midnight, ~60% payout) and the unlisted `undertow.pv` (chop orders, contraband price
   sheet by district, races; needs street standing; the Ledger blotter leaks the address).
   A new site is one `add(host, fn, indexRows)` call.
+- The east side: columns 7 and 8 of the grid. Tradewinds and The Strand continue for one avenue, then Millbrook
+  (district id `suburb`). Its buildings carry `x: 1` and its blocks sit at the end of `D.blocks`; residents are
+  generated in two passes (`js/sim/npc.js`), so the original 430 keep their ids, names, jobs and homes in old
+  saves. To grow east again: add columns to `colW`, a column to each `districts` row, avenue names, flagged
+  buildings and blocks at the end. Growing west or north would shift saved positions and needs a migration.
 - Sound: `js/sim/soundscape.js` tells the audio engine where the listener is twice a second (district, room
   type, rain, wind, night, traffic and people nearby, open water) and picks venue music by menu, shop type or
   building kind. Shut or broken-into shops are silent; the car radio, home record player and title theme are
@@ -85,6 +90,8 @@ Also built and integrated (each verified in the running game by its builder, the
 - `node tools/e2e_items.js [shotDir]` — every item function through the same call the Belongings screen makes.
 - `node tools/e2e_web.js [shotDir]` — the browser driven by real typing: search, all three sites, a fine paid, an ad sold and bought.
 - `node tools/e2e_sites.js [shotDir]` — the six extra websites, including a winning lottery ticket through midnight.
+- `node tools/e2e_east.js [shotDir]` — loads a save from before the city grew (`tools/fixtures/`) and checks it is unchanged, then the new homes, shops, jobs, transit and a walk into Millbrook by key presses.
+- `node tools/shots.js outDir id1,id2 [hour] [weather]` — screenshot the street outside any buildings.
 - `node tools/e2e_sound.js [shotDir]` — 17 situations: parameters sent, layers sounding, music, RMS/peak of the master bus; then the title change log.
 - `node tools/e2e_police.js` — patrols, arrest on foot, cruiser response, losing the heat by hiding.
 - `node tools/check_reach.js` — every interaction point in every interior is reachable from its door.

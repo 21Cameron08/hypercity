@@ -282,7 +282,7 @@
     downtown: { tr: 1.15, siren: 0.012, horn: 0.06, birds: 0.04 }, oldtown: { tr: 0.7, siren: 0.007, horn: 0.03, birds: 0.12 },
     ent: { tr: 0.9, siren: 0.01, horn: 0.035, birds: 0.03 }, industrial: { tr: 1.0, siren: 0.008, horn: 0.03, birds: 0.02 },
     intl: { tr: 0.6, siren: 0.005, horn: 0.03, birds: 0.08 }, waterfront: { tr: 0.45, siren: 0.003, horn: 0.015, birds: 0.1 },
-    hills: { tr: 0.28, siren: 0.0015, horn: 0.006, birds: 0.26 }, none: { tr: 0.6, siren: 0.004, horn: 0.02, birds: 0.05 }
+    hills: { tr: 0.28, siren: 0.0015, horn: 0.006, birds: 0.26 }, suburb: { tr: 0.32, siren: 0.002, horn: 0.008, birds: 0.22 }, none: { tr: 0.6, siren: 0.004, horn: 0.02, birds: 0.05 }
   };
   const QUIET_IN = { club: 0.04, casino: 0.05, arcade: 0.05, cinema: 0.03, metro: 0.05 };
 
@@ -297,7 +297,7 @@
     T.crowd = p.crowd * 0.32 * (D === 'ent' || D === 'intl' ? 1.25 : D === 'hills' ? 0.5 : 1);
     T.waves = Math.max(p.water, D === 'waterfront' ? 0.45 : 0) * 0.42;
     T.machine = D === 'industrial' ? 0.13 * (1 - 0.5 * p.night) : 0;
-    T.crickets = p.night * (D === 'hills' ? 0.085 : D === 'waterfront' ? 0.03 : D === 'oldtown' ? 0.02 : 0) * (1 - p.rain);
+    T.crickets = p.night * (D === 'hills' ? 0.085 : D === 'suburb' ? 0.075 : D === 'waterfront' ? 0.03 : D === 'oldtown' ? 0.02 : 0) * (1 - p.rain);
     T.thump = D === 'ent' ? p.night * 0.55 : 0;
     T.crowdIn = 0; T.machineIn = 0; T.hvac = 0; T.fluoro = 0; T.room = 0; T.rumble = 0; T.club = 0;
     switch (I) {

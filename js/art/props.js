@@ -283,8 +283,8 @@
   });
 
   /* ---------------------------------------------------------------- street furniture */
-  const LAMPC = { downtown: '#dfeaff', oldtown: '#ffc880', ent: '#ff9ad0', industrial: '#ffb060', intl: '#ffd27a', waterfront: '#fff0c8', hills: '#fff6da' };
-  const LAMPH = { downtown: [22, 7], oldtown: [14, 9], ent: [14, 8], industrial: [22, 9], intl: [20, 15], waterfront: [14, 7], hills: [14, 10] };
+  const LAMPC = { downtown: '#dfeaff', oldtown: '#ffc880', ent: '#ff9ad0', industrial: '#ffb060', intl: '#ffd27a', waterfront: '#fff0c8', hills: '#fff6da', suburb: '#ffe9c0' };
+  const LAMPH = { downtown: [22, 7], oldtown: [14, 9], ent: [14, 8], industrial: [22, 9], intl: [20, 15], waterfront: [14, 7], hills: [14, 10], suburb: [14, 9] };
   function lampDraw(g, o, lit) {
     const d = o.district, glass = lit ? LAMPC[d] : null, G = (x, y, w, h, c) => R(g, x, y, w, h, lit ? c : sh(c, -0.25));
     const base = (c, w) => { R(g, 14 - w, 45, w * 2, 3, c); R(g, 14 - w + 1, 43, w * 2 - 2, 2, sh(c, 0.15)); R(g, 14 - w, 45, 1, 3, sh(c, 0.3)); };

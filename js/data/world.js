@@ -26,7 +26,9 @@
     waterfront: { id: 'waterfront', name: 'The Strand',       kind: 'Waterfront',             color: '#3fb6c2', propValue: 1.7, crime: 0.12, wealth: 4, foot: 0.6, traffic: 0.35, lamp: '#fff0c8',
                   blurb: 'Boardwalk, salt air and rents that assume you own a boat.' },
     hills:      { id: 'hills',      name: 'Aurelia Heights',  kind: 'Luxury Hills',           color: '#e8c95a', propValue: 5.5, crime: 0.05, wealth: 5, foot: 0.15, traffic: 0.2, lamp: '#fff6da',
-                  blurb: 'Hedges taller than you, gates taller than the hedges. The view is the point.' }
+                  blurb: 'Hedges taller than you, gates taller than the hedges. The view is the point.' },
+    suburb:     { id: 'suburb',     name: 'Millbrook',        kind: 'Suburbs',                color: '#7fb069', propValue: 1.15, crime: 0.07, wealth: 3, foot: 0.3, traffic: 0.22, lamp: '#ffe9c0',
+                  blurb: 'Front gardens, driveways and one strip mall. Twenty minutes from everything, which is the whole idea.' }
   };
 
   /* Listed companies on the Verity Stock Exchange (VSE). sim/market.js adds fundamentals keyed by tk. */

@@ -1,7 +1,7 @@
 /* HYPERCITY — more of the Port Verity web. Each site registers on HC.web.sites and lists its pages in the
    Beacon index (HC.web.index). All of them read live game state.
      pvcc.edu          Verity Community College: the course catalogue, fees, your progress, how enrolment works
-     veritypedia.pv    the free encyclopedia: the city, its seven districts, every brand
+     veritypedia.pv    the free encyclopedia: the city, its districts, every brand
      rateverity.pv     places to eat, shop and go out: open now, price level, cheapest item, a waypoint
      cardex.pv         collectors' price guide: every set, today's values, what you own
      veritylotto.pv    Harbour Pick 3: buy a ticket, the draw is at midnight          state.web.lotto
@@ -51,7 +51,7 @@
       if (pr.length) { body.appendChild(el('h2', 'Notable products')); body.appendChild(el('ul', pr.slice().sort((m, n) => n.price - m.price).slice(0, 6).map((q) => el('li', q.name + ' — ' + $(q.price))))); }
     } else if (id === 'port_verity') {
       body.appendChild(el('h1', 'Port Verity')); body.appendChild(info([['Districts', String(Object.keys(D.districts).length)], ['Buildings', String(world.city.buildings.length)], ['Motto', 'Founded on fish, kept afloat by fees'], ['Newspaper', 'The Verity Ledger']]));
-      body.appendChild(el('p', [el('b', 'Port Verity'), ' is a harbour city of seven districts, from the glass of Crown Exchange to the cranes of the working waterfront. It has its own stock exchange, a community college, a daily paper and a lighthouse that has lately taken up search.']));
+      body.appendChild(el('p', [el('b', 'Port Verity'), ' is a harbour city of ' + (['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][Object.keys(D.districts).length] || 'many') + ' districts, from the glass of Crown Exchange to the cranes of the working waterfront. It has its own stock exchange, a community college, a daily paper and a lighthouse that has lately taken up search.']));
       body.appendChild(el('h2', 'Districts')); body.appendChild(el('ul', Object.values(D.districts).map((x) => el('li', [a(x.name, 'veritypedia.pv/wiki/' + x.id), ' — ' + x.kind]))));
     } else {
       const all = Object.values(D.districts).map((x) => x.id).concat(brandsOf().map((x) => x.id)), pick = all[HC.hash(HC.time.day, 9, 4) % all.length], f = D.districts[pick] || D.brands[pick];
@@ -62,7 +62,7 @@
     }
     return { title: (d || b || { name: 'Veritypedia' }).name + (d || b ? ' — Veritypedia' : ''), node: el('div.site.vpedia', [top, body, el('div.vp-foot', 'Text is available under the Harbour Commons licence. Citations needed.')]) };
   }, [['veritypedia.pv', 'Veritypedia — the Port Verity encyclopedia', 'Articles on the city, its districts and every brand sold in it.', 'encyclopedia wiki veritypedia history facts about information brands article'],
-    ['veritypedia.pv/wiki/port_verity', 'Port Verity — Veritypedia', 'A harbour city of seven districts.', 'port verity city history about harbour']]
+    ['veritypedia.pv/wiki/port_verity', 'Port Verity — Veritypedia', 'A harbour city and its districts.', 'port verity city history about harbour']]
     .concat(Object.values(D.districts).map((x) => ['veritypedia.pv/wiki/' + x.id, x.name + ' — Veritypedia', x.kind + '. ' + (x.blurb || ''), (x.name + ' ' + x.kind + ' ' + x.id).toLowerCase()]))
     .concat(Object.values(D.brands).filter((x) => x.name && x.id !== 'nolabel').map((x) => ['veritypedia.pv/wiki/' + x.id, x.name + ' — Veritypedia', x.blurb || 'A brand sold in Port Verity.', (x.name + ' ' + x.id + ' brand').toLowerCase()])));
 

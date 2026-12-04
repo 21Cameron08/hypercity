@@ -1,5 +1,5 @@
 /* HYPERCITY — the map of Port Verity as data.
-   A street grid (8 avenues x 7 streets), 42 blocks, and every building in them.
+   A street grid (10 avenues x 7 streets), 54 blocks, and every building in them.
    world/city.js turns this into tiles, collision, doors, props and the road graph.
 
    Geometry (tiles):
@@ -10,7 +10,8 @@
   'use strict';
   const HC = window.HC, D = HC.data;
 
-  const colW = [26, 26, 28, 28, 26, 26, 24];
+  const colW = [26, 26, 28, 28, 26, 26, 24, 24, 26];   // the last two columns are the east side (added later; see CORE)
+  const CORE = 7;                                       // columns of the original city: residents of these are generated first, so they never change
   const rowH = [12, 11, 9, 9, 9, 9];
   const VX = [3]; for (let i = 0; i < colW.length; i++) VX.push(VX[i] + 4 + colW[i]);          // avenue left edges
   const HY = [2]; for (let r = 0; r < rowH.length; r++) HY.push(HY[r] + 6 + rowH[r]);          // street top edges
@@ -19,17 +20,17 @@
   const H = SHORE + 4 + 4 + 11;             // boardwalk 4, beach 4, water 11
 
   D.grid = {
-    W, H, VX, HY, colW, rowH, SHORE,
-    avenues: ['Westerly Ave', 'Hawthorne Ave', 'Pilchard Ave', 'Mercer Ave', 'Bellwether Ave', 'Tradewinds Ave', 'Lantern Ave', 'Bayview Ave'],
+    W, H, VX, HY, colW, rowH, SHORE, coreCols: CORE, coreW: VX[CORE] + 4 + 3,
+    avenues: ['Westerly Ave', 'Hawthorne Ave', 'Pilchard Ave', 'Mercer Ave', 'Bellwether Ave', 'Tradewinds Ave', 'Lantern Ave', 'Bayview Ave', 'Orchard Ave', 'Millbrook Rd'],
     streets: ['Ridgeline Dr', 'Crown St', 'Founders St', 'Canal St', 'Lumen St', 'Foundry St', 'Strand Dr'],
     /* district of each block [row][col] */
     districts: [
-      ['hills', 'hills', 'hills', 'downtown', 'downtown', 'downtown', 'intl'],
-      ['hills', 'hills', 'downtown', 'downtown', 'downtown', 'intl', 'intl'],
-      ['oldtown', 'oldtown', 'downtown', 'downtown', 'ent', 'intl', 'intl'],
-      ['oldtown', 'oldtown', 'oldtown', 'ent', 'ent', 'ent', 'intl'],
-      ['industrial', 'industrial', 'oldtown', 'ent', 'ent', 'waterfront', 'waterfront'],
-      ['industrial', 'industrial', 'industrial', 'waterfront', 'waterfront', 'waterfront', 'waterfront']
+      ['hills', 'hills', 'hills', 'downtown', 'downtown', 'downtown', 'intl', 'intl', 'suburb'],
+      ['hills', 'hills', 'downtown', 'downtown', 'downtown', 'intl', 'intl', 'intl', 'suburb'],
+      ['oldtown', 'oldtown', 'downtown', 'downtown', 'ent', 'intl', 'intl', 'intl', 'suburb'],
+      ['oldtown', 'oldtown', 'oldtown', 'ent', 'ent', 'ent', 'intl', 'suburb', 'suburb'],
+      ['industrial', 'industrial', 'oldtown', 'ent', 'ent', 'waterfront', 'waterfront', 'waterfront', 'suburb'],
+      ['industrial', 'industrial', 'industrial', 'waterfront', 'waterfront', 'waterfront', 'waterfront', 'waterfront', 'waterfront']
     ],
     /* avenue segments that do not exist: [avenueIndex, blockRow] (merges the two blocks beside it) */
     cutV: [[1, 0], [1, 5]]
@@ -195,6 +196,50 @@
   B('surfsport', 'Strand Surf & Sport', 'shop', 6, 2, 'beach', { c: '#f6d960', c2: '#3f74c9', aw: '#3f74c9', shop: 'sporting', hours: [8, 20], sign: 'SURF & SPORT' });
   B('bluepeter', 'Blue Peter Marina Club', 'food', 7, 2, 'beach', { c: '#22305a', c2: '#f4efe6', aw: '#d1423f', tier: 4, menu: 'bar', serve: 'bar', hours: [11, 25], sign: 'BLUE PETER', jobs: ['bartender'] });
 
+  /* ===== The east side: Tradewinds and The Strand run on for one more avenue, then thin out into Millbrook =====
+     Everything here carries x: 1. New addresses must keep that flag and their blocks must stay at the END of
+     D.blocks, so the original city (and everyone living in it) is generated exactly as it always was. */
+  const X = (o) => Object.assign({ x: 1 }, o);
+  /* Tradewinds, east of Bayview Ave */
+  B('spicegate', 'Spice Gate Market', 'shop', 7, 2, 'intl', X({ c: '#b5553a', c2: '#f6d960', aw: '#e2803a', shop: 'intlgrocery', hours: [7, 22], sign: 'SPICE GATE', jobs: ['cashier', 'stocker'] }));
+  B('lotus', 'Lotus Garden Apartments', 'apt', 8, 4, 'intl', X({ c: '#d9a84e', c2: '#2f6b47', tier: 2, units: ['lotus_studio', 'lotus_2b'], hours: ALWAYS }));
+  B('baobab', 'Baobab Coffee Roasters', 'food', 5, 2, 'intl', X({ c: '#4a3428', c2: '#f3e3b3', aw: '#d9a84e', menu: 'cafe', serve: 'counter', hours: [6, 20], sign: 'BAOBAB', jobs: ['barista'] }));
+  B('tandoor', 'Tandoor Lane', 'food', 5, 2, 'intl', X({ c: '#a2513d', c2: '#f6d960', aw: '#7a4fb8', menu: 'curry', serve: 'table', hours: [11, 23], sign: 'TANDOOR LANE', jobs: ['server', 'chef'] }));
+  B('needle', 'Golden Needle Tailors', 'shop', 5, 2, 'intl', X({ c: '#22305a', c2: '#e8b830', aw: '#d1423f', shop: 'clothing_import', hours: [10, 19], sign: 'GOLDEN NEEDLE', jobs: ['retail'] }));
+  B('anatolia', 'Anatolia Home & Kilim', 'shop', 6, 2, 'intl', X({ c: '#2f9c95', c2: '#f3e3b3', aw: '#b5553a', shop: 'homegoods', hours: [10, 20], sign: 'ANATOLIA', jobs: ['retail'] }));
+  B('washwell', 'Washwell Laundry', 'laundromat', 5, 2, 'shopfront', X({ c: '#8fb4c9', c2: '#f4efe6', aw: '#2f9c95', hours: [6, 23], sign: 'WASHWELL', fee: 6 }));
+  B('bayviewrx', 'Bayview Family Pharmacy', 'shop', 5, 2, 'shopfront', X({ c: '#e6e9ee', c2: '#4f9a52', aw: '#4f9a52', shop: 'pharmacy', hours: [8, 21], sign: 'BAYVIEW Rx' }));
+  B('empanada', 'Casa Empanada', 'food', 5, 2, 'intl', X({ c: '#e2803a', c2: '#2f6b47', aw: '#f6d960', menu: 'taqueria', serve: 'counter', hours: [10, 22], sign: 'CASA EMPANADA', jobs: ['cook'] }));
+  /* Orchard Row: where the shops stop and the front gardens start */
+  B('orchard2', '2 Orchard Row', 'house', 6, 2, 'house', X({ c: '#d8c9a0', c2: '#7a3a30', tier: 2, prop: 'orchard2' }));
+  B('orchard4', '4 Orchard Row', 'house', 6, 2, 'house', X({ c: '#b8c4d0', c2: '#3d4a3a', tier: 2, prop: 'orchard4' }));
+  B('orchard6', '6 Orchard Row', 'house', 6, 2, 'house', X({ c: '#e0b07a', c2: '#22305a', tier: 2, prop: 'orchard6' }));
+  /* The Strand, east end */
+  B('cottage4', '18 Seabright Lane', 'house', 6, 2, 'house', X({ c: '#f4efe6', c2: '#3f74c9', tier: 3, prop: 'seabright18' }));
+  B('cottage5', '20 Seabright Lane', 'house', 6, 2, 'house', X({ c: '#f6e0a0', c2: '#2f9c95', tier: 3, prop: 'seabright20' }));
+  B('fathom', 'Fathom Bait & Tackle', 'shop', 6, 1, 'beach', X({ c: '#7fa8a0', c2: '#f4efe6', aw: '#22305a', shop: 'sporting', hours: [6, 19], sign: 'FATHOM' }));
+  B('crabshack', 'The Crab Shack', 'food', 7, 1, 'beach', X({ c: '#d1423f', c2: '#f4efe6', aw: '#f4efe6', menu: 'seafood', serve: 'counter', hours: [11, 22], sign: 'CRAB SHACK', jobs: ['cook', 'server'] }));
+  B('lowtide', 'Low Tide Liquor', 'shop', 5, 1, 'beach', X({ c: '#3d6a8a', c2: '#f6d960', aw: '#f6d960', shop: 'liquor', hours: [10, 24], sign: 'LOW TIDE' }));
+  /* Millbrook */
+  B('maple1', '1 Maple Court', 'house', 6, 2, 'house', X({ c: '#f4efe6', c2: '#4f5a44', tier: 3, prop: 'maple1' }));
+  B('maple3', '3 Maple Court', 'house', 6, 2, 'house', X({ c: '#c9d6c0', c2: '#7a3a30', tier: 3, prop: 'maple3' }));
+  B('maple5', '5 Maple Court', 'house', 6, 2, 'house', X({ c: '#e8d0b8', c2: '#3a3f4f', tier: 3, prop: 'maple5' }));
+  B('maple7', '7 Maple Court', 'house', 6, 2, 'house', X({ c: '#b8c9d8', c2: '#22305a', tier: 3, prop: 'maple7' }));
+  B('maple9', '9 Maple Court', 'house', 6, 2, 'house', X({ c: '#f0d9b0', c2: '#2f6b47', tier: 3, prop: 'maple9' }));
+  B('freshway2', 'FreshWay Millbrook', 'shop', 8, 1, 'bigbox', X({ c: '#e9e4d6', c2: '#4f9a52', aw: '#4f9a52', shop: 'grocery', tier: 3, hours: [6, 23], sign: 'FRESHWAY', jobs: ['cashier', 'stocker'], corp: 'FRSH' }));
+  B('doughbros', 'Dough Brothers Pizza', 'food', 5, 1, 'shopfront', X({ c: '#a2513d', c2: '#f4efe6', aw: '#2f6b47', menu: 'pizzeria', serve: 'counter', hours: [11, 23], sign: 'DOUGH BROS', jobs: ['cook'] }));
+  B('sundaybest', 'Sunday Best Barbers', 'barber', 4, 1, 'shopfront', X({ c: '#3a3f4f', c2: '#f4efe6', aw: '#d1423f', hours: [8, 18], sign: 'SUNDAY BEST', fee: 20 }));
+  B('solvane2', 'Solvane Millbrook', 'gas', 6, 1, 'gas', X({ c: '#f4efe6', c2: '#e2803a', shop: 'convenience', sign: 'SOLVANE', hours: ALWAYS, jobs: ['cashier'], corp: 'SOLV' }));
+  B('griddle', 'The Griddle', 'food', 5, 1, 'diner', X({ c: '#c9d0d8', c2: '#3f74c9', menu: 'diner', serve: 'table', hours: [6, 22], sign: 'THE GRIDDLE', neon: '#3ff0ff', jobs: ['server', 'cook'] }));
+  B('millhard', 'Millbrook Hardware & Garden', 'shop', 7, 1, 'bigbox', X({ c: '#d8c9a0', c2: '#b5553a', aw: '#b5553a', shop: 'hardware', hours: [7, 20], sign: 'MILLBROOK HARDWARE', jobs: ['retail'] }));
+  B('orchardct', 'Orchard Court', 'apt', 7, 3, 'modern', X({ c: '#e6ded0', c2: '#7fa8a0', tier: 3, units: ['orchardct_1b', 'orchardct_2b'], hours: ALWAYS }));
+  B('wren2', '2 Wren Close', 'house', 6, 2, 'house', X({ c: '#e6e9ee', c2: '#7a2e3a', tier: 3, prop: 'wren2' }));
+  B('wren4', '4 Wren Close', 'house', 6, 2, 'house', X({ c: '#d9cdb0', c2: '#2c3440', tier: 3, prop: 'wren4' }));
+  B('wren6', '6 Wren Close', 'house', 6, 2, 'house', X({ c: '#f4efe6', c2: '#22305a', tier: 4, prop: 'wren6' }));
+  B('tern1', '1 Tern Point', 'house', 6, 2, 'house', X({ c: '#dfe6e9', c2: '#3f74c9', tier: 4, prop: 'tern1' }));
+  B('tern3', '3 Tern Point', 'house', 6, 2, 'house', X({ c: '#f4efe6', c2: '#e2803a', tier: 4, prop: 'tern3' }));
+  B('tern5', '5 Tern Point', 'house', 6, 2, 'house', X({ c: '#f3e3b3', c2: '#2f9c95', tier: 4, prop: 'tern5' }));
+
   /* ---------- blocks ----------
      lots are placed left to right along the block's south edge.
        'id'                  building (door on its south face)
@@ -248,9 +293,22 @@
     { c: 3, r: 5, lots: ['resort', 1, 'saltline', 1, 'wavecrest'] },
     { c: 4, r: 5, lots: [{ k: 'park', w: 26, name: 'Strand Park', deco: ['metro'] }] },
     { c: 5, r: 5, lots: ['breakwater', 1, 'verdigris', 'hallams', 'driftwood'] },
-    { c: 6, r: 5, lots: ['tideline', 1, 'surfsport', 1, 'bluepeter'] }
+    { c: 6, r: 5, lots: ['tideline', 1, 'surfsport', 1, 'bluepeter'] },
+    /* ---- the east side (keep these last) ---- */
+    { c: 7, r: 0, lots: ['spicegate', 1, 'lotus', 1, 'baobab'] },
+    { c: 7, r: 1, lots: ['tandoor', 'needle', 1, 'anatolia', 1, 'washwell'] },
+    { c: 7, r: 2, lots: ['bayviewrx', 1, 'empanada', 1, { k: 'green', w: 11, name: 'Bayview Green', sign: 'BAYVIEW|GREEN' }] },
+    { c: 7, r: 3, lots: [{ b: 'orchard2', lot: 8, back: 2, deco: ['garden'] }, { b: 'orchard4', lot: 8, back: 2, deco: ['garden'] }, { b: 'orchard6', lot: 8, back: 2, deco: ['garden'] }] },
+    { c: 7, r: 4, lots: [{ b: 'cottage4', lot: 8, back: 2, deco: ['garden'] }, { b: 'cottage5', lot: 8, back: 2, deco: ['garden'] }, 1, 'fathom'] },
+    { c: 7, r: 5, lots: ['crabshack', 1, { k: 'lot', w: 8, name: 'Beach parking' }, 1, 'lowtide'] },
+    { c: 8, r: 0, lots: [{ b: 'maple1', lot: 8, back: 3, deco: ['garden', 'garage'] }, { b: 'maple3', lot: 8, back: 3, deco: ['garden'] }, { b: 'maple5', lot: 8, back: 3, deco: ['garage', 'garden'] }] },
+    { c: 8, r: 1, lots: [{ k: 'green', w: 12, name: 'Millbrook Green', sign: 'THE|GREEN', deco: ['metro', 'play'] }, { b: 'maple7', lot: 7, back: 3, deco: ['garden'] }, { b: 'maple9', lot: 7, back: 3, deco: ['garden'] }] },
+    { c: 8, r: 2, lots: ['freshway2', 'doughbros', 'sundaybest', { k: 'lot', w: 8, name: 'Millbrook Plaza parking' }] },
+    { c: 8, r: 3, lots: [{ b: 'solvane2', lot: 6, back: 4, deco: ['pumps'] }, 'griddle', 1, 'millhard', 'orchardct'] },
+    { c: 8, r: 4, lots: [{ b: 'wren2', lot: 8, back: 2, deco: ['garden'] }, { b: 'wren4', lot: 8, back: 2, deco: ['garden', 'garage'] }, { b: 'wren6', lot: 9, back: 2, deco: ['pool', 'garage'] }] },
+    { c: 8, r: 5, lots: [{ b: 'tern1', lot: 8, back: 2, deco: ['garden'] }, { b: 'tern3', lot: 8, back: 2, deco: ['garden', 'garage'] }, { b: 'tern5', lot: 9, back: 2, deco: ['pool', 'garage'] }] }
   ];
 
   /* Verity Metro stations are placed by world/city.js where a block lists deco 'metro'; these give them names. */
-  D.metroNames = { downtown: 'Founders Plaza', oldtown: 'Saltgate', ent: 'Lumen Street', intl: 'Compass Square', waterfront: 'Strand Park', industrial: 'Rustwater Yard', hills: 'Aurelia Gate' };
+  D.metroNames = { downtown: 'Founders Plaza', oldtown: 'Saltgate', ent: 'Lumen Street', intl: 'Compass Square', waterfront: 'Strand Park', industrial: 'Rustwater Yard', hills: 'Aurelia Gate', suburb: 'Millbrook' };
 })();

@@ -5,7 +5,12 @@
   'use strict';
   const HC = (window.HC = window.HC || {}); HC.data = HC.data || {};
   HC.data.changelog = [
-    { date: '2026-12-04', title: 'Sound & Ambience', notes: [
+    { date: '2026-12-04', title: 'The East Side', notes: [
+    'Tradewinds and The Strand run one avenue further east, with new shops, cafes, a crab shack and more of Seabright Lane.',
+    'Past Orchard Ave is Millbrook: a quiet suburb with a strip mall, a diner, a gas station, a green and its own metro stop.',
+    '15 more homes on the market, from a $49,000 studio to a $1.65M beach house, and 12 new places to work.',
+    'Saved games carry over: nothing you own has moved.' ] },
+  { date: '2026-12-04', title: 'Sound & Ambience', notes: [
       'Each district has its own background sound: traffic, birds, gulls, machinery, nightlife.',
       'Rain, wind and storms can be heard, and are muffled when you step indoors.',
       'Shops, cafes, bars and gyms play music, and every kind of room has its own tone.',
