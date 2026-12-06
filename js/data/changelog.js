@@ -8,6 +8,7 @@
     { date: '2026-12-06', title: 'Every Counter Checked', notes: [
     'Every interaction screen in the city was opened and pressed by an automated check: shops, counters, back rooms, home furniture, phone apps, conversations and all 40 minigames. It looks for crashes, broken text, payouts of $0 and prices that do not match the money that moves.',
     'A record player at home lifts your mood once an hour. Before this fix every click on a record gave the lift again, for free.',
+    'The button for renting a home now shows what you pay today: the deposit plus the first week, not only the weekly rent.',
     'The arcade result screen no longer reads "High score undefined" when a cabinet has no high score yet.' ] },
   { date: '2026-12-04', title: 'Light Fingers', notes: [
     "Kessler's back room pays for stolen goods again. Every sale was paying $0.",
