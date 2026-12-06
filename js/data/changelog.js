@@ -5,7 +5,11 @@
   'use strict';
   const HC = (window.HC = window.HC || {}); HC.data = HC.data || {};
   HC.data.changelog = [
-    { date: '2026-12-04', title: 'Light Fingers', notes: [
+    { date: '2026-12-06', title: 'Every Counter Checked', notes: [
+    'Every interaction screen in the city was opened and pressed by an automated check: shops, counters, back rooms, home furniture, phone apps, conversations and all 40 minigames. It looks for crashes, broken text, payouts of $0 and prices that do not match the money that moves.',
+    'A record player at home lifts your mood once an hour. Before this fix every click on a record gave the lift again, for free.',
+    'The arcade result screen no longer reads "High score undefined" when a cabinet has no high score yet.' ] },
+  { date: '2026-12-04', title: 'Light Fingers', notes: [
     "Kessler's back room pays for stolen goods again. Every sale was paying $0.",
     'Pocketing an item during a break-in now puts it in your inventory. Before this fix it was counted in the haul but never handed over.',
     'A stolen car sold at the salvage counter now leaves your garage list, so it cannot be sold twice.',
