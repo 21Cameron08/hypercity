@@ -204,7 +204,7 @@
     const p = prop(id), def = D.buildings[p.b], rent = p.baseRent ? RE.rentOf(id) : 0, price = p.basePrice ? RE.value(id) : 0, dn = D.districts[def.district], sh = world.SHELLS[p.layout];
     const btn = [];
     if (!(world.cur && world.cur.viewing === id)) btn.push({ label: 'View it', onClick: () => world.enter(p.b, 'view:' + id) });
-    if (rent) btn.push({ label: 'Rent — ' + HC.money(rent) + '/wk', cls: 'pri', onClick: () => RE.rent(id) });
+    if (rent) btn.push({ label: 'Move in — ' + HC.money(rent * 3) + ' now, then ' + HC.money(rent) + '/wk', cls: 'pri', onClick: () => RE.rent(id) });
     if (price) btn.push({ label: 'Buy — ' + HC.money(price, 'short'), cls: 'good', onClick: () => RE.buy(id) });
     HC.ui.modal({ title: p.name, sub: dn.name + ' · ' + KIND[p.layout], body: [h('div.sm.mut', dn.blurb),
       rent ? h('div.kv', [h('span', 'Weekly rent'), h('span', HC.money(rent))]) : null, rent ? h('div.kv', [h('span', 'Move-in (deposit + first week)'), h('span', HC.money(rent * 3))]) : null,

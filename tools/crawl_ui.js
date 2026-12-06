@@ -209,10 +209,10 @@ const MGTEST = async (job) => {
   const sev = ['CRASH', 'MONEY', 'STATE', 'TEXT', 'STUCK', 'review', 'dead'], by = {};
   for (const e of errs) (by.CRASH = by.CRASH || []).push({ path: e.name, detail: e.err });
   if (flag('money')) { console.log('MONEY MOVES:'); for (const f of all) if (f.type === 'money') console.log('  ' + f.path + '\n      ' + f.detail); }
-  if (flag('left')) for (const f of info.filter((x) => x.left).sort((x, y) => y.left - x.left)) console.log('  not reached: ' + f.left + '  ' + f.path);
   for (const f of all) if (f.type !== 'info' && f.type !== 'trace' && f.type !== 'money') (by[f.type] = by[f.type] || []).push(f);
   const info = all.filter((f) => f.type === 'info'), clicks = info.reduce((n, f) => n + (+(/^(\d+) clicks/.exec(f.detail) || [0, 0])[1]), 0);
   console.log('clicks that moved money: ' + info.reduce((n, f) => n + (f.moved || 0), 0) + ' · of those, on a button showing one price: ' + info.reduce((n, f) => n + (f.priced || 0), 0));
+  if (flag('left')) for (const f of info.filter((x) => x.left).sort((x, y) => y.left - x.left)) console.log('  not reached: ' + f.left + '  ' + f.path);
   console.log('buttons seen but not reached within the click budget: ' + info.reduce((n, f) => n + (f.left || 0), 0));
   console.log('screens opened: ' + info.filter((f) => /clicks/.test(f.detail)).length + ' · clicks: ' + clicks + ' · no screen: ' + info.filter((f) => /^no screen/.test(f.detail)).length);
   for (const t of sev) { const l = by[t] || []; if (!l.length) continue; if ((t === 'dead' || t === 'review') && !flag('v') && !flag(t)) { console.log(t.toUpperCase() + ': ' + l.length + ' (pass --v to list)'); continue; }
