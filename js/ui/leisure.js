@@ -657,7 +657,7 @@
       const pts = res.stats.points | 0, tk = Math.floor(pts / G.per), best = pts > (a.hi[G.type] || 0);
       if (best) a.hi[G.type] = pts; a.tickets += tk; HC.stat('arcadePlays'); HC.time.skip(8);
       PL.applyEffects({ fun: 6 + 12 * res.score, stress: -4, energy: -2 });
-      HC.ui.modal({ title: G.name, sub: best ? 'New high score!' : 'High score ' + a.hi[G.type], body: [h('div.lz-big', pts.toLocaleString()), h('div.center.mut', '+' + tk + ' tickets · ' + a.tickets + ' total · ' + a.tokens + ' tokens left')], buttons: [{ label: 'Enough', cls: 'ghost' }, { label: 'One more go', cls: 'pri', onClick: () => setTimeout(() => HC.svc.arcade(spot), 50) }] });
+      HC.ui.modal({ title: G.name, sub: best ? 'New high score!' : 'High score ' + (a.hi[G.type] || 0).toLocaleString(), body: [h('div.lz-big', pts.toLocaleString()), h('div.center.mut', '+' + tk + ' tickets · ' + a.tickets + ' total · ' + a.tokens + ' tokens left')], buttons: [{ label: 'Enough', cls: 'ghost' }, { label: 'One more go', cls: 'pri', onClick: () => setTimeout(() => HC.svc.arcade(spot), 50) }] });
       if (best) sfx('levelup');
     });
   };

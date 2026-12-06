@@ -85,6 +85,7 @@ Also built and integrated (each verified in the running game by its builder, the
 
 - `node tools/e2e_life.js` — bank account, job shift, wages, groceries, eating, stocks, renting, driving,
   arrest, save/reload. Prints a JSON report and any console errors.
+- `node tools/crawl_ui.js [filter] [--poor] [--night] [--mg] [--v]` — opens every kind of interaction screen (shops, checkouts, services, back rooms, phone apps, home furniture, talk, menus) and tries every button from a restored state. Flags crashes, broken text, zero payouts, negative cash, prices that do not match the money moved, money moving with nothing else changing, and screens that leave the game blocked. `--mg` plays all minigames with random input instead. A full pass takes about ten minutes.
 - `node tools/e2e_crimepay.js` — every basic crime pays what its screen says: fence (single and stack), pocketing, basket walk-out, pickpocket, salvage sale, arrest fine.
 - `node tools/e2e_under.js` — every underworld flow, with minigames stubbed to a fixed good result.
 - `node tools/e2e_ball.js` — a full shoot-around and a match, driven by real key presses.
