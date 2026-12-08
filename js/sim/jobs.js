@@ -251,7 +251,7 @@
     const job = spec.job, w = job.work, def = D.buildings[spec.b] || {}, lvl = HC.clamp((w.lvl || 1) + spec.level, 1, 5);
     let game = w.alt ? w.alt[HC.time.day % w.alt.length] : w.game; const cfg = { level: lvl, secs: w.secs || 60 };
     if (w.mode === 'world') { game = w.game; cfg.secs = 60; }
-    if (game === 'orders') cfg.recipes = job.id === 'bartender' ? 'cocktail' : job.id === 'chef' ? 'gourmet' : job.id === 'barista' ? 'coffee' : MENU_BOOK[def.menu] || 'diner';
+    if (game === 'orders') cfg.recipes = job.id === 'concessions' ? 'burger' : job.id === 'bartender' ? 'cocktail' : job.id === 'chef' ? 'gourmet' : job.id === 'barista' ? 'coffee' : MENU_BOOK[def.menu] || 'diner';
     if (game === 'register') cfg.store = /grocery/.test(def.shop || '') ? 'grocery' : /discount|convenience/.test(def.shop || '') || def.kind === 'gas' ? 'discount' : 'retail';
     if (game === 'sales') cfg.goods = def.kind === 'dealer' ? 'cars' : job.id === 'realtor' || /furniture|homegoods/.test(def.shop || '') ? 'homes' : /electronics/.test(def.shop || '') ? 'electronics' : 'fashion';
     if (game === 'loans') cfg.bank = def.bank || 'fvn';

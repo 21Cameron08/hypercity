@@ -28,7 +28,9 @@
     hills:      { id: 'hills',      name: 'Aurelia Heights',  kind: 'Luxury Hills',           color: '#e8c95a', propValue: 5.5, crime: 0.05, wealth: 5, foot: 0.15, traffic: 0.2, lamp: '#fff6da',
                   blurb: 'Hedges taller than you, gates taller than the hedges. The view is the point.' },
     suburb:     { id: 'suburb',     name: 'Millbrook',        kind: 'Suburbs',                color: '#7fb069', propValue: 1.15, crime: 0.07, wealth: 3, foot: 0.3, traffic: 0.22, lamp: '#ffe9c0',
-                  blurb: 'Front gardens, driveways and one strip mall. Twenty minutes from everything, which is the whole idea.' }
+                  blurb: 'Front gardens, driveways and one strip mall. Twenty minutes from everything, which is the whole idea.' },
+    yards:      { id: 'yards',      name: 'The Yards',        kind: 'Arena District',         color: '#c96a3a', propValue: 0.75, crime: 0.3, wealth: 2, foot: 0.3, traffic: 0.3, lamp: '#ffc070',
+                  blurb: 'The steel mill that Millbrook was named for, now an arena with the old name still painted on the roof. Quiet all week, then twelve thousand people at once.' }
   };
 
   /* Listed companies on the Verity Stock Exchange (VSE). sim/market.js adds fundamentals keyed by tk. */

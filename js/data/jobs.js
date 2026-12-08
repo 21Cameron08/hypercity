@@ -70,6 +70,26 @@
     window: [5, 22], work: { mode: 'world', task: 'haul', game: 'sort', lvl: 1, secs: 70 }, uniform: 'warehouse', traits: ['reliable', 'strong'],
     drain: { energy: 14, stress: 5, hygiene: 9 }, skillXp: { fitness: 16 }
   });
+  /* The Anvil: shifts only on the nights something is on (Tue, Thu, Fri, Sat, Sun) */
+  const EVENT_NIGHTS = [1, 3, 4, 5, 6];
+  job('concessions', 'Concessions crew', 'entry', 'service', {
+    desc: 'Burgers, pretzels and beer in plastic cups at The Anvil. The whole queue arrives at half-time.',
+    ladder: lad('hour', [['Stand Crew', 13.5, 4], ['Stand Lead', 15.5, 10], ['Concourse Supervisor', 19, 20], ['Concessions Manager', 24]]),
+    hours: 5, window: [16, 20], days: EVENT_NIGHTS, min: 2, work: { mode: 'minigame', game: 'orders', lvl: 1, secs: 55 }, tips: 0.25, uniform: 'bunbaron', traits: ['punctual', 'friendly'],
+    drain: { energy: 9, stress: 9, hygiene: 9 }, skillXp: { cooking: 10, charisma: 4 }
+  });
+  job('boxoffice', 'Box office clerk', 'entry', 'service', {
+    desc: 'Sell the seats, count the float, and tell four hundred people a night that it is sold out.',
+    ladder: lad('hour', [['Ticket Clerk', 14.5, 4], ['Senior Clerk', 16.5, 10], ['Box Office Lead', 20, 20], ['Box Office Manager', 26]]),
+    hours: 5, window: [15, 19], days: EVENT_NIGHTS, min: 2, work: { mode: 'minigame', game: 'register', lvl: 1, secs: 55 }, uniform: 'teller', traits: ['honest', 'calm'],
+    drain: { energy: 6, stress: 9 }, skillXp: { charisma: 8, intellect: 4 }
+  });
+  job('mascot', 'Team mascot', 'entry', 'service', {
+    desc: 'Six kilos of foam, no peripheral vision, twelve thousand people watching. Game nights only.',
+    ladder: lad('hour', [['Mascot Understudy', 15, 4], ['Tug the Tide', 18.5, 10], ['Head Mascot', 24, 20], ['Director of Fan Experience', 31]]),
+    hours: 4, window: [17, 19], days: [1, 4, 6], min: 1, work: { mode: 'minigame', game: 'lz_dance', lvl: 1, secs: 45 }, tips: 0.1, traits: ['friendly', 'energetic'],
+    drain: { energy: 15, stress: 4, hygiene: 14 }, skillXp: { fitness: 12, charisma: 10 }
+  });
   job('janitor', 'Janitor', 'entry', 'service', {
     desc: 'Mop what everyone else walks past. You will know this building better than the people who own it.',
     ladder: lad('hour', [['Cleaner', 13, 4], ['Custodian', 15, 10], ['Head Custodian', 18, 20], ['Facilities Supervisor', 23]]),

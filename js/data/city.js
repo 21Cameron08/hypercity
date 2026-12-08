@@ -10,7 +10,7 @@
   'use strict';
   const HC = window.HC, D = HC.data;
 
-  const colW = [26, 26, 28, 28, 26, 26, 24, 24, 26];   // the last two columns are the east side (added later; see CORE)
+  const colW = [26, 26, 28, 28, 26, 26, 24, 24, 26, 28];   // columns 7-8 are the east side, column 9 is The Yards (both added later; see CORE)
   const CORE = 7;                                       // columns of the original city: residents of these are generated first, so they never change
   const rowH = [12, 11, 9, 9, 9, 9];
   const VX = [3]; for (let i = 0; i < colW.length; i++) VX.push(VX[i] + 4 + colW[i]);          // avenue left edges
@@ -21,16 +21,18 @@
 
   D.grid = {
     W, H, VX, HY, colW, rowH, SHORE, coreCols: CORE, coreW: VX[CORE] + 4 + 3,
-    avenues: ['Westerly Ave', 'Hawthorne Ave', 'Pilchard Ave', 'Mercer Ave', 'Bellwether Ave', 'Tradewinds Ave', 'Lantern Ave', 'Bayview Ave', 'Orchard Ave', 'Millbrook Rd'],
+    eastW: VX[9] + 4 + 3,                 // width of the map before The Yards was added: residents of the east side are generated inside it
+    yardsX: VX[9] + 4,                    // first tile column of The Yards
+    avenues: ['Westerly Ave', 'Hawthorne Ave', 'Pilchard Ave', 'Mercer Ave', 'Bellwether Ave', 'Tradewinds Ave', 'Lantern Ave', 'Bayview Ave', 'Orchard Ave', 'Millbrook Rd', 'Gantry Rd'],
     streets: ['Ridgeline Dr', 'Crown St', 'Founders St', 'Canal St', 'Lumen St', 'Foundry St', 'Strand Dr'],
     /* district of each block [row][col] */
     districts: [
-      ['hills', 'hills', 'hills', 'downtown', 'downtown', 'downtown', 'intl', 'intl', 'suburb'],
-      ['hills', 'hills', 'downtown', 'downtown', 'downtown', 'intl', 'intl', 'intl', 'suburb'],
-      ['oldtown', 'oldtown', 'downtown', 'downtown', 'ent', 'intl', 'intl', 'intl', 'suburb'],
-      ['oldtown', 'oldtown', 'oldtown', 'ent', 'ent', 'ent', 'intl', 'suburb', 'suburb'],
-      ['industrial', 'industrial', 'oldtown', 'ent', 'ent', 'waterfront', 'waterfront', 'waterfront', 'suburb'],
-      ['industrial', 'industrial', 'industrial', 'waterfront', 'waterfront', 'waterfront', 'waterfront', 'waterfront', 'waterfront']
+      ['hills', 'hills', 'hills', 'downtown', 'downtown', 'downtown', 'intl', 'intl', 'suburb', 'yards'],
+      ['hills', 'hills', 'downtown', 'downtown', 'downtown', 'intl', 'intl', 'intl', 'suburb', 'yards'],
+      ['oldtown', 'oldtown', 'downtown', 'downtown', 'ent', 'intl', 'intl', 'intl', 'suburb', 'yards'],
+      ['oldtown', 'oldtown', 'oldtown', 'ent', 'ent', 'ent', 'intl', 'suburb', 'suburb', 'yards'],
+      ['industrial', 'industrial', 'oldtown', 'ent', 'ent', 'waterfront', 'waterfront', 'waterfront', 'suburb', 'yards'],
+      ['industrial', 'industrial', 'industrial', 'waterfront', 'waterfront', 'waterfront', 'waterfront', 'waterfront', 'waterfront', 'yards']
     ],
     /* avenue segments that do not exist: [avenueIndex, blockRow] (merges the two blocks beside it) */
     cutV: [[1, 0], [1, 5]]
@@ -240,6 +242,24 @@
   B('tern3', '3 Tern Point', 'house', 6, 2, 'house', X({ c: '#f4efe6', c2: '#e2803a', tier: 4, prop: 'tern3' }));
   B('tern5', '5 Tern Point', 'house', 6, 2, 'house', X({ c: '#f3e3b3', c2: '#2f9c95', tier: 4, prop: 'tern5' }));
 
+  /* ===== The Yards: the old Millbrook steel mill and its rail yard, east of Millbrook Rd, rebuilt around an arena =====
+     Everything here carries x: 2 and its blocks come after the east side's, for the same reason (see CORE). */
+  const Y = (o) => Object.assign({ x: 2 }, o);
+  B('anvil', 'The Anvil', 'arena', 22, 4, 'arena', Y({ d: 7, c: '#565c6b', c2: '#ffb52e', tier: 3, sign: 'THE ANVIL', neon: '#ffb52e', hours: [10, 23], jobs: ['concessions', 'boxoffice', 'mascot', 'guard', 'janitor'] }));
+  B('tidehq', 'Tide Practice Facility', 'gym', 9, 2, 'corp', Y({ c: '#2b4a86', c2: '#ffb52e', tier: 3, sign: 'VERITY TIDE', hours: [6, 22], fee: 18 }));
+  B('ironside', 'Ironside Sports Clinic', 'hospital', 7, 2, 'corp', Y({ c: '#e6e9ee', c2: '#2f9c95', tier: 3, sign: 'IRONSIDE CLINIC', hours: [7, 22] }));
+  B('tideshop', 'Tide Team Store', 'shop', 6, 1, 'showroom', Y({ c: '#3f74c9', c2: '#ffb52e', aw: '#ffb52e', tier: 3, shop: 'sporting', hours: [10, 22], sign: 'TIDE STORE', jobs: ['retail'] }));
+  B('longshot', 'Longshot Sportsbook', 'sportsbook', 7, 2, 'neon', Y({ c: '#16241c', c2: '#b6ff3d', sign: 'LONGSHOT', neon: '#b6ff3d', hours: [10, 26], menu: 'bar', jobs: ['bartender'] }));
+  B('finalbell', 'The Final Bell', 'food', 6, 2, 'brick', Y({ c: '#6b3a2e', c2: '#f0b443', aw: '#8f2b3a', menu: 'bar', serve: 'bar', hours: [12, 26], sign: 'THE FINAL BELL', neon: '#ff4444', jobs: ['bartender'] }));
+  B('coyles', "Coyle's Boxing Club", 'gym', 7, 2, 'brick', Y({ c: '#5a3a30', c2: '#d1423f', tier: 1, sign: "COYLE'S BOXING", hours: [6, 22], fee: 10 }));
+  B('marlowe', 'Marlowe Sports Management', 'office', 5, 3, 'deco', Y({ c: '#9a8f7a', c2: '#22305a', tier: 3, sign: 'MARLOWE', hours: [9, 18] }));
+  B('foundryfranks', 'Foundry Franks', 'food', 5, 1, 'diner', Y({ c: '#b8b0a0', c2: '#d1423f', menu: 'fastfood', serve: 'counter', hours: [10, 24], sign: 'FOUNDRY FRANKS', neon: '#ffb52e', jobs: ['fastfood'] }));
+  B('yardmart', 'Yard Mart', 'shop', 5, 1, 'fastfood', Y({ c: '#3d6a8a', c2: '#f6d960', shop: 'convenience', hours: [6, 26], sign: 'YARD MART', jobs: ['cashier'] }));
+  B('foundrylofts', 'Foundry Lofts', 'apt', 9, 5, 'factory', Y({ c: '#7a4a3a', c2: '#2a2440', tier: 2, units: ['foundry_studio', 'foundry_1b', 'foundry_loft'], hours: ALWAYS, sign: 'FOUNDRY LOFTS' }));
+  B('baseline', 'Baseline Kicks', 'shop', 5, 2, 'neon', Y({ c: '#f4efe6', c2: '#3f74c9', tier: 3, shop: 'shoes', hours: [11, 21], sign: 'BASELINE', neon: '#3ff0ff', jobs: ['retail'] }));
+  B('gantry', 'The Gantry Hotel', 'hotel', 8, 6, 'hotel', Y({ c: '#6d7a8c', c2: '#ffb52e', tier: 2, sign: 'THE GANTRY', neon: '#ffb52e', hours: ALWAYS, rate: 85 }));
+  B('slagheap', 'Slag Heap Brewing', 'food', 7, 2, 'factory', Y({ c: '#8a5a44', c2: '#e8b830', menu: 'bar', serve: 'bar', hours: [15, 25], sign: 'SLAG HEAP BREWING', jobs: ['bartender'] }));
+
   /* ---------- blocks ----------
      lots are placed left to right along the block's south edge.
        'id'                  building (door on its south face)
@@ -306,9 +326,16 @@
     { c: 8, r: 2, lots: ['freshway2', 'doughbros', 'sundaybest', { k: 'lot', w: 8, name: 'Millbrook Plaza parking' }] },
     { c: 8, r: 3, lots: [{ b: 'solvane2', lot: 6, back: 4, deco: ['pumps'] }, 'griddle', 1, 'millhard', 'orchardct'] },
     { c: 8, r: 4, lots: [{ b: 'wren2', lot: 8, back: 2, deco: ['garden'] }, { b: 'wren4', lot: 8, back: 2, deco: ['garden', 'garage'] }, { b: 'wren6', lot: 9, back: 2, deco: ['pool', 'garage'] }] },
-    { c: 8, r: 5, lots: [{ b: 'tern1', lot: 8, back: 2, deco: ['garden'] }, { b: 'tern3', lot: 8, back: 2, deco: ['garden', 'garage'] }, { b: 'tern5', lot: 9, back: 2, deco: ['pool', 'garage'] }] }
+    { c: 8, r: 5, lots: [{ b: 'tern1', lot: 8, back: 2, deco: ['garden'] }, { b: 'tern3', lot: 8, back: 2, deco: ['garden', 'garage'] }, { b: 'tern5', lot: 9, back: 2, deco: ['pool', 'garage'] }] },
+    /* ---- The Yards (keep these after the east side) ---- */
+    { c: 9, r: 0, lots: [{ k: 'plaza', w: 3, name: 'Anvil Plaza', deco: ['metro', 'carts'] }, 'anvil', { k: 'plaza', w: 3 }] },
+    { c: 9, r: 1, lots: ['tidehq', 1, 'ironside', 1, 'tideshop', { k: 'plaza', w: 2 }] },
+    { c: 9, r: 2, lots: [{ k: 'lot', w: 10, name: 'Anvil parking' }, 1, 'longshot', 1, 'finalbell'] },
+    { c: 9, r: 3, lots: ['coyles', 1, 'marlowe', 1, 'foundryfranks', 'yardmart'] },
+    { c: 9, r: 4, lots: [{ k: 'cage', w: 9, name: 'The Cage' }, 'foundrylofts', 1, 'baseline'] },
+    { c: 9, r: 5, lots: ['gantry', 1, { k: 'site', w: 5 }, { k: 'yard', w: 4 }, 'slagheap'] }
   ];
 
   /* Verity Metro stations are placed by world/city.js where a block lists deco 'metro'; these give them names. */
-  D.metroNames = { downtown: 'Founders Plaza', oldtown: 'Saltgate', ent: 'Lumen Street', intl: 'Compass Square', waterfront: 'Strand Park', industrial: 'Rustwater Yard', hills: 'Aurelia Gate', suburb: 'Millbrook' };
+  D.metroNames = { downtown: 'Founders Plaza', oldtown: 'Saltgate', ent: 'Lumen Street', intl: 'Compass Square', waterfront: 'Strand Park', industrial: 'Rustwater Yard', hills: 'Aurelia Gate', suburb: 'Millbrook', yards: 'The Anvil' };
 })();

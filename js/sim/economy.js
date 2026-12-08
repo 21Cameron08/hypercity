@@ -37,7 +37,7 @@
     Entertainment: [0, 0.08, 0.02, -0.02], nightlife: [0.02, 0.1, 0.04, -0.06], Energy: [-0.03, 0.02, 0, 0.09], Automotive: [0.06, 0.02, -0.02, -0.05],
     'Real Estate': [0.05, 0.04, -0.02, -0.06], housing: [0.05, 0.04, -0.02, -0.06], food: [0, 0.03, 0, 0.02], Technology: [0, -0.02, 0.05, 0.06], discount: [0, 0, 0.02, 0.05]
   };
-  const PROP_VOL = { hills: 1.8, downtown: 1.3, waterfront: 1.2, ent: 1.1, intl: 0.9, oldtown: 0.8, industrial: 0.9, suburb: 0.7 };
+  const PROP_VOL = { hills: 1.8, downtown: 1.3, waterfront: 1.2, ent: 1.1, intl: 0.9, oldtown: 0.8, industrial: 0.9, suburb: 0.7, yards: 1.1 };
 
   const S = () => HC.state.econ;
   const E = (HC.econ = {

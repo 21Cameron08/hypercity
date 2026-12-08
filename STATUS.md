@@ -55,6 +55,14 @@ checked in a real browser (`node tools/play.js out.png "<js>"` loads `index.html
   generated in two passes (`js/sim/npc.js`), so the original 430 keep their ids, names, jobs and homes in old
   saves. To grow east again: add columns to `colW`, a column to each `districts` row, avenue names, flagged
   buildings and blocks at the end. Growing west or north would shift saved positions and needs a migration.
+- The Yards: column 9, past Millbrook Rd (district id `yards`, avenue Gantry Rd, `D.grid.yardsX`). Its buildings
+  carry `x: 2` and its residents come from a third pass (ids 483+), so ids 0–482 are unchanged in old saves.
+  The Anvil (`kind: 'arena'`, `TPL.arena`, art in `js/art/furn_arena.js`) is run by `js/sim/arena.js`
+  (`HC.arena`): the fixture list is a pure function of seed and day (Tue/Fri/Sun Verity Tide, Thu concert, Sat
+  fight, Mon/Wed dark; doors 6 PM, start 7 PM, end 10 PM), results are rolled when the event ends and kept in
+  `state.arena.res`. Box office, seats, the cash-only tout, Longshot Sportsbook slips and the arena jobs
+  (concessions, box office, mascot; event nights only) all hang off it. Not built yet: boxer and basketball
+  careers, referee/commentator/cutman jobs, back-of-house rooms, luxury boxes; The Cage court is scenery.
 - Sound: `js/sim/soundscape.js` tells the audio engine where the listener is twice a second (district, room
   type, rain, wind, night, traffic and people nearby, open water) and picks venue music by menu, shop type or
   building kind. Shut or broken-into shops are silent; the car radio, home record player and title theme are
@@ -93,6 +101,7 @@ Also built and integrated (each verified in the running game by its builder, the
 - `node tools/e2e_web.js [shotDir]` — the browser driven by real typing: search, all three sites, a fine paid, an ad sold and bought.
 - `node tools/e2e_sites.js [shotDir]` — the six extra websites, including a winning lottery ticket through midnight.
 - `node tools/e2e_east.js [shotDir]` — loads a save from before the city grew (`tools/fixtures/`) and checks it is unchanged, then the new homes, shops, jobs, transit and a walk into Millbrook by key presses.
+- `node tools/e2e_yards.js` — The Yards: old save unchanged, 14 buildings reachable, ticket prices match money moved, seat, tout, winning and losing slips, house limit, a concessions shift, Foundry Lofts.
 - `node tools/e2e_blend.js [shotDir]` — the east side appears on the dispatch board, every website, search, street chatter, transit and the housing lists.
 - `node tools/shots.js outDir id1,id2 [hour] [weather]` — screenshot the street outside any buildings.
 - `node tools/e2e_sound.js [shotDir]` — 17 situations: parameters sent, layers sounding, music, RMS/peak of the master bus; then the title change log.

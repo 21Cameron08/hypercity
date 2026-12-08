@@ -12,7 +12,7 @@ const { chromium } = require('playwright'); const path = require('path');
   const go = async (u) => { await p.click('.wb-addr', { clickCount: 3 }); await p.keyboard.press('Backspace'); await p.keyboard.type(u, { delay: 4 }); await p.keyboard.press('Enter'); await wait(250); return ev(() => HC.web.page().textContent); };
   const has = (t, words) => Object.fromEntries(words.map((w) => [w, t.includes(w)]));
   R.gov = has(await go('portverity.gov/districts'), ['Millbrook', 'Tradewinds']);
-  R.wikiCity = has(await go('veritypedia.pv/wiki/port_verity'), ['eight districts', 'Millbrook']);
+  R.wikiCity = has(await go('veritypedia.pv/wiki/port_verity'), ['nine districts', 'Millbrook']);
   const wk = await go('veritypedia.pv/wiki/suburb'); R.wikiMillbrook = { len: wk.length, text: wk.slice(0, 260), ...has(wk, ['FreshWay Millbrook', 'The Griddle', 'Orchard Court']) };
   R.wikiTradewinds = has(await go('veritypedia.pv/wiki/intl'), ['Spice Gate Market', 'Tandoor Lane', 'nine blocks']);
   R.wikiStrand = has(await go('veritypedia.pv/wiki/waterfront'), ['The Crab Shack', 'Fathom Bait & Tackle']);

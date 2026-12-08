@@ -741,8 +741,8 @@
 
   /* ====================================================================== 9. DISPATCH (logistics / taxi dispatcher)
      cfg: { level, secs, mode:'freight'|'taxi', capacity }  — route one vehicle through pickups and drop-offs against the best possible time. */
-  const NODES = [['hills', 62, 50], ['downtown', 212, 42], ['intl', 356, 104], ['oldtown', 72, 164], ['ent', 214, 152], ['industrial', 96, 268], ['waterfront', 318, 252], ['suburb', 382, 184]];
-  const EDGES = [[0, 1], [0, 3], [1, 4], [1, 2], [3, 4], [2, 4], [3, 5], [4, 6], [5, 6], [2, 6], [4, 5], [2, 7], [6, 7]];
+  const NODES = [['hills', 62, 50], ['downtown', 212, 42], ['intl', 356, 104], ['oldtown', 72, 164], ['ent', 214, 152], ['industrial', 96, 268], ['waterfront', 318, 252], ['suburb', 382, 184], ['yards', 390, 270]];
+  const EDGES = [[0, 1], [0, 3], [1, 4], [1, 2], [3, 4], [2, 4], [3, 5], [4, 6], [5, 6], [2, 6], [4, 5], [2, 7], [6, 7], [7, 8], [6, 8]];
   const NN = NODES.length;
   const JC = ['#3fe0e8', '#ffb52e', '#b78cff', '#62d68c'];
   MG.def('dispatch', {

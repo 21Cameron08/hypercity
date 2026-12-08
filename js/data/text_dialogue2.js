@@ -840,6 +840,22 @@
     Halcyon's bar charges for the view. I looked twice.
     Tide's coming in. Move the towel.
     I could live here. I can't. But I could.`;
+  P['ambient.yards'] = L`
+    Doors at six. If we leave now we get the good pretzel.
+    Upper bowl's fine. You can see everything. You can't tell who anybody is, but you can see it.
+    Tide by ten. I said that last week. I'll say it next week.
+    Don't buy off the tout. Buy off the tout if it's sold out. Don't tell anyone I said that.
+    My grandad poured steel in that building. Now it's forty dollars for a foam finger.
+    Parking's free on a Monday. Nothing's on, on a Monday.
+    Is it a game tonight or the fight? I can never keep the days straight.
+    Longshot had the Tide at two-to-one. Two-to-one! At home!
+    You can hear the crowd from Foundry Lofts. Saves on the ticket.
+    Coyle's has been on that corner longer than the arena's had a roof.
+    Meet at the Final Bell after. Win or lose. Especially lose.
+    Quiet all week, then you can't cross the road.
+    They kept the mill's name on the roof. That was the right call.
+    Slag Heap do a stout that tastes like the old furnace. In a good way.
+    Somebody's kid got a trial with the Tide. Whole street knows.`;
   P['ambient.suburb'] = L`
     Bins go out Thursday. Not Wednesday. Thursday.
     Whose turn is it to host the barbecue?

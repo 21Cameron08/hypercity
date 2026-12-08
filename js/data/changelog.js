@@ -5,6 +5,12 @@
   'use strict';
   const HC = (window.HC = window.HC || {}); HC.data = HC.data || {};
   HC.data.changelog = [
+    { date: '2026-12-08', title: 'The Yards', notes: [
+    'A ninth district on the east edge, past Millbrook Rd: the old steel mill that Millbrook was named for. Fourteen buildings, a metro stop (The Anvil), bus stops and 56 new residents. Existing saves load unchanged.',
+    'The Anvil is a 12,000-seat arena. The Verity Tide play at home on Tuesday, Friday and Sunday, there is a concert on Thursday and a fight on Saturday. Doors open at 6 PM. Buy a seat at the box office, or from the tout outside for cash when it has sold out.',
+    'Longshot Sportsbook takes slips on the games and fights until 7 PM and pays winners in cash at the window. Results are decided when the event ends, not before.',
+    'New work at The Anvil on event nights: concessions crew, box office clerk and team mascot. Security and cleaning jobs are open there too.',
+    'Also new: Foundry Lofts (three flats to rent or buy), Coyle\'s Boxing Club, the Tide Practice Facility, Ironside Sports Clinic, the Tide Team Store, Baseline Kicks, The Final Bell, Slag Heap Brewing, Foundry Franks, Yard Mart, The Gantry Hotel and two food carts on Anvil Plaza.' ] },
     { date: '2026-12-06', title: 'Every Counter Checked', notes: [
     'Every interaction screen in the city was opened and pressed by an automated check: shops, counters, back rooms, home furniture, phone apps, conversations and all 40 minigames. It looks for crashes, broken text, payouts of $0 and prices that do not match the money that moves.',
     'A record player at home lifts your mood once an hour. Before this fix every click on a record gave the lift again, for free.',

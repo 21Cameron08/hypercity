@@ -246,7 +246,7 @@
     football: { name: 'Port Verity Herons', short: 'Herons', sport: 'football', venue: 'Heron Field', colors: ['#2f9c95', '#f4efe6'],
       rivals: ['Ashford Ironclads', 'Calloway Stags', 'North Reach Admirals', 'Dunmore Foxes', 'St. Brannoc Saints', 'Eastmere Rovers'],
       chants: ['Herons till the tide goes out!', 'Stand up for the long legs!', 'You can\'t out-wade us!', 'Who ate all the fish? WE DID.'] },
-    basketball: { name: 'Verity Tide', short: 'Tide', sport: 'basketball', venue: 'Brightgrid Arena', colors: ['#3f74c9', '#ffb52e'],
+    basketball: { name: 'Verity Tide', short: 'Tide', sport: 'basketball', venue: 'The Anvil', colors: ['#3f74c9', '#ffb52e'],
       rivals: ['Ashford Furnace', 'Calloway Comets', 'North Reach Gales', 'Dunmore Dynamo', 'Eastmere Pilots', 'Hollin Bay Sharks'],
       chants: ['Tide comes in!', 'High Tide! High Tide!', 'Wash \'em out!', 'Defence like a sea wall!'] }
   };

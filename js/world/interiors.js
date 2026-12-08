@@ -129,7 +129,7 @@
   const SHELF_ART = [['produce', 'produce'], ['bread', 'bread'], ['bak', 'bread'], ['snack', 'snacks'], ['candy', 'snacks'], ['drink', 'drinks'], ['bev', 'drinks'], ['liq', 'liquor'], ['wine', 'liquor'], ['beer', 'liquor'], ['shoe', 'shoes'], ['sneak', 'shoes'], ['cloth', 'clothes'], ['wear', 'clothes'], ['top', 'clothes'], ['bottom', 'clothes'], ['outer', 'clothes'], ['book', 'books'], ['toy', 'toys'], ['tool', 'tools'], ['hard', 'tools'], ['pharm', 'pharmacy'], ['health', 'pharmacy'], ['record', 'records'], ['vinyl', 'records'], ['music', 'records'], ['card', 'cards'], ['coin', 'cards'], ['collect', 'cards'], ['gun', 'guns'], ['ammo', 'guns'], ['weapon', 'guns'], ['elec', 'electronics'], ['phone', 'electronics'], ['tech', 'electronics'], ['import', 'import'], ['food', 'food'], ['groc', 'food'], ['pantry', 'food']];
   function shelfArt(key, shopType) { const k = (key || '').toLowerCase(); for (const [a, b] of SHELF_ART) if (k.includes(a)) return b; if (shopType === 'pawn' || shopType === 'thrift') return 'pawn'; return 'misc'; }
   function shelves(shopType) { let s = null; try { s = HC.catalog && HC.catalog.shelves ? HC.catalog.shelves(shopType) : null; } catch (e) { s = null; } return s && s.length ? s : [{ key: 'all', label: 'Goods' }]; }
-  const WALLS = { downtown: ['panel', '#d9d6cf', '#5d6470'], oldtown: ['paint', '#d2c3a4', '#6b4a34'], ent: ['dark', '#3a3250', '#1c1826'], industrial: ['brick', '#8a6a58', '#3b3a45'], intl: ['paint', '#e3c9a0', '#8a3a30'], waterfront: ['paint', '#e6ecea', '#3f8fa0'], hills: ['panel', '#ece6da', '#8a7a55'], suburb: ['paint', '#e8e2d2', '#6f8f6a'] };
+  const WALLS = { downtown: ['panel', '#d9d6cf', '#5d6470'], oldtown: ['paint', '#d2c3a4', '#6b4a34'], ent: ['dark', '#3a3250', '#1c1826'], industrial: ['brick', '#8a6a58', '#3b3a45'], yards: ['brick', '#7d6558', '#2f3340'], intl: ['paint', '#e3c9a0', '#8a3a30'], waterfront: ['paint', '#e6ecea', '#3f8fa0'], hills: ['panel', '#ece6da', '#8a7a55'], suburb: ['paint', '#e8e2d2', '#6f8f6a'] };
   function baseStyle(def, floor, floorC, over) { const w = WALLS[def.district] || WALLS.oldtown, st = { floor, floorC, wall: w[0], wallC: w[1], trim: w[2] }; for (const k in over || {}) if (over[k] !== undefined) st[k] = over[k]; return st; }
   function staffDoor(I, x, v) { I.put('door_inner', x, null, { v: v || 'staff' }); }
 
@@ -402,6 +402,36 @@
     for (let i = 0; i < 3; i++) I.put('poster_frame', 1 + i * 2, null, { v: i }); for (let i = 0; i < 3; i++) I.put('poster_frame', w - 6 + i * 2, null, { v: i + 3 });
     I.spot({ t: 'hire', b: def.id, jobs: def.jobs || [], label: 'Ask about work' }, 5, h - 3.4);
     return I.done(def.name);
+  };
+  /* The Anvil: a bowl with stands north and south of the event floor, and the concourse behind a wall at the bottom.
+     HC.arena.dress(map) fills the stands and sets the floor for whatever is on (it is called again when that changes). */
+  TPL.arena = function (def) {
+    const w = 30, h = 24, I = new Interior(w, h, { floor: 'concrete', floorC: '#5a5c68', wall: 'dark', wallC: '#2a2c38', trim: def.c2 || '#ffb52e', floor2: 'tile', floor2C: '#8a8c98' }); I.door(w >> 1);
+    const north = I.put('arena_stand', 3, 3, { w: 24, d: 2, v: 0, c: '#2b4a86' }), floor = I.put('arena_floor', 7, 6, { w: 16, d: 6, v: 0 }), south = I.put('arena_stand', 3, 13, { w: 24, d: 2, v: 3, c: '#2b4a86' });
+    I.hwall(17, 1, w - 2, [[4, 2], [w - 6, 2]]); I.floor(1, 18, w - 2, h - 19, IT.FLOOR2);
+    for (const x of [5, w - 5]) I.spot({ t: 'svc', svc: 'seat', b: def.id, label: 'Take your seat', r: 20 }, x - 0.5, 16.4);
+    I.put('ticket_booth', 2, 19, { c: '#2b4a86' }); I.post('clerk', 2, 18, 0); I.spot({ t: 'svc', svc: 'boxoffice', b: def.id, label: 'Box office', r: 16 }, 2.5, 20.6);
+    I.put('market_stall', 7, 19, { v: 'textiles', c: '#3f74c9' }); I.spot({ t: 'stall', shop: 'sporting', key: 'anvilmerch', b: def.id, label: 'Merch stand', r: 18 }, 8.5, 21.2);
+    I.put('reception_desk', 17, 19, { c: def.c2 }); I.post('guard', 18, 18, 0); I.spot({ t: 'hire', b: def.id, jobs: def.jobs || [], label: 'Arena operations — ask about work' }, 18.5, 20.6);
+    I.put('time_clock', 20, 18, {}); I.spot({ t: 'clock', b: def.id, label: 'Time clock', r: 12 }, 20, 18.6);
+    I.put('counter', 23, 19, { w: 3 }); I.put('popcorn_machine', 26, 19); I.put('soda_fountain', 27, 19); I.post('cashier', 24, 18, 0); I.spot({ t: 'order', menu: 'fastfood', serve: 'counter', b: def.id, label: 'Concessions', r: 16 }, 24.5, 20.6);
+    I.post('guard', 6, 18, 0); I.post('janitor', 12, 21, 1);
+    for (let x = 7; x < 23; x += 1) { I.browse(x, 5); I.browse(x, 12); } for (let y = 6; y < 12; y++) { I.browse(2 + (y % 3), y); I.browse(w - 3 - (y % 3), y); } for (let x = 5; x < 26; x += 2) I.browse(x, 21 + (x % 4 === 1 ? 1 : 0));
+    for (let i = 0; i < 3; i++) I.put('poster_frame', 10 + i * 2, 18, { v: i + 1 });
+    const m = I.done(def.name); m.amb = 'cinema'; m.arena = { north, south, floor };
+    if (HC.arena && HC.state) HC.arena.dress(m);
+    return m;
+  };
+  TPL.sportsbook = function (def) {
+    const w = 16, h = 12, I = new Interior(w, h, { floor: 'carpet', floorC: '#1f3a2c', wall: 'dark', wallC: '#16241c', trim: def.c2 || '#b6ff3d' }); I.door(w >> 1); I.env('#b8c8b0', 0.55);
+    I.put('odds_board', 1, null, {}); I.put('odds_board', 6, null, {}); I.put('tv_wall_display', 11, null, {});
+    I.put('teller_counter', 1, 5, { w: 4 }); I.post('clerk', 2, 4, 0); I.post('clerk', 4, 4, 0); I.spot({ t: 'svc', svc: 'sportsbook', b: def.id, label: 'Betting window', r: 18 }, 3, 6.8);
+    I.put('bar_counter', 10, 6, { w: 4 }); I.post('bartender', 11, 5, 0); I.spot({ t: 'order', menu: 'bar', serve: 'bar', b: def.id, label: 'Order at the bar', r: 16 }, 11.5, 7.6);
+    for (const [x, y] of [[2, 8], [5, 8], [8, 9]]) { I.put('table_cafe', x, y, {}); I.seat(x, y + 1, 3); I.browse(x + 1, y); }
+    I.put('atm', w - 2, h - 3); I.spot({ t: 'svc', svc: 'atm', b: def.id, label: 'ATM' }, w - 2, h - 1.8);
+    I.spot({ t: 'hire', b: def.id, jobs: def.jobs || [], label: 'Ask about work' }, 13.5, 7.6); I.put('time_clock', 14, null, {}); I.spot({ t: 'clock', b: def.id, label: 'Time clock', r: 12 }, 14, 3.4);
+    const m = I.done(def.name); m.amb = 'bar';
+    return m;
   };
   TPL.venue = function (def) {
     const w = 20, h = 15, I = new Interior(w, h, { floor: 'wood', floorC: '#3a2a2a', wall: 'brick', wallC: '#3a2a30', trim: '#ff4fa3' }); I.door(w >> 1); I.env('#7a5a8a', 0.9);

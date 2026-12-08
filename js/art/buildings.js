@@ -37,6 +37,7 @@
     mansion_modern: { wall: 'stuccoW', ground: 'mansion', win: 'wide', roofProps: ['solar', 'garden', 'pool'], cornice: 2, cantilever: true },
     factory: { wall: 'brick', ground: 'dock', win: 'grid', roof: 'sawtooth', cornice: 3, stacks: true },
     warehouse: { wall: 'metal', ground: 'dock', win: 'none', roof: 'metal', cornice: 2 },
+    arena: { wall: 'metal', ground: 'marquee', win: 'none', roofProps: ['mech', 'mech', 'ac', 'ac', 'antenna'], cornice: 5, neonTrim: true, roofSign: true },
     garage: { wall: 'block', ground: 'bays', win: 'grid', roofProps: ['vent', 'ac', 'tires'], cornice: 3 },
     shack: { wall: 'siding', ground: 'store', win: 'sash', roof: 'metal', cornice: 0 },
     motel: { wall: 'stucco', ground: 'motel', win: 'none', roofProps: ['ac', 'ac', 'vent'], cornice: 3 },

@@ -283,8 +283,8 @@
   });
 
   /* ---------------------------------------------------------------- street furniture */
-  const LAMPC = { downtown: '#dfeaff', oldtown: '#ffc880', ent: '#ff9ad0', industrial: '#ffb060', intl: '#ffd27a', waterfront: '#fff0c8', hills: '#fff6da', suburb: '#ffe9c0' };
-  const LAMPH = { downtown: [22, 7], oldtown: [14, 9], ent: [14, 8], industrial: [22, 9], intl: [20, 15], waterfront: [14, 7], hills: [14, 10], suburb: [14, 9] };
+  const LAMPC = { downtown: '#dfeaff', oldtown: '#ffc880', ent: '#ff9ad0', industrial: '#ffb060', intl: '#ffd27a', waterfront: '#fff0c8', hills: '#fff6da', suburb: '#ffe9c0', yards: '#ffc070' };
+  const LAMPH = { downtown: [22, 7], oldtown: [14, 9], ent: [14, 8], industrial: [22, 9], intl: [20, 15], waterfront: [14, 7], hills: [14, 10], suburb: [14, 9], yards: [22, 9] };
   function lampDraw(g, o, lit) {
     const d = o.district, glass = lit ? LAMPC[d] : null, G = (x, y, w, h, c) => R(g, x, y, w, h, lit ? c : sh(c, -0.25));
     const base = (c, w) => { R(g, 14 - w, 45, w * 2, 3, c); R(g, 14 - w + 1, 43, w * 2 - 2, 2, sh(c, 0.15)); R(g, 14 - w, 45, 1, 3, sh(c, 0.3)); };
@@ -301,7 +301,7 @@
       if (!lit) { pole(g, 13, 10, 46, c, 2); base(c, 3); R(g, 8, 9, 12, 1, c); R(g, 13, 6, 2, 4, c); R(g, 12, 26, 4, 1, P.neonPink); R(g, 12, 28, 4, 1, P.neonCyan); }
       const ring = (cx, col) => { px.circle(g, cx, 8, 4, lit ? col : sh(col, -0.35)); px.circle(g, cx, 8, 2.6, lit ? '#fff6fb' : '#d8d0e6'); if (!lit) X(g, cx - 1, 7, '#fff'); };
       ring(6, P.neonPink); ring(21, P.neonCyan);
-    } else if (d === 'industrial') {
+    } else if (d === 'industrial' || d === 'yards') {
       const c = '#6b4a34';
       if (!lit) { pole(g, 12, 3, 47, c, 3); R(g, 11, 45, 5, 2, sh(c, -0.2)); for (let y = 8; y < 44; y += 9) X(g, 13, y, sh(c, -0.4)); L(g, 14, 9, 21, 6, '#6d7a8c'); L(g, 14, 12, 19, 8, '#465063'); R(g, 19, 5, 7, 3, '#6d7a8c'); R(g, 19, 5, 7, 1, '#9aa6b6'); R(g, 10, 19, 7, 7, '#e3d9c6'); R(g, 11, 20, 5, 2, P.red); R(g, 11, 23, 5, 1, '#3b3a45'); R(g, 11, 24, 3, 1, '#3b3a45'); R(g, 11, 30, 5, 1, '#8a8a90'); }
       G(20, 8, 5, 1, lit ? '#ffcf8a' : '#d8a060');

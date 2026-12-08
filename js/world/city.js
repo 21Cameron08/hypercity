@@ -6,7 +6,7 @@
   const HC = window.HC, D = HC.data, T = 16;
   const world = (HC.world = HC.world || { maps: {}, cur: null });
   const TT = (HC.TT = { VOID: 0, ROAD: 1, WALK: 2, CROSS: 3, PARK: 4, GRASS: 5, DIRT: 6, SAND: 7, WATER: 8, BOARD: 9, PLAZA: 10, ALLEY: 11, LOT: 12, CONC: 13, LAWN: 14, PATH: 15, POOL: 16, COURT: 17, FLOOR: 18, DOCK: 19, FOREST: 20, GREEN: 21 });
-  const DIST = (world.DIST = ['downtown', 'oldtown', 'ent', 'industrial', 'intl', 'waterfront', 'hills', 'suburb']);   // append only: map.dist stores the index
+  const DIST = (world.DIST = ['downtown', 'oldtown', 'ent', 'industrial', 'intl', 'waterfront', 'hills', 'suburb', 'yards']);   // append only: map.dist stores the index
   /* walking cost per tile type for pathfinding (0 = impassable) */
   const COST = []; COST[TT.ROAD] = 7; COST[TT.WALK] = 1; COST[TT.CROSS] = 1.3; COST[TT.PARK] = 7; COST[TT.GRASS] = 1.7; COST[TT.DIRT] = 2; COST[TT.SAND] = 1.9; COST[TT.WATER] = 0;
   COST[TT.BOARD] = 1; COST[TT.PLAZA] = 1; COST[TT.ALLEY] = 1.5; COST[TT.LOT] = 1.6; COST[TT.CONC] = 1.6; COST[TT.LAWN] = 5; COST[TT.PATH] = 1.1; COST[TT.POOL] = 0; COST[TT.COURT] = 3; COST[TT.FLOOR] = 0; COST[TT.DOCK] = 1.5; COST[TT.FOREST] = 0; COST[TT.GREEN] = 4; COST[TT.VOID] = 0;
@@ -94,7 +94,7 @@
     const tc = (t) => t * T + 8;                                         // tile centre in px
 
     /* ---------- blocks ---------- */
-    const baseGround = { downtown: TT.PLAZA, oldtown: TT.ALLEY, ent: TT.ALLEY, industrial: TT.CONC, intl: TT.ALLEY, waterfront: TT.GRASS, hills: TT.LAWN, suburb: TT.GRASS };
+    const baseGround = { downtown: TT.PLAZA, oldtown: TT.ALLEY, ent: TT.ALLEY, industrial: TT.CONC, intl: TT.ALLEY, waterfront: TT.GRASS, hills: TT.LAWN, suburb: TT.GRASS, yards: TT.CONC };
     for (const blk of D.blocks) {
       const span = blk.span || 1, c = blk.c, r = blk.r;
       const bx = VX[c] + 4, bw = VX[c + span] - bx, by = HY[r] + 6, bh = G.rowH[r], yb = by + bh - 1;
@@ -224,6 +224,7 @@
         if (deco.includes('statue')) prop('statue_founder', tc(x + (w >> 1)) + (w % 2 ? 0 : -8), (yb - 3) * T, {});
         if (deco.includes('fountain')) { prop('fountain', tc(x + (w >> 1)) + 8, (yb - 2) * T, {}); map.areas.push({ k: 'plaza', name: L.name, x, y: yb - 5, w, h: 6 }); }
         if (deco.includes('sculpture')) prop('sculpture_modern', tc(x + (w >> 1)), (yb - 1) * T, {});
+        if (deco.includes('carts')) [['hotdog', 'hotdog_cart', 'Hot dog cart'], ['pretzel', 'pretzel_cart', 'Pretzel cart']].forEach((c, n) => { const cy = yb - 7 - n * 3; furn('food_cart', x, cy, { v: c[0] }, { act: 'vendor' }); spot({ t: 'vendor', menu: c[1], x: tc(x + 1), y: (cy + 1) * T + 8, r: 18, label: c[2] }); });
         if (w >= 3) { prop('bench', tc(x) + 2, (yb - 4) * T, { v: 0 }, { act: 'bench' }); prop('tree_street', tc(x + w - 1), (yb - 5) * T, { v: rnd.i(5) }); prop('planter', tc(x + w - 1), yb * T + 4, { v: dn === 'downtown' ? 1 : 0 }); }
         else if (w === 2) prop('planter', tc(x), (yb - 2) * T, { v: 1 });
         else prop('tree_street', tc(x), (yb - 1) * T, { v: rnd.i(5) });
@@ -306,6 +307,17 @@
         furn('food_cart', x + w - 3, yb, { v: 'boba' }, { act: 'vendor' }); spot({ t: 'vendor', menu: 'boba_cart', x: tc(x + w - 2), y: (yb + 1) * T + 6, r: 18, label: 'Boba cart' });
         prop('crate_pile', tc(x), (yb - 4) * T, {}); prop('barrel_fire', tc(x + w - 1), (yb - 4) * T, {});
         map.areas.push({ k: 'market', name: L.name, x, y, w, h });
+      } else if (k === 'cage') {
+        /* a fenced street court: asphalt behind chain link, one hoop, benches along the south line */
+        fill(x, y, w, h, TT.ALLEY);
+        const qx = x + 1, qy = y + 2, qw = w - 2, qh = h - 4;
+        fill(qx, qy, qw, qh, TT.COURT);
+        for (let i = 0; i < w; i++) { prop('chainlink_fence', tc(x + i), (y + 1) * T + 2, {}); if (Math.abs(i - (w >> 1)) > 0) prop('chainlink_fence', tc(x + i), yb * T + 14, {}); }
+        prop('basketball_hoop', qx * T + (qw * T >> 1), qy * T + 6, {});
+        prop('bench', tc(x + 1), (yb - 1) * T + 10, { v: 0 }, { act: 'bench' }); prop('bench', tc(x + w - 2), (yb - 1) * T + 10, { v: 0 }, { act: 'bench' });
+        prop('lamp_street', tc(x), (yb - 1) * T, { district: dn }); prop('lamp_street', tc(x + w - 1), (y + 2) * T, { district: dn });
+        prop('graffiti', tc(x + 2), (y + 1) * T - 6, { v: 3 }); prop('trash_can', tc(x + w - 1), yb * T + 4, { v: 3 }, { act: 'trash' });
+        map.areas.push({ k: 'court', name: L.name, x: qx, y: qy, w: qw, h: qh });
       } else if (k === 'site') {
         fill(x, y, w, h, TT.DIRT);
         for (let i = 0; i < w; i++) prop('site_fence', tc(x + i), yb * T + 14, { text: i % 2 ? 'SPIRE' : 'HAVENROW' });
@@ -360,7 +372,7 @@
         else if (h7 === 5 && dn === 'ent') prop('manhole_steam', cx, (y + 3) * T + 8, {}, { flat: false });
       }
       /* bus shelters: one per street in the middle of selected blocks */
-      for (const c of [1, 3, 5, 8]) { if (c >= NA - 1) continue; const sx = VX[c] + 4 + 12 + (j % 2) * 3; if (get(sx, curb) === TT.WALK && !frontOf[sx + ',' + y]?.door?.tx !== sx) { prop('bus_shelter', tc(sx) + 8, curb * T + 13, {}, { act: 'bus' }); spot({ t: 'bus', x: tc(sx) + 8, y: curb * T + 14, r: 16, label: 'Bus stop — ' + G.streets[j] }); } }
+      for (const c of [1, 3, 5, 8, 9]) { if (c >= NA - 1) continue; const sx = VX[c] + 4 + 12 + (j % 2) * 3; if (get(sx, curb) === TT.WALK && !frontOf[sx + ',' + y]?.door?.tx !== sx) { prop('bus_shelter', tc(sx) + 8, curb * T + 13, {}, { act: 'bus' }); spot({ t: 'bus', x: tc(sx) + 8, y: curb * T + 14, r: 16, label: 'Bus stop — ' + G.streets[j] }); } }
       /* south sidewalk: sparse lamps */
       for (let x = X0 + 4; x < X1; x += 9) if (get(x, y + 5) === TT.WALK) prop('lamp_street', tc(x), (y + 5) * T + 14, { district: distT(x, y + 6) });
       /* parking spots in the parking lane */

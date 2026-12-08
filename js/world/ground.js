@@ -6,7 +6,7 @@
   const r01 = HC.rand01;
   const WALKS = {
     downtown: ['#9c9ba3', '#85848d', '#adacb4', 8, 8], oldtown: ['#9a897b', '#837264', '#a99a8c', 8, 4], ent: ['#827f8f', '#6d6a7a', '#918e9e', 8, 8],
-    industrial: ['#8a8882', '#74726c', '#98968f', 16, 16], intl: ['#b0977c', '#987f66', '#bfa88e', 8, 8], waterfront: ['#c2b9a4', '#a9a08b', '#d0c8b4', 16, 8], suburb: ['#c4c2ba', '#aba9a1', '#d2d0c8', 16, 16], hills: ['#bdb9b0', '#a4a097', '#cbc7be', 8, 8]
+    industrial: ['#8a8882', '#74726c', '#98968f', 16, 16], intl: ['#b0977c', '#987f66', '#bfa88e', 8, 8], waterfront: ['#c2b9a4', '#a9a08b', '#d0c8b4', 16, 8], suburb: ['#c4c2ba', '#aba9a1', '#d2d0c8', 16, 16], yards: ['#93908a', '#7c7972', '#a19e97', 16, 16], hills: ['#bdb9b0', '#a4a097', '#cbc7be', 8, 8]
   };
   const GRASS = [['#63a852', '#4f8f45', '#7dbf5e'], ['#4f9647', '#3f7d3d', '#66ad53'], ['#8a9a48', '#74843c', '#a3ad56'], ['#8fa38a', '#7a8f78', '#dfe8e6']];
   const isRoad = (t) => t === TT.ROAD || t === TT.PARK || t === TT.CROSS;

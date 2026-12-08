@@ -659,6 +659,19 @@
     Kids fish off the south pier for crabs. Best entertainment in {city}.
     At night the lights double in the water. Two cities for the price of one.
     Somebody's yacht is called 'Liquidity'. I think about that a lot.`;
+  P['small.district.yards'] = L`
+    The Yards was the mill, then it was nothing for twenty years, then it was The Anvil.
+    Millbrook's named for the mill. The mill's the arena now. Nobody out there remembers which came first.
+    Five nights a week this place is the loudest in the city. The other two you could hear a coin drop.
+    I live in Foundry Lofts. On fight night the windows hum.
+    Tuesday, Friday, Sunday the Tide play. Thursday's a band. Saturday somebody gets hit.
+    Longshot will take your money on anything that happens in that building. Politely.
+    Coyle's is where the real boxing is. The arena's just where it gets paid for.
+    You want a cheap seat, go to the box office before noon. After that it's the tout or the sofa.
+    The Final Bell fills up at ten past ten. Everybody's an expert by half past.
+    Ironside patches up the players. They'll look at your knee too, for a price.
+    I sell pretzels outside the arena. Game nights pay my rent. Mondays I do my laundry.
+    There's a cage court behind the lofts. Kids play there till the lamps come on.`;
   P['small.district.suburb'] = L`
     Millbrook's quiet. People say that like it's an insult.
     We came out here for a garden. Now the garden owns our weekends.

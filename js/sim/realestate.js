@@ -15,6 +15,8 @@
     marina_1b: ['marinavista', '5B', 'Marina Vista 5B', 'lux', 1450, 680000], marina_2b: ['marinavista', '6A', 'Marina Vista 6A', 'lux', 2100, 1050000], tideline_2b: ['tideline', '4D', 'Tideline Condo 4D', '2br', 900, 420000],
     break_2b: ['breakwater', '9C', 'The Breakwater 9C', 'lux', 2600, 1400000], break_ph: ['breakwater', 'PH', 'Breakwater Penthouse', 'penthouse', 6200, 4200000], spire_12a: ['spireres', '12A', 'Spire Residences 12A', 'lux', 1900, 920000], spire_19c: ['spireres', '19C', 'Spire Residences 19C', 'lux', 2500, 1300000], spire_ph: ['spireres', 'PH', 'Spire Penthouse', 'penthouse', 9000, 7500000],
     seabright12: ['cottage1', '', '12 Seabright Lane', 'house', 680, 390000], seabright14: ['cottage2', '', '14 Seabright Lane', 'house', 760, 450000], seabright16: ['cottage3', '', '16 Seabright Lane', 'house', 880, 540000],
+    /* The Yards */
+    foundry_studio: ['foundrylofts', '2A', 'Foundry Lofts 2A', 'studio', 150, 36000], foundry_1b: ['foundrylofts', '3D', 'Foundry Lofts 3D', '1br', 285, 96000], foundry_loft: ['foundrylofts', '5B', 'Foundry Lofts 5B', 'loft', 470, 172000],
     /* the east side */
     lotus_studio: ['lotus', '2B', 'Lotus Garden 2B', 'studio', 200, 49000], lotus_2b: ['lotus', '4C', 'Lotus Garden 4C', '2br', 590, 222000], orchardct_1b: ['orchardct', '1A', 'Orchard Court 1A', '1br', 390, 138000], orchardct_2b: ['orchardct', '3B', 'Orchard Court 3B', '2br', 640, 248000],
     orchard2: ['orchard2', '', '2 Orchard Row', 'house', 520, 268000], orchard4: ['orchard4', '', '4 Orchard Row', 'house', 540, 282000], orchard6: ['orchard6', '', '6 Orchard Row', 'house', 575, 305000],

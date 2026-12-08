@@ -36,6 +36,7 @@
   const OWNERS_X = [['spicegate', 'Amara', 'Diallo', 'f', []], ['tandoor', 'Rajan', 'Pillai', 'm', [['Meena', 'f', 'host']]], ['needle', 'Bao', 'Nguyen', 'm', []], ['anatolia', 'Leyla', 'Demir', 'f', []],
     ['empanada', 'Marisol', 'Vega', 'f', []], ['crabshack', 'Hank', 'Pelletier', 'm', []], ['fathom', 'Odell', 'Marsh', 'm', []], ['doughbros', 'Nico', 'Russo', 'm', [['Dante', 'm', 'cook']]],
     ['sundaybest', 'Clarence', 'Boone', 'm', []], ['griddle', 'Patsy', 'Lund', 'f', []], ['millhard', 'Earl', 'Whitcombe', 'm', []]];
+  const OWNERS_Y = [['coyles', 'Declan', 'Coyle', 'm', []], ['finalbell', 'Rosa', 'Maldonado', 'f', []], ['foundryfranks', 'Frank', 'Sobol', 'm', [['Tessa', 'f', 'cook']]], ['baseline', 'Andre', 'Whitlock', 'm', []]];
   const HOUSES_X = ['tern3', 'wren4', 'maple3', 'maple9', 'orchard4'];      /* family homes that are lived in, so not for sale */
   /* mansion households that are NOT for sale */
   const TYCOONS = [['hawthorne', 'Cornelius', 'Hawthorne', 'm', 'fvn'], ['solenne', 'Vivienne', 'Solenne', 'f', 'spiretower'], ['sterling', 'Augustus', 'Sterling', 'm', 'aurum']];
@@ -73,6 +74,8 @@
     else if (k === 'casino') { A('dealer_casino', 4, 'all', 0); A('cashier', 1, 'all', 0); A('bartender', 1, 'all', 1); A('guard', 2, 'all', 1); }
     else if (k === 'arcade') { A('clerk', 1, 'all', 0); }
     else if (k === 'cinema') { A('clerk', 1, 'all', 0); A('cashier', 1, 'all', 1); }
+    else if (k === 'arena') { A('clerk', 1, 'all', 0); A('cashier', 1, 'all', 0); A('guard', 2, 'all', 1); A('janitor', 1, 'eve', 2); }
+    else if (k === 'sportsbook') { A('clerk', 2, 'all', 0); A('bartender', 1, 'all', 1); }
     else if (k === 'venue') { A('musician', 2, 'all', 1); A('bartender', 1, 'all', 0); A('bouncer', 1, 'all', 0); }
     else if (k === 'gym') { A('trainer', 1, 'all', 0); }
     else if (k === 'barber') { A('barber', 2, 'day', 0); }
@@ -95,10 +98,10 @@
   }
   const WEEKDAYS = [0, 1, 2, 3, 4], ALLDAYS = [0, 1, 2, 3, 4, 5, 6];
   function buildSlots(rng, ext) {
-    const slots = [], B = D.buildings, edge = D.grid.coreW * T;
+    const slots = [], B = D.buildings, edge = D.grid.coreW * T, yardsPx = D.grid.yardsX * T;
     const office9 = { bank: 1, broker: 1, office: 1, tower: 1, cityhall: 1, college: 1, construction: 1, hall: 1 };
     for (const id in B) {
-      const def = B[id], sp = spans(def.hours || [8, 20]); if (!!def.x !== !!ext) continue;
+      const def = B[id], sp = spans(def.hours || [8, 20]); if ((def.x || 0) !== ext) continue;
       for (const [role, n, when, pri] of rolesFor(def)) {
         const idxs = when === 'all' ? sp.map((_, i) => i) : when === 'day' ? [0] : [sp.length - 1];
         for (const si of idxs) for (let k = 0; k < n; k++) {
@@ -113,12 +116,12 @@
       }
     }
     /* street vendors + market stalls stand at their cart */
-    city().spots.forEach((s, i) => { if ((s.t === 'vendor' || s.t === 'stall') && (s.x >= edge) === !!ext) slots.push({ b: null, pt: s.t === 'stall' ? [s.x - 22, s.y - 4] : [s.x - 6, s.y - 30], spot: i, role: 'vendor', shift: s.t === 'stall' || (s.menu && /kebab|boba/.test(s.menu)) ? [11, 23] : [9, 20], days: ALLDAYS, pri: 0.5, title: s.label }); });
+    city().spots.forEach((s, i) => { if ((s.t === 'vendor' || s.t === 'stall') && (s.x < edge ? 0 : s.x < yardsPx ? 1 : 2) === ext) slots.push({ b: null, pt: s.t === 'stall' ? [s.x - 22, s.y - 4] : [s.x - 6, s.y - 30], spot: i, role: 'vendor', shift: s.t === 'stall' || (s.menu && /kebab|boba/.test(s.menu)) ? [11, 23] : [9, 20], days: ALLDAYS, pri: 0.5, title: s.label }); });
     return slots;
   }
 
   function generate(seed) {
-    let rng = HC.RNG((seed ^ 0x51ed270b) >>> 0); const B = D.buildings, C = city(), edge = D.grid.coreW * T;
+    let rng = HC.RNG((seed ^ 0x51ed270b) >>> 0); const B = D.buildings, C = city(), edge = D.grid.coreW * T, eastPx = D.grid.eastW * T, yardsPx = D.grid.yardsX * T;
     N.residents = []; N.byId = {}; uidN = 0;
     const mk = (first, last, g, o) => {
       o = o || {};
@@ -126,8 +129,8 @@
       N.residents.push(r); N.byId[r.id] = r; return r;
     };
     const rndName = (g) => HC.text.name(rng, g);
-    /* one pass for the original city, then one for the east side. Pass 2 only ever appends people, so everybody
-       from pass 1 keeps their id, name, job and home in every save. */
+    /* one pass for the original city (0), one for the east side (1), one for The Yards (2). A later pass only ever
+       appends people, so everybody from the passes before it keeps their id, name, job and home in every save. */
     const pass = (ext) => {
     const from = N.residents.length, slots = buildSlots(rng, ext);
     /* trim to a sane head-count: lowest priority first */
@@ -144,7 +147,7 @@
     };
     const slotOf = (bid, roles, floor) => slots.find((s) => !taken.has(s) && s.b === bid && (!floor || s.floor === floor) && (!roles || roles.includes(s.role)));
     /* proprietors and their families */
-    for (const [bid, first, last, g, fam] of ext ? OWNERS_X : OWNERS) {
+    for (const [bid, first, last, g, fam] of ext === 1 ? OWNERS_X : ext === 2 ? OWNERS_Y : OWNERS) {
       if (!B[bid]) continue;
       const o = mk(first, last, g, { age: rng.chance(0.5) ? 'old' : 'adult' }); o.owner = bid;
       let s = slots.find((x) => !taken.has(x) && x.b === bid && x.pri < 1 && x.shift[0] < 13) || slotOf(bid);
@@ -172,10 +175,10 @@
       if (r.wealth >= 4 && rng.chance(0.4) && !r.traits.includes('status')) r.traits[0] = 'status';
     }
     /* homes */
-    const homes = []; for (const id in B) { const d = B[id]; if (d.kind === 'apt' && !!d.x === !!ext) homes.push({ id, tier: d.tier, cap: Math.round(d.w * d.f * (d.tier <= 2 ? 1.6 : d.tier === 3 ? 1 : 0.55)), n: 0, d }); }
+    const homes = []; for (const id in B) { const d = B[id]; if (d.kind === 'apt' && (d.x || 0) === ext) homes.push({ id, tier: d.tier, cap: Math.round(d.w * d.f * (d.tier <= 2 ? 1.6 : d.tier === 3 ? 1 : 0.55)), n: 0, d }); }
     const bpos = (id) => { const b = C.bById[id]; return b ? [b.x + b.pw / 2, b.y] : [C.pw / 2, C.ph / 2]; };
     const wantTier = [0, 1, 2, 3, 4, 5];
-    if (ext) {                                                          /* the best-paid couples own the lived-in houses */
+    if (ext === 1) {                                                    /* the best-paid couples own the lived-in houses */
       const top = mine.filter((r) => r.work && !r.owner && !r.famOf).sort((a, b) => b.work.wage - a.work.wage);
       HOUSES_X.forEach((hb, i) => { const a = top[i * 2], b = top[i * 2 + 1]; if (!a || !b || !B[hb]) return; a.fixedHome = b.fixedHome = hb; a.links.partner = b.id; b.links.partner = a.id; a.links.family.push(b.id); b.links.family.push(a.id); b.last = a.last; b.name = b.first + ' ' + b.last; a.wealth = Math.max(a.wealth, 3); b.wealth = a.wealth; });
     }
@@ -183,7 +186,7 @@
     for (const r of mine) {
       if (r.fixedHome) { r.home = { b: r.fixedHome, unit: 'Main house', owner: true }; continue; }
       if (r.famOf && N.byId[r.famOf].home) { r.home = Object.assign({}, N.byId[r.famOf].home); continue; }
-      const wp = r.work && r.work.b ? bpos(r.work.b) : r.work && r.work.pt ? r.work.pt : [ext ? edge + rng.f() * (C.pw - edge) : rng.f() * edge, rng.f() * C.ph * 0.8];
+      const wp = r.work && r.work.b ? bpos(r.work.b) : r.work && r.work.pt ? r.work.pt : [ext === 2 ? yardsPx + rng.f() * (C.pw - yardsPx) : ext ? edge + rng.f() * (eastPx - edge) : rng.f() * edge, rng.f() * C.ph * 0.8];
       let best = null, bs = -1e9;
       for (const hm of homes) {
         const p = bpos(hm.id), dist = Math.hypot(p[0] - wp[0], p[1] - wp[1]);
@@ -204,8 +207,9 @@
       if (rng.chance(0.14)) { const x = rng.pick(mine); if (x !== r && !r.links.friends.includes(x.id)) { r.links.rivals.push(x.id); x.links.rivals.push(r.id); } }
     }
     };
-    pass(false);
-    if (Object.values(B).some((d) => d.x)) { rng = HC.RNG((seed ^ 0x2f6e2b17) >>> 0); pass(true); }
+    pass(0);
+    if (Object.values(B).some((d) => d.x === 1)) { rng = HC.RNG((seed ^ 0x2f6e2b17) >>> 0); pass(1); }
+    if (Object.values(B).some((d) => d.x === 2)) { rng = HC.RNG((seed ^ 0x6b43a9c5) >>> 0); pass(2); }
     /* looks last so the rng stream above stays stable when art changes */
     for (const r of N.residents) {
       const hd = C.bById[r.home.b] ? C.bById[r.home.b].district : 'oldtown';
@@ -306,6 +310,8 @@
     /* never plan past the moment to leave for work */
     if (r.work) { for (let t = 0; t <= 200; t += 10) if (worksNow(r, (h + t / 60) % 24, h + t / 60 >= 24 ? (dow + 1) % 7 : dow, 0.7)) { cap = min + Math.max(6, t); break; } }
     until = Math.min(until, cap);
+    /* an event night at The Anvil pulls the same quarter of the city across town, and sends it home again after ten */
+    if (HC.arena && h >= 17.2 && h < 19.7 && cap === 1e12 && r.h2 < 0.24 && r.age !== 'old' && D.buildings.anvil && HC.arena.eventOn(Math.floor(min / 1440))) return { b: 'anvil', act: 'nightlife', until: Math.floor(min / 1440) * 1440 + 1320 + ((r.h * 30) | 0) };
     if (k === 'home') return { b: r.home.b, act: 'home', until: Math.min(min + 40 + rng.i(110), cap) };
     if (k === 'stroll') { const p = strollPoint(cx, cy, rng); if (p) return { pt: p, act: 'stroll', until: min + 1 }; }
     if (k === 'area' || k === 'stroll') { const a = pickAreaNear(cx, cy, rng); return { pt: areaPoint(a, rng), area: a, act: 'leisure', until }; }
@@ -550,6 +556,7 @@
     let tod = h < 5 ? 0.12 : h < 7 ? 0.4 : h < 9.5 ? 1 : h < 11.5 ? 0.7 : h < 14 ? 1 : h < 16.5 ? 0.7 : h < 19.5 ? 1 : h < 23 ? 0.6 : 0.3;
     if (dn === 'ent' && (h >= 19 || h < 2.5)) tod = 1.25; if (dn === 'downtown' && (h >= 20 || h < 6.5)) tod *= 0.4; if (dn === 'industrial' && (h >= 19 || h < 5)) tod *= 0.4;
     if (HC.env && HC.env.rain > 0.3) tod *= 0.6;
+    if (dn === 'yards' && HC.arena && HC.arena.buzz()) tod = 4.2;        /* an event night: the whole district is on the pavement */
     const target = Math.round(3 + foot * tod * 14);
     let n = 0; for (const a of N.cur) if (a.res && a.x > v.x - 30 && a.x < v.x + v.w + 30 && a.y > v.y - 30 && a.y < v.y + v.h + 30) n++;
     if (n >= target || HC.nav.pending() > 8) return;
